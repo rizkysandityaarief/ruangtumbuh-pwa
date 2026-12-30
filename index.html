@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#0b1120" />
   <link rel="manifest" href="./manifest.json" />
-  <title>RuangTumbuh v11</title>
+  <title>RuangTumbuh v12</title>
   <style>
     :root {
       --bg: #0b1120;
@@ -68,6 +68,22 @@
     .emerald { color: var(--emerald); }
     .danger { color: var(--danger); }
 
+    .picker-bar {
+      display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+      margin-top: 10px; padding: 10px; border-radius: 11px;
+      background: var(--card-2); border: 1px solid var(--border);
+    }
+    .picker-bar input[type="date"],
+    .picker-bar input[type="month"],
+    .picker-bar select {
+      width: auto; min-width: 155px; padding: 7px 10px; font-size: 0.84rem;
+      color-scheme: dark;
+    }
+    .nav-step {
+      padding: 7px 10px; border-radius: 9px; border: 1px solid var(--border);
+      background: #1e293b; color: var(--text); font-weight: 700; font-size: 0.82rem; cursor: pointer;
+    }
+
     .period-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 10px; }
     .report-tabs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 10px; }
     .period-tabs button, .report-tabs button {
@@ -92,37 +108,12 @@
 
     .mood-big { font-size: 2.2rem; line-height: 1; }
 
-    /* Bookshelf & Chapter Gradient Progress */
-    .bookshelf-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
-      gap: 12px;
-      margin-top: 10px;
-    }
-    .book-spine-card {
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 8px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      cursor: pointer;
-    }
+    .bookshelf-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 12px; margin-top: 10px; }
+    .book-spine-card { background: var(--card-2); border: 1px solid var(--border); border-radius: 12px; padding: 8px; display: flex; flex-direction: column; gap: 6px; cursor: pointer; }
     .book-spine-card.selected { border-color: var(--sky); }
-    .book-cover-wrap {
-      position: relative;
-      aspect-ratio: 2 / 3;
-      border-radius: 8px;
-      overflow: hidden;
-      background: linear-gradient(145deg, #1e293b, #0f172a);
-      box-shadow: inset 6px 0 10px rgba(0, 0, 0, 0.45);
-    }
+    .book-cover-wrap { position: relative; aspect-ratio: 2 / 3; border-radius: 8px; overflow: hidden; background: linear-gradient(145deg, #1e293b, #0f172a); box-shadow: inset 6px 0 10px rgba(0, 0, 0, 0.45); }
     .book-cover-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .book-cover-fallback {
-      height: 100%; padding: 10px; display: flex; flex-direction: column; justify-content: space-between;
-      font-size: 0.78rem; font-weight: 700;
-    }
+    .book-cover-fallback { height: 100%; padding: 10px; display: flex; flex-direction: column; justify-content: space-between; font-size: 0.78rem; font-weight: 700; }
     .book-cover-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 7px; background: rgba(15, 23, 42, 0.85); }
     .book-card { background: var(--card-2); border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-top: 8px; }
     .book-grad-track { width: 100%; height: 12px; border-radius: 999px; background: var(--gray-bar); overflow: hidden; margin: 8px 0 6px; display: flex; }
@@ -131,12 +122,7 @@
     .ch-chip.done { border-color: rgba(16,185,129,0.5); color: #6ee7b7; background: rgba(16,185,129,0.14); }
     .ch-chip.active { border-color: rgba(56,189,248,0.6); color: #7dd3fc; background: rgba(56,189,248,0.14); }
 
-    /* Animated Glass & Sport */
-    .glass-box, .sport-stage {
-      display: flex; align-items: center; gap: 14px;
-      background: var(--card-2); border: 1px solid var(--border);
-      border-radius: 14px; padding: 12px; margin-bottom: 10px;
-    }
+    .glass-box, .sport-stage { display: flex; align-items: center; gap: 14px; background: var(--card-2); border: 1px solid var(--border); border-radius: 14px; padding: 12px; margin-bottom: 10px; }
     .glass-svg { width: 64px; height: 84px; flex-shrink: 0; }
     .glass-wave { animation: waveSlide 2.6s linear infinite; }
     @keyframes waveSlide { 0% { transform: translateX(0); } 100% { transform: translateX(-28px); } }
@@ -150,10 +136,7 @@
     @keyframes paceBounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
     @keyframes rallySwing { 0%, 100% { transform: rotate(-10deg); } 50% { transform: rotate(10deg); } }
 
-    .pill {
-      display: inline-flex; align-items: center; gap: 5px;
-      padding: 3px 9px; border-radius: 999px; font-size: 0.74rem; font-weight: 700;
-    }
+    .pill { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 999px; font-size: 0.74rem; font-weight: 700; }
     .pill.ok { background: rgba(16, 185, 129, 0.16); color: var(--emerald); border: 1px solid rgba(16, 185, 129, 0.45); }
     .pill.pending { background: rgba(245, 158, 11, 0.16); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.45); }
     .pill.miss { background: rgba(239, 68, 68, 0.16); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.45); }
@@ -165,15 +148,9 @@
     .progress-bar.miss { background: var(--danger); }
 
     .week-grid, .month-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-top: 10px; }
-    .bubble-cell {
-      background: var(--card-2); border: 1px solid var(--border); border-radius: 10px;
-      padding: 7px 4px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 3px;
-    }
-    .circle {
-      width: 28px; height: 28px; border-radius: 50%;
-      display: flex; align-items: center; justify-content: center; font-size: 0.85rem; font-weight: 700;
-      border: 2px solid #334155; color: var(--muted);
-    }
+    .bubble-cell { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 7px 4px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; }
+    .bubble-cell.active-day { border-color: var(--sky); }
+    .circle { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.85rem; font-weight: 700; border: 2px solid #334155; color: var(--muted); }
     .circle.ok { background: rgba(16, 185, 129, 0.2); border-color: var(--emerald); color: var(--emerald); }
     .circle.pending { background: rgba(245, 158, 11, 0.18); border-color: var(--amber); color: #fcd34d; }
     .circle.miss { background: rgba(239, 68, 68, 0.15); border-color: var(--danger); color: #fca5a5; }
@@ -200,12 +177,8 @@
       #printReportContainer table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.88rem; }
       #printReportContainer th, #printReportContainer td { border: 1px solid #cbd5e1; padding: 7px 8px; text-align: left; }
       #printReportContainer th { background: #f1f5f9; }
-      #printReportContainer .rep-book-grid {
-        display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 8px; margin-top: 8px;
-      }
-      #printReportContainer .rep-book-item {
-        border: 1px solid #cbd5e1; border-radius: 6px; padding: 6px; display: flex; gap: 8px; align-items: center; break-inside: avoid;
-      }
+      #printReportContainer .rep-book-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 8px; margin-top: 8px; }
+      #printReportContainer .rep-book-item { border: 1px solid #cbd5e1; border-radius: 6px; padding: 6px; display: flex; gap: 8px; align-items: center; break-inside: avoid; }
       #printReportContainer .rep-book-item img { width: 38px; height: 56px; object-fit: cover; border-radius: 4px; flex-shrink: 0; }
     }
   </style>
@@ -225,21 +198,11 @@
 
   <div class="app-shell">
     <aside class="habit-rail" id="habitRail">
-      <button class="rail-btn active" data-cat="water" onclick="selectCategory('water')">
-        <span class="ico">💧</span><span>Drink Water</span>
-      </button>
-      <button class="rail-btn" data-cat="sport" onclick="selectCategory('sport')">
-        <span class="ico">🏋️</span><span>Sport</span>
-      </button>
-      <button class="rail-btn" data-cat="quran" onclick="selectCategory('quran')">
-        <span class="ico">📖</span><span>Quran</span>
-      </button>
-      <button class="rail-btn" data-cat="media" onclick="selectCategory('media')">
-        <span class="ico">🎬</span><span>Series / Movies</span>
-      </button>
-      <button class="rail-btn" data-cat="books" onclick="selectCategory('books')">
-        <span class="ico">📚</span><span>Read Books</span>
-      </button>
+      <button class="rail-btn active" data-cat="water" onclick="selectCategory('water')"><span class="ico">💧</span><span>Drink Water</span></button>
+      <button class="rail-btn" data-cat="sport" onclick="selectCategory('sport')"><span class="ico">🏋️</span><span>Sport</span></button>
+      <button class="rail-btn" data-cat="quran" onclick="selectCategory('quran')"><span class="ico">📖</span><span>Quran</span></button>
+      <button class="rail-btn" data-cat="media" onclick="selectCategory('media')"><span class="ico">🎬</span><span>Series / Movies</span></button>
+      <button class="rail-btn" data-cat="books" onclick="selectCategory('books')"><span class="ico">📚</span><span>Read Books</span></button>
     </aside>
 
     <main id="viewHabit">
@@ -257,6 +220,7 @@
           <button data-p="monthly" onclick="setPeriod('monthly')">Monthly</button>
           <button data-p="yearly" onclick="setPeriod('yearly')">Yearly</button>
         </div>
+        <div class="picker-bar" id="habitPickerBar"></div>
       </div>
 
       <div class="card" id="habitFormCard"></div>
@@ -305,6 +269,7 @@
           <button id="btnRepMonthly" class="active" onclick="setReportPeriod('monthly')">Monthly</button>
           <button id="btnRepYearly" onclick="setReportPeriod('yearly')">Yearly</button>
         </div>
+        <div class="picker-bar" id="reportPickerBar"></div>
       </div>
       <div class="card" id="reportSummaryCard"></div>
     </main>
@@ -313,13 +278,17 @@
   <div id="printReportContainer"></div>
 
   <script>
-    const KEY = 'ruangtumbuh_pwa_v11';
+    const KEY = 'ruangtumbuh_pwa_v12';
     const now = new Date();
     const pad = (n) => String(n).padStart(2, '0');
     const dateKeyFromDate = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+    const parseDateKey = (k) => {
+      const [y, m, d] = String(k || '').split('-').map(Number);
+      return new Date(y || now.getFullYear(), (m || 1) - 1, d || 1);
+    };
     const todayKey = dateKeyFromDate(now);
 
-    document.getElementById('todayText').textContent = now.toLocaleDateString('id-ID', {
+    document.getElementById('todayText').textContent = 'Hari ini: ' + now.toLocaleDateString('id-ID', {
       weekday: 'long', day: 'numeric', month: 'short', year: 'numeric'
     });
 
@@ -338,8 +307,113 @@
     let activePeriod = 'daily';
     let activeReportPeriod = 'monthly';
 
+    // Anchor kalender terpisah per mode
+    let anchorDateKey = todayKey;
+    let anchorMonthKey = `${now.getFullYear()}-${pad(now.getMonth() + 1)}`;
+    let anchorYear = now.getFullYear();
+
     const save = () => localStorage.setItem(KEY, JSON.stringify(state));
     const rp = (n) => 'Rp ' + Number(n || 0).toLocaleString('id-ID');
+
+    function shiftAnchorDate(days) {
+      const d = parseDateKey(anchorDateKey);
+      d.setDate(d.getDate() + days);
+      anchorDateKey = dateKeyFromDate(d);
+      anchorMonthKey = `${d.getFullYear()}-${pad(d.getMonth() + 1)}`;
+      anchorYear = d.getFullYear();
+      renderHabit();
+    }
+
+    function setAnchorDate(val) {
+      if (!val) return;
+      anchorDateKey = val;
+      const d = parseDateKey(val);
+      anchorMonthKey = `${d.getFullYear()}-${pad(d.getMonth() + 1)}`;
+      anchorYear = d.getFullYear();
+      renderHabit();
+    }
+
+    function setAnchorMonth(val) {
+      if (!val) return;
+      anchorMonthKey = val;
+      const [y, m] = val.split('-').map(Number);
+      anchorYear = y || now.getFullYear();
+      const maxD = new Date(y, m, 0).getDate();
+      const curD = Math.min(maxD, parseDateKey(anchorDateKey).getDate());
+      anchorDateKey = `${y}-${pad(m)}-${pad(curD)}`;
+      renderHabit();
+    }
+
+    function setAnchorYear(val) {
+      const y = Number(val) || now.getFullYear();
+      anchorYear = y;
+      const m = Number((anchorMonthKey || '').split('-')[1]) || (now.getMonth() + 1);
+      anchorMonthKey = `${y}-${pad(m)}`;
+      const maxD = new Date(y, m, 0).getDate();
+      const curD = Math.min(maxD, parseDateKey(anchorDateKey).getDate());
+      anchorDateKey = `${y}-${pad(m)}-${pad(curD)}`;
+      renderHabit();
+      if (document.getElementById('viewReport').style.display !== 'none') renderReport();
+    }
+
+    function resetToToday() {
+      anchorDateKey = todayKey;
+      anchorMonthKey = `${now.getFullYear()}-${pad(now.getMonth() + 1)}`;
+      anchorYear = now.getFullYear();
+      renderHabit();
+      if (document.getElementById('viewReport').style.display !== 'none') renderReport();
+    }
+
+    function yearOptionsHtml(selectedY) {
+      const years = new Set([now.getFullYear(), now.getFullYear() - 1, now.getFullYear() - 2, anchorYear]);
+      Object.keys(state.water.logs || {}).forEach(k => years.add(Number(k.slice(0, 4))));
+      [...(state.sport.logs || []), ...(state.quran.logs || []), ...(state.media.logs || []), ...(state.books.logs || []), ...(state.transactions || [])]
+        .forEach(x => { if (x.date) years.add(Number(x.date.slice(0, 4))); });
+      const sorted = [...years].filter(y => y >= 2020 && y <= 2035).sort((a, b) => b - a);
+      return sorted.map(y => `<option value="${y}" ${Number(y) === Number(selectedY) ? 'selected' : ''}>${y}</option>`).join('');
+    }
+
+    function renderHabitPicker() {
+      const bar = document.getElementById('habitPickerBar');
+      if (activePeriod === 'daily') {
+        bar.innerHTML = `
+          <button class="nav-step" onclick="shiftAnchorDate(-1)">←</button>
+          <input type="date" value="${anchorDateKey}" onchange="setAnchorDate(this.value)" />
+          <button class="nav-step" onclick="shiftAnchorDate(1)">→</button>
+          <button class="secondary" onclick="resetToToday()">Hari Ini</button>
+          <span class="muted">Input & status: <strong>${anchorDateKey}</strong></span>`;
+      } else if (activePeriod === 'weekly') {
+        const endD = parseDateKey(anchorDateKey);
+        const startD = new Date(endD); startD.setDate(endD.getDate() - 6);
+        bar.innerHTML = `
+          <button class="nav-step" onclick="shiftAnchorDate(-7)">← 7h</button>
+          <input type="date" value="${anchorDateKey}" onchange="setAnchorDate(this.value)" />
+          <button class="nav-step" onclick="shiftAnchorDate(7)">7h →</button>
+          <button class="secondary" onclick="resetToToday()">Hari Ini</button>
+          <span class="muted">${dateKeyFromDate(startD)} s/d ${anchorDateKey}</span>`;
+      } else if (activePeriod === 'monthly') {
+        bar.innerHTML = `
+          <input type="month" value="${anchorMonthKey}" onchange="setAnchorMonth(this.value)" />
+          <button class="secondary" onclick="resetToToday()">Bulan Ini</button>`;
+      } else {
+        bar.innerHTML = `
+          <select onchange="setAnchorYear(this.value)">${yearOptionsHtml(anchorYear)}</select>
+          <button class="secondary" onclick="resetToToday()">Tahun Ini</button>`;
+      }
+    }
+
+    function renderReportPicker() {
+      const bar = document.getElementById('reportPickerBar');
+      if (activeReportPeriod === 'monthly') {
+        bar.innerHTML = `
+          <input type="month" value="${anchorMonthKey}" onchange="setAnchorMonth(this.value);renderReport();" />
+          <button class="secondary" onclick="resetToToday()">Bulan Ini</button>`;
+      } else {
+        bar.innerHTML = `
+          <select onchange="setAnchorYear(this.value)">${yearOptionsHtml(anchorYear)}</select>
+          <button class="secondary" onclick="resetToToday()">Tahun Ini</button>`;
+      }
+    }
 
     function compressCoverFile(file, maxW = 240, quality = 0.72) {
       return new Promise((resolve) => {
@@ -352,8 +426,7 @@
             const canvas = document.createElement('canvas');
             canvas.width = Math.round(img.width * scale);
             canvas.height = Math.round(img.height * scale);
-            const ctx = canvas.getContext('2d');
-            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
             resolve(canvas.toDataURL('image/jpeg', quality));
           };
           img.onerror = () => resolve('');
@@ -365,30 +438,22 @@
     }
 
     function getBookById(id) { return state.books.library.find(b => String(b.id) === String(id)) || state.books.library[0] || null; }
-
     function bookChaptersRead(book) {
       if (!book) return [];
       const set = new Set();
       state.books.logs.filter(l => String(l.bookId) === String(book.id)).forEach(l => { if (l.chapter) set.add(String(l.chapter).trim()); });
       return [...set];
     }
-
     function bookGradientCss(book) {
-      const total = Math.max(1, Number(book.totalPages || 1));
-      const cur = Math.max(0, Math.min(total, Number(book.currentPage || 0)));
-      const pct = Math.round((cur / total) * 100);
+      const total = Math.max(1, Number(book.totalPages || 1)), cur = Math.max(0, Math.min(total, Number(book.currentPage || 0))), pct = Math.round((cur / total) * 100);
       if (cur === 0) return { pct, done: false, unread: true, css: 'width:0%;background:transparent;' };
       if (cur >= total) return { pct: 100, done: true, unread: false, css: 'width:100%;background:#10b981;' };
       const totalCh = Math.max(1, Number(book.totalChapters || 0) || Math.max(1, bookChaptersRead(book).length));
       const palette = ['#6366f1', '#3b82f6', '#0ea5e9', '#06b6d4', '#14b8a6', '#10b981'];
       const stops = [];
-      for (let i = 0; i < totalCh; i++) {
-        const s = Math.round((i / totalCh) * 100), e = Math.round(((i + 1) / totalCh) * 100), c = palette[i % palette.length];
-        stops.push(`${c} ${s}%`, `${c} ${e}%`);
-      }
+      for (let i = 0; i < totalCh; i++) stops.push(`${palette[i % palette.length]} ${Math.round((i / totalCh) * 100)}%`, `${palette[i % palette.length]} ${Math.round(((i + 1) / totalCh) * 100)}%`);
       return { pct, done: false, unread: false, css: `width:${pct}%;background:linear-gradient(90deg, ${stops.join(', ')});` };
     }
-
     function renderBookGradientBar(book) {
       if (!book) return '';
       const total = Math.max(1, Number(book.totalPages || 1)), cur = Math.max(0, Math.min(total, Number(book.currentPage || 0))), g = bookGradientCss(book);
@@ -400,7 +465,6 @@
       }).join('');
       return `<div class="row-between"><div><strong>${book.title}</strong><div class="muted">${book.author || 'Tanpa pengarang'} • ${book.genre || 'Umum'} • ${cur}/${total} hlm</div></div>${statusPill}</div><div class="book-grad-track"><div style="height:100%;${g.css}transition:width .25s ease;"></div></div><div class="chapter-segments">${chChips}${totalCh > 12 ? `<span class="ch-chip">+${totalCh - 12} ch</span>` : ''}</div>`;
     }
-
     function renderBookshelfGrid(lib, selectedId) {
       if (!lib.length) return `<div class="muted" style="margin-top:8px;">Tambahkan buku dulu di form atas.</div>`;
       return `<div class="bookshelf-grid">` + lib.map(b => {
@@ -413,44 +477,45 @@
     async function addBookToLibrary(e) {
       e.preventDefault();
       const coverDataUrl = await compressCoverFile(document.getElementById('libCover')?.files?.[0]);
-      const totalPages = Math.max(1, Number(document.getElementById('libPages').value || 1));
-      const totalChapters = Math.max(1, Number(document.getElementById('libChapters').value || 10));
+      const totalPages = Math.max(1, Number(document.getElementById('libPages').value || 1)), totalChapters = Math.max(1, Number(document.getElementById('libChapters').value || 10));
       const newBook = { id: Date.now(), title: document.getElementById('libTitle').value.trim(), author: document.getElementById('libAuthor').value.trim(), genre: document.getElementById('libGenre').value.trim(), coverDataUrl, totalPages, totalChapters, currentPage: 0, currentChapter: 'Chapter 1' };
       state.books.library.unshift(newBook); state.books.selectedBookId = newBook.id; e.target.reset(); save(); renderHabit();
     }
-
     function selectBook(id) { state.books.selectedBookId = id; save(); renderHabit(); }
     function deleteBook(id) { state.books.library = state.books.library.filter(b => b.id !== id); if (String(state.books.selectedBookId) === String(id)) state.books.selectedBookId = state.books.library[0]?.id || null; save(); renderHabit(); }
-
     function addBookSession(e) {
       e.preventDefault();
       const book = getBookById(document.getElementById('readBookSelect').value);
       if (!book) return alert('Tambahkan buku ke daftar bacaan terlebih dahulu.');
-      const addPages = Math.max(1, Number(document.getElementById('readAddPages').value || 1));
-      const chapter = document.getElementById('readChapter').value.trim() || book.currentChapter || 'Chapter 1';
+      const addPages = Math.max(1, Number(document.getElementById('readAddPages').value || 1)), chapter = document.getElementById('readChapter').value.trim() || book.currentChapter || 'Chapter 1';
       const nextPage = Math.min(Number(book.totalPages || 1), Number(book.currentPage || 0) + addPages);
       book.currentPage = nextPage; book.currentChapter = chapter; state.books.selectedBookId = book.id;
-      state.books.logs.unshift({ id: Date.now(), date: todayKey, bookId: book.id, title: book.title, chapter, pagesRead: addPages, currentPage: nextPage });
+      state.books.logs.unshift({ id: Date.now(), date: anchorDateKey, bookId: book.id, title: book.title, chapter, pagesRead: addPages, currentPage: nextPage });
       e.target.reset(); save(); renderHabit();
     }
 
-    function dayStatus(cat, key) { if (dayAchieved(cat, key)) return 'ok'; if (key === todayKey) return 'pending'; return 'miss'; }
+    function dayStatus(cat, key) {
+      if (dayAchieved(cat, key)) return 'ok';
+      if (key === todayKey) return 'pending';
+      if (key > todayKey) return 'unread';
+      return 'miss';
+    }
     function statusMeta(st) {
       if (st === 'ok') return { cls: 'ok', emote: '😄', sym: '✓', label: 'Tercapai' };
       if (st === 'pending') return { cls: 'pending', emote: '⏳', sym: '•', label: 'Hari ini belum selesai' };
+      if (st === 'unread') return { cls: 'unread', emote: '·', sym: '·', label: 'Mendatang' };
       return { cls: 'miss', emote: '😢', sym: '×', label: 'Tidak tercapai' };
     }
 
     function renderGlassSvg(pct, st, uid = 'g1') {
       const clamped = Math.max(0, Math.min(100, pct));
-      const fillColor = st === 'ok' ? '#10b981' : st === 'pending' ? '#f59e0b' : '#ef4444';
-      const strokeColor = st === 'ok' ? '#34d399' : st === 'pending' ? '#fbbf24' : '#f87171';
+      const fillColor = st === 'ok' ? '#10b981' : st === 'pending' ? '#f59e0b' : st === 'unread' ? '#64748b' : '#ef4444';
+      const strokeColor = st === 'ok' ? '#34d399' : st === 'pending' ? '#fbbf24' : st === 'unread' ? '#94a3b8' : '#f87171';
       const levelY = 74 - (clamped / 100) * 60;
       return `<svg class="glass-svg" viewBox="0 0 64 84"><defs><clipPath id="clip-${uid}"><path d="M12 12 L52 12 L47 76 Q46.5 80 42 80 L22 80 Q17.5 80 17 76 Z" /></clipPath></defs><path d="M12 12 L52 12 L47 76 Q46.5 80 42 80 L22 80 Q17.5 80 17 76 Z" fill="rgba(148,163,184,0.08)" stroke="${strokeColor}" stroke-width="2.4" /><g clip-path="url(#clip-${uid})"><rect x="0" y="${levelY}" width="120" height="90" fill="${fillColor}" fill-opacity="0.72" /><g class="glass-wave" transform="translate(0, ${levelY - 4})"><path d="M0 4 Q7 0 14 4 T28 4 T42 4 T56 4 T70 4 T84 4 T98 4 V16 H0 Z" fill="${fillColor}" fill-opacity="0.95" /></g></g></svg>`;
     }
 
     function sportKindKey(item) { return item.type === 'Gym' ? (item.gymFocus || 'Chest Day') : item.type; }
-
     function sportAnimMarkup(kind, color) {
       if (kind === 'Chest Day') return `<g class="muscle-flex"><path d="M46 24 C34 22, 18 28, 18 40 C18 52, 31 58, 44 55 L45 35 Z" fill="${color}" fill-opacity="0.35" stroke="${color}" stroke-width="2.4" /><path d="M46 24 C58 22, 74 28, 74 40 C74 52, 61 58, 48 55 L47 35 Z" fill="${color}" fill-opacity="0.35" stroke="${color}" stroke-width="2.4" /></g>`;
       if (kind === 'Leg Day') return `<g class="muscle-flex"><path d="M37 14 C31 20, 27 36, 28 52 C29 60, 34 66, 39 66 C43 66, 44 56, 43 42 Z" fill="${color}" fill-opacity="0.35" stroke="${color}" stroke-width="2.4" /><path d="M55 14 C61 20, 65 36, 64 52 C63 60, 58 66, 53 66 C49 66, 48 56, 49 42 Z" fill="${color}" fill-opacity="0.35" stroke="${color}" stroke-width="2.4" /></g>`;
@@ -462,10 +527,9 @@
       if (kind === 'Tenis' || kind === 'Padel' || kind === 'Badminton') return `<g class="anim-rally" stroke="${color}" stroke-width="2.4" fill="none"><ellipse cx="42" cy="34" rx="14" ry="18" /><line x1="52" y1="48" x2="68" y2="64" stroke-width="3.4" /></g>`;
       return `<g class="anim-pace" stroke="${color}" stroke-width="2.4" fill="none"><circle cx="46" cy="44" r="16" /><path d="M30 44 H62 M46 28 V60" /></g>`;
     }
-
     function renderSportSplitSvg(logs, st, uid = 'sp') {
-      const color = st === 'ok' ? '#10b981' : st === 'pending' ? '#f59e0b' : '#ef4444';
-      const stroke = st === 'ok' ? '#34d399' : st === 'pending' ? '#fbbf24' : '#f87171';
+      const color = st === 'ok' ? '#10b981' : st === 'pending' ? '#f59e0b' : st === 'unread' ? '#64748b' : '#ef4444';
+      const stroke = st === 'ok' ? '#34d399' : st === 'pending' ? '#fbbf24' : st === 'unread' ? '#94a3b8' : '#f87171';
       const W = 108, H = 76;
       if (!logs || !logs.length) return `<svg class="sport-svg" viewBox="0 0 ${W} ${H}"><rect x="2" y="2" width="${W-4}" height="${H-4}" rx="12" fill="rgba(148,163,184,0.06)" stroke="${stroke}" stroke-dasharray="4 4" stroke-width="2" /><text x="${W/2}" y="42" text-anchor="middle" fill="#9ca3af" font-size="11">0 mnt</text></svg>`;
       const grouped = [];
@@ -516,72 +580,80 @@
       return '-';
     }
 
-    function addWater(ml) { state.water.logs[todayKey] = Math.max(0, (state.water.logs[todayKey] || 0) + ml); save(); renderHabit(); }
+    function addWater(ml) { state.water.logs[anchorDateKey] = Math.max(0, (state.water.logs[anchorDateKey] || 0) + ml); save(); renderHabit(); }
     function setWaterTarget(v) { state.water.targetMl = Math.max(250, Number(v) || 2000); save(); renderHabit(); }
     function setSportTarget(v) { state.sport.targetMinutes = Math.max(10, Number(v) || 60); save(); renderHabit(); }
-    function addSportLog(e) { e.preventDefault(); const type = document.getElementById('sportType').value; state.sport.logs.unshift({ id: Date.now(), date: todayKey, type, gymFocus: type === 'Gym' ? document.getElementById('gymFocus').value : '-', minutes: Number(document.getElementById('sportMinutes').value || 0), note: document.getElementById('sportNote').value.trim() }); e.target.reset(); save(); renderHabit(); }
-    function addQuranLog(e) { e.preventDefault(); state.quran.logs.unshift({ id: Date.now(), date: todayKey, surah: document.getElementById('quranSurah').value.trim(), pages: Number(document.getElementById('quranPages').value || 1), note: document.getElementById('quranNote').value.trim() }); e.target.reset(); save(); renderHabit(); }
-    function addMediaLog(e) { e.preventDefault(); state.media.logs.unshift({ id: Date.now(), date: todayKey, kind: document.getElementById('mediaKind').value, title: document.getElementById('mediaTitle').value.trim(), epInfo: document.getElementById('mediaEp').value.trim(), minutes: Number(document.getElementById('mediaMinutes').value || 0) }); e.target.reset(); save(); renderHabit(); }
+    function addSportLog(e) { e.preventDefault(); const type = document.getElementById('sportType').value; state.sport.logs.unshift({ id: Date.now(), date: anchorDateKey, type, gymFocus: type === 'Gym' ? document.getElementById('gymFocus').value : '-', minutes: Number(document.getElementById('sportMinutes').value || 0), note: document.getElementById('sportNote').value.trim() }); e.target.reset(); save(); renderHabit(); }
+    function addQuranLog(e) { e.preventDefault(); state.quran.logs.unshift({ id: Date.now(), date: anchorDateKey, surah: document.getElementById('quranSurah').value.trim(), pages: Number(document.getElementById('quranPages').value || 1), note: document.getElementById('quranNote').value.trim() }); e.target.reset(); save(); renderHabit(); }
+    function addMediaLog(e) { e.preventDefault(); state.media.logs.unshift({ id: Date.now(), date: anchorDateKey, kind: document.getElementById('mediaKind').value, title: document.getElementById('mediaTitle').value.trim(), epInfo: document.getElementById('mediaEp').value.trim(), minutes: Number(document.getElementById('mediaMinutes').value || 0) }); e.target.reset(); save(); renderHabit(); }
     function deleteLog(cat, id) { state[cat].logs = state[cat].logs.filter(x => x.id !== id); save(); renderHabit(); }
 
     function renderHabitForm() {
       const box = document.getElementById('habitFormCard');
       if (activeCat === 'water') {
-        const cur = state.water.logs[todayKey] || 0, target = state.water.targetMl || 2000, pct = Math.round((cur / target) * 100), st = dayStatus('water', todayKey), meta = statusMeta(st);
-        box.innerHTML = `<div class="glass-box">${renderGlassSvg(pct, st, 'form')}<div style="flex:1;"><div class="row-between"><strong>${pct>=100?'Gelas Penuh!':`${pct}% Terisi`}</strong><span class="pill ${meta.cls}">${meta.emote} ${meta.label}</span></div><div class="muted" style="margin-top:4px;">${cur.toLocaleString('id-ID')} / ${target.toLocaleString('id-ID')} ml hari ini</div></div></div><div class="progress-wrap"><div class="progress-bar ${meta.cls}" style="width:${Math.min(100,pct)}%"></div></div><div class="grid-3"><button class="sky" onclick="addWater(250)">+250 ml</button><button class="sky" onclick="addWater(500)">+500 ml</button><button class="secondary" onclick="state.water.logs[todayKey]=0;save();renderHabit();">Reset Hari Ini</button></div><div class="grid-2" style="margin-top:8px;align-items:center;"><span class="muted">Target harian (ml)</span><input type="number" min="250" step="100" value="${target}" onchange="setWaterTarget(this.value)" /></div>`;
+        const cur = state.water.logs[anchorDateKey] || 0, target = state.water.targetMl || 2000, pct = Math.round((cur / target) * 100), st = dayStatus('water', anchorDateKey), meta = statusMeta(st);
+        box.innerHTML = `<div class="glass-box">${renderGlassSvg(pct, st, 'form')}<div style="flex:1;"><div class="row-between"><strong>${pct>=100?'Gelas Penuh!':`${pct}% Terisi`}</strong><span class="pill ${meta.cls}">${meta.emote} ${meta.label}</span></div><div class="muted" style="margin-top:4px;">${cur.toLocaleString('id-ID')} / ${target.toLocaleString('id-ID')} ml (${anchorDateKey})</div></div></div><div class="progress-wrap"><div class="progress-bar ${meta.cls}" style="width:${Math.min(100,pct)}%"></div></div><div class="grid-3"><button class="sky" onclick="addWater(250)">+250 ml</button><button class="sky" onclick="addWater(500)">+500 ml</button><button class="secondary" onclick="state.water.logs[anchorDateKey]=0;save();renderHabit();">Reset Tanggal</button></div><div class="grid-2" style="margin-top:8px;align-items:center;"><span class="muted">Target harian (ml)</span><input type="number" min="250" step="100" value="${target}" onchange="setWaterTarget(this.value)" /></div>`;
       } else if (activeCat === 'sport') {
-        const logsToday = state.sport.logs.filter(x => x.date === todayKey), mins = logsToday.reduce((a,b)=>a+Number(b.minutes||0),0), target = state.sport.targetMinutes || 60, pct = Math.round((mins/target)*100), st = dayStatus('sport', todayKey), meta = statusMeta(st);
-        box.innerHTML = `<div class="sport-stage">${renderSportSplitSvg(logsToday, st, 'form')}<div style="flex:1;"><div class="row-between"><strong>${pct>=100?'Target 100%!':`${pct}% (${mins}/${target} mnt)`}</strong><span class="pill ${meta.cls}">${meta.emote} ${meta.label}</span></div><div class="muted" style="margin-top:4px;">Aktivitas: ${[...new Set(logsToday.map(sportKindKey))].join(' + ') || 'Belum ada sesi'}</div></div></div><div class="progress-wrap"><div class="progress-bar ${meta.cls}" style="width:${Math.min(100,pct)}%"></div></div><div class="grid-2" style="margin-bottom:6px;align-items:center;"><span class="muted">Target durasi harian (menit)</span><input type="number" min="10" step="5" value="${target}" onchange="setSportTarget(this.value)" /></div><form onsubmit="addSportLog(event)"><div class="grid-2"><select id="sportType" onchange="document.getElementById('gymFocus').style.display = this.value==='Gym'?'block':'none'"><option value="Gym">Gym</option><option value="Renang">Renang</option><option value="Yoga">Yoga</option><option value="Pilates">Pilates</option><option value="Running">Running</option><option value="Walking">Walking</option><option value="Tenis">Tenis</option><option value="Padel">Padel</option><option value="Badminton">Badminton</option><option value="Basket">Basket</option></select><select id="gymFocus"><option value="Chest Day">Chest Day (Otot Dada)</option><option value="Leg Day">Leg Day (Otot Kaki)</option><option value="Shoulder Day">Shoulder Day (Otot Pundak)</option><option value="Back Day">Back Day (Otot Punggung)</option></select></div><div class="grid-2"><input id="sportMinutes" type="number" min="1" placeholder="Durasi (menit)" required /><input id="sportNote" type="text" placeholder="Catatan (opsional)" /></div><button class="action" type="submit">+ Simpan Sesi Sport</button></form>`;
+        const logsDay = state.sport.logs.filter(x => x.date === anchorDateKey), mins = logsDay.reduce((a,b)=>a+Number(b.minutes||0),0), target = state.sport.targetMinutes || 60, pct = Math.round((mins/target)*100), st = dayStatus('sport', anchorDateKey), meta = statusMeta(st);
+        box.innerHTML = `<div class="sport-stage">${renderSportSplitSvg(logsDay, st, 'form')}<div style="flex:1;"><div class="row-between"><strong>${pct>=100?'Target 100%!':`${pct}% (${mins}/${target} mnt)`}</strong><span class="pill ${meta.cls}">${meta.emote} ${meta.label}</span></div><div class="muted" style="margin-top:4px;">${anchorDateKey} • ${[...new Set(logsDay.map(sportKindKey))].join(' + ') || 'Belum ada sesi'}</div></div></div><div class="progress-wrap"><div class="progress-bar ${meta.cls}" style="width:${Math.min(100,pct)}%"></div></div><div class="grid-2" style="margin-bottom:6px;align-items:center;"><span class="muted">Target durasi harian (menit)</span><input type="number" min="10" step="5" value="${target}" onchange="setSportTarget(this.value)" /></div><form onsubmit="addSportLog(event)"><div class="grid-2"><select id="sportType" onchange="document.getElementById('gymFocus').style.display = this.value==='Gym'?'block':'none'"><option value="Gym">Gym</option><option value="Renang">Renang</option><option value="Yoga">Yoga</option><option value="Pilates">Pilates</option><option value="Running">Running</option><option value="Walking">Walking</option><option value="Tenis">Tenis</option><option value="Padel">Padel</option><option value="Badminton">Badminton</option><option value="Basket">Basket</option></select><select id="gymFocus"><option value="Chest Day">Chest Day (Otot Dada)</option><option value="Leg Day">Leg Day (Otot Kaki)</option><option value="Shoulder Day">Shoulder Day (Otot Pundak)</option><option value="Back Day">Back Day (Otot Punggung)</option></select></div><div class="grid-2"><input id="sportMinutes" type="number" min="1" placeholder="Durasi (menit)" required /><input id="sportNote" type="text" placeholder="Catatan (opsional)" /></div><button class="action" type="submit">+ Simpan ke ${anchorDateKey}</button></form>`;
       } else if (activeCat === 'quran') {
-        box.innerHTML = `<strong>Catat Tilawah Quran</strong><form onsubmit="addQuranLog(event)"><div class="grid-2"><input id="quranSurah" type="text" placeholder="Surat / Juz" required /><input id="quranPages" type="number" min="1" placeholder="Jumlah halaman" required /></div><input id="quranNote" type="text" placeholder="Ayat / catatan" /><button class="action" type="submit">+ Simpan Quran</button></form>`;
+        box.innerHTML = `<strong>Catat Tilawah Quran (${anchorDateKey})</strong><form onsubmit="addQuranLog(event)"><div class="grid-2"><input id="quranSurah" type="text" placeholder="Surat / Juz" required /><input id="quranPages" type="number" min="1" placeholder="Jumlah halaman" required /></div><input id="quranNote" type="text" placeholder="Ayat / catatan" /><button class="action" type="submit">+ Simpan Quran</button></form>`;
       } else if (activeCat === 'media') {
-        box.innerHTML = `<strong>Catat Series / Movies</strong><form onsubmit="addMediaLog(event)"><div class="grid-2"><select id="mediaKind"><option value="Series">Series</option><option value="Movie">Movie</option></select><input id="mediaTitle" type="text" placeholder="Judul" required /></div><div class="grid-2"><input id="mediaEp" type="text" placeholder="Season / Episode" /><input id="mediaMinutes" type="number" min="0" placeholder="Durasi (menit)" /></div><button class="action" type="submit">+ Simpan Tontonan</button></form>`;
+        box.innerHTML = `<strong>Catat Series / Movies (${anchorDateKey})</strong><form onsubmit="addMediaLog(event)"><div class="grid-2"><select id="mediaKind"><option value="Series">Series</option><option value="Movie">Movie</option></select><input id="mediaTitle" type="text" placeholder="Judul" required /></div><div class="grid-2"><input id="mediaEp" type="text" placeholder="Season / Episode" /><input id="mediaMinutes" type="number" min="0" placeholder="Durasi (menit)" /></div><button class="action" type="submit">+ Simpan Tontonan</button></form>`;
       } else if (activeCat === 'books') {
         const lib = state.books.library, selected = getBookById(state.books.selectedBookId);
         const optionsHtml = lib.length ? lib.map(b => `<option value="${b.id}" ${selected && String(selected.id)===String(b.id)?'selected':''}>${b.title} (${b.currentPage||0}/${b.totalPages} hlm)</option>`).join('') : `<option value="">Belum ada buku di daftar</option>`;
-        box.innerHTML = `<strong>1. Tambah ke Daftar Bacaan</strong><form onsubmit="addBookToLibrary(event)"><div class="grid-2"><input id="libTitle" type="text" placeholder="Judul buku" required /><input id="libAuthor" type="text" placeholder="Pengarang" required /></div><div class="grid-3"><input id="libGenre" type="text" placeholder="Genre" required /><input id="libPages" type="number" min="1" placeholder="Total halaman" required /><input id="libChapters" type="number" min="1" placeholder="Total chapter" value="10" /></div><input id="libCover" type="file" accept="image/*" /><button class="secondary" type="submit">+ Tambah ke Rak Buku</button></form><hr style="border:none;border-top:1px solid var(--border);margin:14px 0;" /><strong>2. Input Progres Bacaan</strong><form onsubmit="addBookSession(event)"><select id="readBookSelect" onchange="selectBook(this.value)">${optionsHtml}</select><div class="grid-2"><input id="readAddPages" type="number" min="1" placeholder="Tambah berapa halaman" required /><input id="readChapter" type="text" placeholder="Masuk chapter berapa (misal: Chapter 4)" required /></div><button class="action" type="submit">+ Update Progres Buku</button></form><div style="margin-top:14px;"><strong>Rak Buku (${lib.length})</strong>${renderBookshelfGrid(lib, selected?.id)}</div>`;
+        box.innerHTML = `<strong>1. Tambah ke Daftar Bacaan</strong><form onsubmit="addBookToLibrary(event)"><div class="grid-2"><input id="libTitle" type="text" placeholder="Judul buku" required /><input id="libAuthor" type="text" placeholder="Pengarang" required /></div><div class="grid-3"><input id="libGenre" type="text" placeholder="Genre" required /><input id="libPages" type="number" min="1" placeholder="Total halaman" required /><input id="libChapters" type="number" min="1" placeholder="Total chapter" value="10" /></div><input id="libCover" type="file" accept="image/*" /><button class="secondary" type="submit">+ Tambah ke Rak Buku</button></form><hr style="border:none;border-top:1px solid var(--border);margin:14px 0;" /><strong>2. Input Progres Bacaan (${anchorDateKey})</strong><form onsubmit="addBookSession(event)"><select id="readBookSelect" onchange="selectBook(this.value)">${optionsHtml}</select><div class="grid-2"><input id="readAddPages" type="number" min="1" placeholder="Tambah berapa halaman" required /><input id="readChapter" type="text" placeholder="Masuk chapter berapa" required /></div><button class="action" type="submit">+ Update Progres Buku</button></form><div style="margin-top:14px;"><strong>Rak Buku (${lib.length})</strong>${renderBookshelfGrid(lib, selected?.id)}</div>`;
       }
     }
 
     function renderPeriodView() {
       const box = document.getElementById('habitPeriodCard');
-      const year = now.getFullYear(), month = now.getMonth();
+      const baseD = parseDateKey(anchorDateKey);
+      const [yStr, mStr] = anchorMonthKey.split('-');
+      const year = activePeriod === 'yearly' ? anchorYear : Number(yStr || baseD.getFullYear());
+      const month = Number(mStr || (baseD.getMonth() + 1)) - 1;
+
       if (activePeriod === 'daily') {
-        const st = dayStatus(activeCat, todayKey), meta = statusMeta(st);
-        let detail = `<span class="pill ${meta.cls}">${meta.emote} ${meta.label}</span> • ${daySummaryLabel(activeCat, todayKey)}`;
-        if (activeCat === 'water') { const cur = state.water.logs[todayKey]||0, target = state.water.targetMl||2000; detail = `<div class="glass-box" style="margin-top:8px;">${renderGlassSvg(Math.round(cur/target*100), st, 'daily')}<div><strong>${cur>=target?'Penuh':Math.round(cur/target*100)+'% Terisi'}</strong><div class="muted">${cur}/${target} ml</div></div></div>`; }
-        else if (activeCat === 'sport') { const s = state.sport.logs.filter(x=>x.date===todayKey), m = s.reduce((a,b)=>a+Number(b.minutes||0),0), t = state.sport.targetMinutes||60; detail = `<div class="sport-stage" style="margin-top:8px;">${renderSportSplitSvg(s, st, 'daily')}<div><strong>${m>=t?'Full 100%':Math.round(m/t*100)+'% Terisi'}</strong><div class="muted">${m}/${t} mnt</div></div></div>`; }
+        const st = dayStatus(activeCat, anchorDateKey), meta = statusMeta(st);
+        let detail = `<span class="pill ${meta.cls}">${meta.emote} ${meta.label}</span> • ${daySummaryLabel(activeCat, anchorDateKey)}`;
+        if (activeCat === 'water') { const cur = state.water.logs[anchorDateKey]||0, target = state.water.targetMl||2000; detail = `<div class="glass-box" style="margin-top:8px;">${renderGlassSvg(Math.round(cur/target*100), st, 'daily')}<div><strong>${cur>=target?'Penuh':Math.round(cur/target*100)+'% Terisi'}</strong><div class="muted">${cur}/${target} ml (${anchorDateKey})</div></div></div>`; }
+        else if (activeCat === 'sport') { const s = state.sport.logs.filter(x=>x.date===anchorDateKey), m = s.reduce((a,b)=>a+Number(b.minutes||0),0), t = state.sport.targetMinutes||60; detail = `<div class="sport-stage" style="margin-top:8px;">${renderSportSplitSvg(s, st, 'daily')}<div><strong>${m>=t?'Full 100%':Math.round(m/t*100)+'% Terisi'}</strong><div class="muted">${m}/${t} mnt (${anchorDateKey})</div></div></div>`; }
         else if (activeCat === 'books') { const b = getBookById(state.books.selectedBookId); detail = b ? `<div class="book-card">${renderBookGradientBar(b)}</div>` : `<div class="muted">Belum ada buku dipilih.</div>`; }
-        box.innerHTML = `<h3 style="font-size:0.95rem;">Daily View</h3><div style="margin-top:6px;">${detail}</div>`;
+        box.innerHTML = `<h3 style="font-size:0.95rem;">Daily View (${anchorDateKey})</h3><div style="margin-top:6px;">${detail}</div>`;
         return;
       }
       if (activePeriod === 'weekly') {
         const targetWater = state.water.targetMl||2000, targetSport = state.sport.targetMinutes||60;
         const cells = Array.from({ length: 7 }, (_, i) => {
-          const d = new Date(now); d.setDate(now.getDate()-(6-i)); const key = dateKeyFromDate(d), st = dayStatus(activeCat, key), meta = statusMeta(st), lbl = d.toLocaleDateString('id-ID',{weekday:'short'});
-          if (activeCat === 'water') { const ml = state.water.logs[key]||0; return `<div class="bubble-cell"><span class="cell-sub">${lbl}</span>${renderGlassSvg(Math.round(ml/targetWater*100), st, 'w-'+key)}<span class="cell-sub">${ml} ml</span></div>`; }
-          if (activeCat === 'sport') { const s = state.sport.logs.filter(x=>x.date===key), m = s.reduce((a,b)=>a+Number(b.minutes||0),0); return `<div class="bubble-cell"><span class="cell-sub">${lbl}</span>${renderSportSplitSvg(s, st, 'w-'+key)}<span class="cell-sub">${m}m</span></div>`; }
-          return `<div class="bubble-cell"><span class="cell-sub">${lbl}</span><div class="circle ${meta.cls}">${meta.emote}</div><span class="cell-sub">${daySummaryLabel(activeCat, key)}</span></div>`;
+          const d = new Date(baseD); d.setDate(baseD.getDate()-(6-i)); const key = dateKeyFromDate(d), st = dayStatus(activeCat, key), meta = statusMeta(st), lbl = d.toLocaleDateString('id-ID',{weekday:'short'});
+          const activeCls = key === anchorDateKey ? 'active-day' : '';
+          if (activeCat === 'water') { const ml = state.water.logs[key]||0; return `<div class="bubble-cell ${activeCls}" onclick="setAnchorDate('${key}')"><span class="cell-sub">${lbl} ${d.getDate()}</span>${renderGlassSvg(Math.round(ml/targetWater*100), st, 'w-'+key)}<span class="cell-sub">${ml} ml</span></div>`; }
+          if (activeCat === 'sport') { const s = state.sport.logs.filter(x=>x.date===key), m = s.reduce((a,b)=>a+Number(b.minutes||0),0); return `<div class="bubble-cell ${activeCls}" onclick="setAnchorDate('${key}')"><span class="cell-sub">${lbl} ${d.getDate()}</span>${renderSportSplitSvg(s, st, 'w-'+key)}<span class="cell-sub">${m}m</span></div>`; }
+          return `<div class="bubble-cell ${activeCls}" onclick="setAnchorDate('${key}')"><span class="cell-sub">${lbl} ${d.getDate()}</span><div class="circle ${meta.cls}">${meta.emote}</div><span class="cell-sub">${daySummaryLabel(activeCat, key)}</span></div>`;
         }).join('');
-        box.innerHTML = `<h3 style="font-size:0.95rem;">Weekly View (7 Hari Terakhir)</h3><div class="week-grid">${cells}</div>`;
+        box.innerHTML = `<h3 style="font-size:0.95rem;">Weekly View (7 Hari s/d ${anchorDateKey})</h3><div class="week-grid">${cells}</div>`;
         return;
       }
       if (activePeriod === 'monthly') {
         const daysInMonth = new Date(year, month+1, 0).getDate(), targetWater = state.water.targetMl||2000, targetSport = state.sport.targetMinutes||60;
         const cells = Array.from({ length: daysInMonth }, (_, i) => {
           const day = i+1, key = `${year}-${pad(month+1)}-${pad(day)}`, st = dayStatus(activeCat, key), meta = statusMeta(st);
-          if (activeCat === 'water') { const ml = state.water.logs[key]||0; return `<div class="bubble-cell"><span class="cell-sub">${day}</span>${renderGlassSvg(Math.round(ml/targetWater*100), st, 'm-'+day)}<span class="cell-sub">${Math.round(ml/targetWater*100)}%</span></div>`; }
-          if (activeCat === 'sport') { const s = state.sport.logs.filter(x=>x.date===key), m = s.reduce((a,b)=>a+Number(b.minutes||0),0); return `<div class="bubble-cell"><span class="cell-sub">${day}</span>${renderSportSplitSvg(s, st, 'm-'+day)}<span class="cell-sub">${Math.round(m/targetSport*100)}%</span></div>`; }
-          return `<div class="bubble-cell"><span class="cell-sub">${day}</span><div class="circle ${meta.cls}">${meta.sym}</div></div>`;
+          const activeCls = key === anchorDateKey ? 'active-day' : '';
+          if (activeCat === 'water') { const ml = state.water.logs[key]||0; return `<div class="bubble-cell ${activeCls}" onclick="setAnchorDate('${key}');setPeriod('daily');"><span class="cell-sub">${day}</span>${renderGlassSvg(Math.round(ml/targetWater*100), st, 'm-'+day)}<span class="cell-sub">${Math.round(ml/targetWater*100)}%</span></div>`; }
+          if (activeCat === 'sport') { const s = state.sport.logs.filter(x=>x.date===key), m = s.reduce((a,b)=>a+Number(b.minutes||0),0); return `<div class="bubble-cell ${activeCls}" onclick="setAnchorDate('${key}');setPeriod('daily');"><span class="cell-sub">${day}</span>${renderSportSplitSvg(s, st, 'm-'+day)}<span class="cell-sub">${Math.round(m/targetSport*100)}%</span></div>`; }
+          return `<div class="bubble-cell ${activeCls}" onclick="setAnchorDate('${key}');setPeriod('daily');"><span class="cell-sub">${day}</span><div class="circle ${meta.cls}">${meta.sym}</div></div>`;
         }).join('');
         const hit = Array.from({ length: daysInMonth }, (_, i) => `${year}-${pad(month+1)}-${pad(i+1)}`).filter(k => dayAchieved(activeCat, k)).length;
-        box.innerHTML = `<div class="row-between"><h3 style="font-size:0.95rem;">Monthly View (${now.toLocaleDateString('id-ID',{month:'long',year:'numeric'})})</h3><span class="chip">${hit}/${daysInMonth} hari</span></div><div class="month-grid">${cells}</div>`;
+        const mLabel = new Date(year, month, 1).toLocaleDateString('id-ID',{month:'long',year:'numeric'});
+        box.innerHTML = `<div class="row-between"><h3 style="font-size:0.95rem;">Monthly View (${mLabel})</h3><span class="chip">${hit}/${daysInMonth} hari</span></div><div class="month-grid">${cells}</div>`;
         return;
       }
       const cards = Array.from({ length: 12 }, (_, m) => {
         const totalDays = new Date(year, m+1, 0).getDate(); let hit = 0;
         for (let d = 1; d <= totalDays; d++) if (dayAchieved(activeCat, `${year}-${pad(m+1)}-${pad(d)}`)) hit++;
-        return `<div class="year-card"><div class="muted">${new Date(year, m, 1).toLocaleDateString('id-ID',{month:'short'})} ${year}</div><div class="year-ratio">${hit}/${totalDays}</div></div>`;
+        const mKey = `${year}-${pad(m+1)}`;
+        return `<div class="year-card" style="cursor:pointer;" onclick="anchorMonthKey='${mKey}';setPeriod('monthly');"><div class="muted">${new Date(year, m, 1).toLocaleDateString('id-ID',{month:'short'})} ${year}</div><div class="year-ratio">${hit}/${totalDays}</div></div>`;
       }).join('');
       box.innerHTML = `<h3 style="font-size:0.95rem;">Yearly View (${year})</h3><div class="year-grid">${cards}</div>`;
     }
@@ -590,7 +662,7 @@
       const box = document.getElementById('habitLogsCard');
       if (activeCat === 'water') {
         const target = state.water.targetMl||2000, entries = Object.entries(state.water.logs).sort((a,b)=>b[0].localeCompare(a[0])).slice(0,10);
-        box.innerHTML = `<h3 style="font-size:0.95rem;">Log Air Putih</h3>` + (entries.length ? entries.map(([d,ml]) => { const st = dayStatus('water',d), meta = statusMeta(st); return `<div class="log-item"><div><strong>${d}</strong><div class="muted">${ml} ml</div></div><span class="pill ${meta.cls}">${meta.emote} ${meta.label}</span></div>`; }).join('') : '<div class="muted">Belum ada log.</div>');
+        box.innerHTML = `<h3 style="font-size:0.95rem;">Log Air Putih</h3>` + (entries.length ? entries.map(([d,ml]) => { const st = dayStatus('water',d), meta = statusMeta(st); return `<div class="log-item" style="cursor:pointer;" onclick="setAnchorDate('${d}');setPeriod('daily');"><div><strong>${d}</strong><div class="muted">${ml} ml</div></div><span class="pill ${meta.cls}">${meta.emote} ${meta.label}</span></div>`; }).join('') : '<div class="muted">Belum ada log.</div>');
         return;
       }
       const list = state[activeCat].logs || [];
@@ -608,18 +680,21 @@
       const titles = { water:['Drink Water','Gelas terisi & status warna'], sport:['Sport','Anatomi otot & split otomatis'], quran:['Quran','Tilawah harian'], media:['Series / Movies','Catatan tontonan'], books:['Read Books','Rak cover buku & gradasi chapter'] };
       document.getElementById('catTitle').textContent = titles[activeCat][0];
       document.getElementById('catSubtitle').textContent = titles[activeCat][1];
-      const st = dayStatus(activeCat, todayKey);
-      if (activeCat === 'water') document.getElementById('catMood').innerHTML = renderGlassSvg(Math.round(((state.water.logs[todayKey]||0)/(state.water.targetMl||2000))*100), st, 'hdr');
-      else if (activeCat === 'sport') document.getElementById('catMood').innerHTML = renderSportSplitSvg(state.sport.logs.filter(x=>x.date===todayKey), st, 'hdr');
+      renderHabitPicker();
+      const st = dayStatus(activeCat, anchorDateKey);
+      if (activeCat === 'water') document.getElementById('catMood').innerHTML = renderGlassSvg(Math.round(((state.water.logs[anchorDateKey]||0)/(state.water.targetMl||2000))*100), st, 'hdr');
+      else if (activeCat === 'sport') document.getElementById('catMood').innerHTML = renderSportSplitSvg(state.sport.logs.filter(x=>x.date===anchorDateKey), st, 'hdr');
       else document.getElementById('catMood').textContent = statusMeta(st).emote;
       renderHabitForm(); renderPeriodView(); renderHabitLogs();
     }
 
-    function addTx(e) { e.preventDefault(); state.transactions.unshift({ id:Date.now(), type:document.getElementById('txType').value, amount:Number(document.getElementById('txAmount').value), title:document.getElementById('txTitle').value.trim(), date:todayKey }); e.target.reset(); save(); renderFinance(); }
+    function addTx(e) { e.preventDefault(); state.transactions.unshift({ id:Date.now(), type:document.getElementById('txType').value, amount:Number(document.getElementById('txAmount').value), title:document.getElementById('txTitle').value.trim(), date:anchorDateKey }); e.target.reset(); save(); renderFinance(); }
     function renderFinance() { const inc = state.transactions.filter(t=>t.type==='income').reduce((a,b)=>a+b.amount,0), exp = state.transactions.filter(t=>t.type==='expense').reduce((a,b)=>a+b.amount,0); document.getElementById('fSaldo').textContent = rp(inc-exp); document.getElementById('fIn').textContent = rp(inc); document.getElementById('fOut').textContent = rp(exp); document.getElementById('txList').innerHTML = state.transactions.length ? state.transactions.map(t=>`<div class="log-item"><div><strong>${t.title}</strong><div class="muted">${t.date}</div></div><strong class="${t.type==='income'?'emerald':'danger'}">${t.type==='income'?'+':'-'}${rp(t.amount)}</strong></div>`).join('') : '<div class="muted">Belum ada transaksi.</div>'; }
 
     function buildReportHtml(mode = 'monthly') {
-      const year = now.getFullYear(), month = now.getMonth();
+      const [yStr, mStr] = anchorMonthKey.split('-');
+      const year = mode === 'yearly' ? anchorYear : Number(yStr || now.getFullYear());
+      const month = Number(mStr || (now.getMonth() + 1)) - 1;
       const cats = [['water','Drink Water'],['sport','Sport'],['quran','Quran'],['media','Series / Movies'],['books','Read Books']];
       const prefix = mode === 'monthly' ? `${year}-${pad(month + 1)}-` : `${year}-`;
       const daysInPeriod = mode === 'monthly' ? new Date(year, month + 1, 0).getDate() : Array.from({ length: 12 }, (_, m) => new Date(year, m + 1, 0).getDate()).reduce((a, b) => a + b, 0);
@@ -632,17 +707,13 @@
       const sportTotalMin = sportLogs.reduce((a, x) => a + Number(x.minutes || 0), 0);
       const sportBreakdown = {};
       sportLogs.forEach(x => { const k = sportKindKey(x); sportBreakdown[k] = (sportBreakdown[k] || 0) + Number(x.minutes || 0); });
-      const sportBreakdownHtml = Object.keys(sportBreakdown).length
-        ? Object.entries(sportBreakdown).sort((a, b) => b[1] - a[1]).map(([k, m]) => `<span class="chip">${k}: ${m} mnt</span>`).join('')
-        : '<span class="muted">Belum ada sesi sport pada periode ini.</span>';
+      const sportBreakdownHtml = Object.keys(sportBreakdown).length ? Object.entries(sportBreakdown).sort((a, b) => b[1] - a[1]).map(([k, m]) => `<span class="chip">${k}: ${m} mnt</span>`).join('') : '<span class="muted">Belum ada sesi sport pada periode ini.</span>';
 
-      const booksShelfHtml = (state.books.library || []).length
-        ? `<div class="rep-book-grid">` + state.books.library.map(b => {
-            const g = bookGradientCss(b);
-            const imgTag = b.coverDataUrl ? `<img src="${b.coverDataUrl}" alt="${b.title}" />` : `<div style="width:38px;height:56px;border-radius:4px;background:#1e293b;display:flex;align-items:center;justify-content:center;font-size:0.7rem;flex-shrink:0;">📚</div>`;
-            return `<div class="rep-book-item">${imgTag}<div style="min-width:0;font-size:0.78rem;"><strong style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${b.title}</strong><div class="muted">${b.currentPage || 0}/${b.totalPages} hlm • ${g.done ? 'Completed' : g.unread ? 'Belum dibaca' : g.pct + '%'}</div><div class="muted">${b.currentChapter || '-'}</div></div></div>`;
-          }).join('') + `</div>`
-        : '<div class="muted" style="margin-top:6px;">Belum ada buku di rak.</div>';
+      const booksShelfHtml = (state.books.library || []).length ? `<div class="rep-book-grid">` + state.books.library.map(b => {
+        const g = bookGradientCss(b);
+        const imgTag = b.coverDataUrl ? `<img src="${b.coverDataUrl}" alt="${b.title}" />` : `<div style="width:38px;height:56px;border-radius:4px;background:#1e293b;display:flex;align-items:center;justify-content:center;font-size:0.7rem;flex-shrink:0;">📚</div>`;
+        return `<div class="rep-book-item">${imgTag}<div style="min-width:0;font-size:0.78rem;"><strong style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${b.title}</strong><div class="muted">${b.currentPage || 0}/${b.totalPages} hlm • ${g.done ? 'Completed' : g.unread ? 'Belum dibaca' : g.pct + '%'}</div><div class="muted">${b.currentChapter || '-'}</div></div></div>`;
+      }).join('') + `</div>` : '<div class="muted" style="margin-top:6px;">Belum ada buku di rak.</div>';
 
       const txFiltered = (state.transactions || []).filter(t => (t.date || '').startsWith(prefix));
       const inc = txFiltered.filter(t => t.type === 'income').reduce((a, b) => a + Number(b.amount || 0), 0);
@@ -654,7 +725,7 @@
         const rows = cats.map(([k, lbl]) => {
           let hit = 0;
           for (let d = 1; d <= daysInMonth; d++) if (dayAchieved(k, `${prefix}${pad(d)}`)) hit++;
-          const st = hit >= daysInMonth ? 'ok' : (year === now.getFullYear() && month === now.getMonth() ? 'pending' : 'miss');
+          const st = hit >= daysInMonth ? 'ok' : (`${year}-${pad(month + 1)}` === todayKey.slice(0, 7) ? 'pending' : 'miss');
           const meta = statusMeta(st);
           return `<tr><td>${lbl}</td><td>${hit}/${daysInMonth} hari</td><td><span class="pill ${meta.cls}">${meta.emote} ${meta.label}</span></td></tr>`;
         }).join('');
@@ -670,13 +741,13 @@
         mainTable = `<table class="summary-table"><thead><tr><th>Bulan</th><th>Water</th><th>Sport</th><th>Quran</th><th>Media</th><th>Books</th><th>Net Finance</th></tr></thead><tbody>${rows}</tbody></table>`;
       }
 
-      const periodTitle = mode === 'monthly' ? `Monthly — ${now.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' })}` : `Yearly — ${year}`;
+      const periodTitle = mode === 'monthly' ? `Monthly — ${new Date(year, month, 1).toLocaleDateString('id-ID', { month: 'long', year: 'numeric' })}` : `Yearly — ${year}`;
       return `<h3 style="font-size:1rem;">Rangkuman ${periodTitle}</h3><div class="grid-3" style="margin-top:8px;"><div class="year-card"><div class="muted">Pemasukan</div><strong>${rp(inc)}</strong></div><div class="year-card"><div class="muted">Pengeluaran</div><strong class="danger">${rp(exp)}</strong></div><div class="year-card"><div class="muted">Saldo</div><strong class="emerald">${rp(inc - exp)}</strong></div></div>${mainTable}<div class="grid-2" style="margin-top:12px;"><div class="year-card"><div class="muted">Drink Water</div><div style="font-size:1.05rem;font-weight:700;margin-top:4px;">${waterTotalMl.toLocaleString('id-ID')} ml total</div><div class="muted">Rata-rata ~${waterAvgMl.toLocaleString('id-ID')} ml / hari</div></div><div class="year-card"><div class="muted">Sport</div><div style="font-size:1.05rem;font-weight:700;margin-top:4px;">${sportTotalMin} menit total</div><div style="margin-top:6px;">${sportBreakdownHtml}</div></div></div><div style="margin-top:12px;"><strong style="font-size:0.9rem;">Rak Buku & Cover</strong>${booksShelfHtml}</div>`;
     }
 
-    function renderReport() { document.getElementById('reportSummaryCard').innerHTML = buildReportHtml(activeReportPeriod); }
+    function renderReport() { renderReportPicker(); document.getElementById('reportSummaryCard').innerHTML = buildReportHtml(activeReportPeriod); }
     function exportPdfReport(mode = 'monthly') { document.getElementById('printReportContainer').innerHTML = `<div>${buildReportHtml(mode)}</div>`; window.print(); }
-    function exportJson() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' })); a.download = `ruangtumbuh-v11-${todayKey}.json`; a.click(); }
+    function exportJson() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' })); a.download = `ruangtumbuh-v12-${anchorDateKey}.json`; a.click(); }
     function importJson(e) { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { try { state = { ...defaultState, ...JSON.parse(r.result) }; state.books = { ...defaultState.books, ...(state.books || {}) }; save(); renderHabit(); renderFinance(); renderReport(); alert('Backup berhasil di-import.'); } catch { alert('JSON tidak valid.'); } }; r.readAsText(f); }
 
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
