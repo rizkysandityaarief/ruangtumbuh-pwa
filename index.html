@@ -4,168 +4,182 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#0b1120" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <link rel="manifest" href="./manifest.json" />
-  <title>RuangTumbuh</title>
+  <title>RuangTumbuh v3</title>
   <style>
     :root {
       --bg: #0b1120;
       --card: #111827;
+      --card-2: #0f172a;
       --border: #1f2937;
       --text: #f3f4f6;
       --muted: #9ca3af;
       --emerald: #10b981;
       --indigo: #6366f1;
-      --danger: #ef4444;
       --sky: #38bdf8;
+      --danger: #ef4444;
+      --amber: #f59e0b;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-    body { background: var(--bg); color: var(--text); padding-bottom: 84px; min-height: 100vh; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 72px; }
+
     header {
-      position: sticky; top: 0; z-index: 20;
-      background: rgba(11, 17, 32, 0.92); backdrop-filter: blur(8px);
+      position: sticky; top: 0; z-index: 30;
+      background: rgba(11, 17, 32, 0.94); backdrop-filter: blur(8px);
       border-bottom: 1px solid var(--border);
-      padding: 14px 16px; display: flex; justify-content: space-between; align-items: center;
+      padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; gap: 10px;
     }
-    header h1 { font-size: 1.15rem; font-weight: 700; color: var(--emerald); }
-    header span { font-size: 0.78rem; color: var(--muted); }
-    main { padding: 16px; max-width: 600px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
-    .card {
-      background: var(--card); border: 1px solid var(--border);
-      border-radius: 14px; padding: 14px;
+    header h1 { font-size: 1.1rem; color: var(--emerald); }
+    header small { color: var(--muted); font-size: 0.75rem; }
+    .top-switch { display: flex; gap: 6px; }
+    .top-switch button {
+      padding: 7px 12px; border-radius: 9px; border: 1px solid var(--border);
+      background: var(--card-2); color: var(--muted); font-weight: 600; font-size: 0.82rem; cursor: pointer;
     }
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-    .stat-label { font-size: 0.75rem; color: var(--muted); margin-bottom: 4px; }
-    .stat-val { font-size: 1.1rem; font-weight: 700; }
+    .top-switch button.active { background: var(--emerald); color: #052e16; border-color: var(--emerald); }
+
+    .app-shell { display: flex; min-height: calc(100vh - 58px); max-width: 1120px; margin: 0 auto; }
+
+    /* Left Habit Icon Rail */
+    aside.habit-rail {
+      width: 68px; flex-shrink: 0;
+      background: #0d1526; border-right: 1px solid var(--border);
+      padding: 10px 6px; display: flex; flex-direction: column; gap: 8px;
+      position: sticky; top: 58px; height: calc(100vh - 58px);
+    }
+    .rail-btn {
+      background: transparent; border: 1px solid transparent; border-radius: 12px;
+      color: var(--muted); padding: 9px 4px; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 0.65rem;
+    }
+    .rail-btn .ico { font-size: 1.25rem; line-height: 1; }
+    .rail-btn.active { background: rgba(16, 185, 129, 0.14); border-color: rgba(16, 185, 129, 0.45); color: var(--text); font-weight: 700; }
+
+    @media (min-width: 820px) {
+      aside.habit-rail { width: 190px; padding: 14px 10px; align-items: stretch; }
+      .rail-btn { flex-direction: row; justify-content: flex-start; gap: 10px; padding: 10px 12px; font-size: 0.84rem; }
+    }
+
+    main { flex: 1; padding: 14px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; }
+    .row-between { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .muted { color: var(--muted); font-size: 0.8rem; }
     .emerald { color: var(--emerald); }
     .danger { color: var(--danger); }
-    .indigo { color: var(--indigo); }
-    .section { display: none; flex-direction: column; gap: 14px; }
-    .section.active { display: flex; }
-    h2 { font-size: 1rem; margin-bottom: 8px; }
-    form { display: flex; flex-direction: column; gap: 8px; }
-    input, select, button {
-      border-radius: 10px; border: 1px solid var(--border);
-      padding: 10px 12px; font-size: 0.92rem;
+
+    /* Period Tabs: Daily / Weekly / Monthly / Yearly */
+    .period-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 10px; }
+    .period-tabs button {
+      padding: 8px 6px; border-radius: 9px; border: 1px solid var(--border);
+      background: var(--card-2); color: var(--muted); font-size: 0.8rem; font-weight: 600; cursor: pointer;
     }
-    input, select { background: #0f172a; color: var(--text); width: 100%; }
-    button {
-      background: var(--emerald); color: #052e16; font-weight: 700; border: none; cursor: pointer;
+    .period-tabs button.active { background: rgba(99, 102, 241, 0.22); color: #c7d2fe; border-color: var(--indigo); }
+
+    form { display: grid; gap: 8px; margin-top: 10px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    input, select, button.action {
+      border-radius: 10px; border: 1px solid var(--border); padding: 10px 12px; font-size: 0.9rem;
     }
-    button.secondary { background: #1e293b; color: var(--text); border: 1px solid var(--border); }
-    button.sky { background: rgba(56, 189, 248, 0.16); color: var(--sky); border: 1px solid rgba(56, 189, 248, 0.35); }
-    button.danger-btn { background: rgba(239,68,68,0.15); color: var(--danger); padding: 6px 10px; font-size: 0.78rem; }
-    .water-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; }
-    .mood-emote { font-size: 2.2rem; line-height: 1; }
-    .progress-wrap { width: 100%; height: 10px; background: #0f172a; border-radius: 999px; overflow: hidden; margin-bottom: 10px; }
+    input, select { background: var(--card-2); color: var(--text); width: 100%; }
+    button.action { background: var(--emerald); color: #052e16; font-weight: 700; border: none; cursor: pointer; }
+    button.secondary { background: #1e293b; color: var(--text); border: 1px solid var(--border); border-radius: 10px; padding: 9px 10px; font-weight: 600; cursor: pointer; }
+    button.sky { background: rgba(56, 189, 248, 0.16); color: var(--sky); border: 1px solid rgba(56, 189, 248, 0.35); border-radius: 10px; padding: 9px 10px; font-weight: 700; cursor: pointer; }
+    button.danger-btn { background: rgba(239,68,68,0.16); color: var(--danger); border: none; border-radius: 8px; padding: 6px 10px; font-size: 0.78rem; cursor: pointer; }
+
+    .mood-big { font-size: 2.3rem; line-height: 1; }
+    .progress-wrap { width: 100%; height: 10px; background: var(--card-2); border-radius: 999px; overflow: hidden; margin: 10px 0; }
     .progress-bar { height: 100%; background: var(--sky); transition: width 0.25s ease; }
-    .progress-bar.done { background: var(--emerald); }
-    .history-7 { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-top: 10px; }
-    .day-box {
-      background: #0f172a; border: 1px solid var(--border); border-radius: 10px;
-      padding: 6px 4px; text-align: center; font-size: 0.72rem;
+    .progress-bar.ok { background: var(--emerald); }
+
+    /* Weekly & Monthly Bubbles */
+    .week-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-top: 10px; }
+    .month-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-top: 10px; }
+    .bubble-cell {
+      background: var(--card-2); border: 1px solid var(--border); border-radius: 10px;
+      padding: 7px 4px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 3px;
     }
-    .day-box .emote { font-size: 1.1rem; display: block; margin: 2px 0; }
-    .item {
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 10px 0; border-bottom: 1px solid var(--border); gap: 8px;
+    .circle {
+      width: 28px; height: 28px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center; font-size: 0.85rem; font-weight: 700;
+      border: 2px solid #334155; color: var(--muted);
     }
-    .item:last-child { border-bottom: none; }
-    .check-btn {
-      width: 28px; height: 28px; border-radius: 8px; border: 2px solid var(--border);
-      background: transparent; color: transparent; flex-shrink: 0; padding: 0;
-      display: flex; align-items: center; justify-content: center;
-    }
-    .check-btn.done { background: var(--emerald); border-color: var(--emerald); color: #052e16; }
-    .row-left { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; }
-    .row-title { font-size: 0.92rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .row-sub { font-size: 0.75rem; color: var(--muted); }
-    nav.bottom-nav {
-      position: fixed; bottom: 0; left: 0; right: 0; z-index: 30;
-      background: #0f172a; border-top: 1px solid var(--border);
-      display: grid; grid-template-columns: repeat(3, 1fr);
-      padding-bottom: env(safe-area-inset-bottom);
-    }
-    nav.bottom-nav button {
-      background: transparent; color: var(--muted); border-radius: 0;
-      padding: 12px 6px; font-size: 0.8rem; font-weight: 600;
-    }
-    nav.bottom-nav button.active { color: var(--emerald); border-top: 2px solid var(--emerald); }
-    .badge-install {
-      display: none; background: var(--indigo); color: white;
-      font-size: 0.75rem; padding: 6px 10px; border-radius: 8px;
-    }
+    .circle.ok { background: rgba(16, 185, 129, 0.2); border-color: var(--emerald); color: var(--emerald); }
+    .circle.miss { background: rgba(239, 68, 68, 0.12); border-color: rgba(239, 68, 68, 0.55); color: #fca5a5; }
+    .cell-sub { font-size: 0.66rem; color: var(--muted); line-height: 1.1; }
+
+    /* Yearly 12 Months */
+    .year-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(135px, 1fr)); gap: 8px; margin-top: 10px; }
+    .year-card { background: var(--card-2); border: 1px solid var(--border); border-radius: 12px; padding: 10px; }
+    .year-ratio { font-size: 1.15rem; font-weight: 800; color: var(--emerald); margin-top: 4px; }
+
+    .log-item { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+    .log-item:last-child { border-bottom: none; }
+    .chip { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.72rem; background: rgba(99,102,241,0.18); color: #c7d2fe; margin-right: 6px; }
   </style>
 </head>
 <body>
   <header>
     <div>
       <h1>RuangTumbuh</h1>
-      <span id="todayLabel"></span>
+      <small id="todayText"></small>
     </div>
-    <button id="installBtn" class="badge-install">Install App</button>
+    <div class="top-switch">
+      <button id="btnModeHabit" class="active" onclick="setAppMode('habit')">Habit</button>
+      <button id="btnModeFinance" onclick="setAppMode('finance')">Keuangan</button>
+    </div>
   </header>
 
-  <main>
-    <!-- TAB 1: RINGKASAN -->
-    <section id="tab-home" class="section active">
-      <div class="card" id="waterCardHome"></div>
+  <div class="app-shell">
+    <aside class="habit-rail" id="habitRail">
+      <button class="rail-btn active" data-cat="water" onclick="selectCategory('water')">
+        <span class="ico">💧</span><span>Drink Water</span>
+      </button>
+      <button class="rail-btn" data-cat="sport" onclick="selectCategory('sport')">
+        <span class="ico">🏋️</span><span>Sport</span>
+      </button>
+      <button class="rail-btn" data-cat="quran" onclick="selectCategory('quran')">
+        <span class="ico">📖</span><span>Quran</span>
+      </button>
+      <button class="rail-btn" data-cat="media" onclick="selectCategory('media')">
+        <span class="ico">🎬</span><span>Series / Movies</span>
+      </button>
+      <button class="rail-btn" data-cat="books" onclick="selectCategory('books')">
+        <span class="ico">📚</span><span>Read Books</span>
+      </button>
+    </aside>
 
-      <div class="grid-2">
-        <div class="card">
-          <div class="stat-label">Saldo Bersih</div>
-          <div class="stat-val emerald" id="statSaldo">Rp 0</div>
+    <main id="viewHabit">
+      <div class="card">
+        <div class="row-between">
+          <div>
+            <h2 id="catTitle" style="font-size:1.1rem;">Drink Water</h2>
+            <div class="muted" id="catSubtitle">Target harian & riwayat</div>
+          </div>
+          <div id="catMood" class="mood-big">😢</div>
         </div>
-        <div class="card">
-          <div class="stat-label">Habit Hari Ini</div>
-          <div class="stat-val indigo" id="statHabit">0 / 0</div>
-        </div>
-        <div class="card">
-          <div class="stat-label">Pemasukan</div>
-          <div class="stat-val" id="statIn">Rp 0</div>
-        </div>
-        <div class="card">
-          <div class="stat-label">Pengeluaran</div>
-          <div class="stat-val danger" id="statOut">Rp 0</div>
+        <div class="period-tabs">
+          <button data-p="daily" class="active" onclick="setPeriod('daily')">Daily</button>
+          <button data-p="weekly" onclick="setPeriod('weekly')">Weekly</button>
+          <button data-p="monthly" onclick="setPeriod('monthly')">Monthly</button>
+          <button data-p="yearly" onclick="setPeriod('yearly')">Yearly</button>
         </div>
       </div>
 
-      <div class="card">
-        <h2>Backup & Restore Data</h2>
-        <p class="row-sub" style="margin-bottom:10px;">
-          Simpan data ke file JSON secara berkala agar aman bila cache HP dibersihkan.
-        </p>
-        <div class="grid-2">
-          <button class="secondary" onclick="exportData()">Export JSON</button>
-          <button class="secondary" onclick="document.getElementById('importFile').click()">Import JSON</button>
-        </div>
-        <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)" />
-      </div>
-    </section>
+      <div class="card" id="habitFormCard"></div>
+      <div class="card" id="habitPeriodCard"></div>
+      <div class="card" id="habitLogsCard"></div>
+    </main>
 
-    <!-- TAB 2: HABIT -->
-    <section id="tab-habits" class="section">
-      <div class="card" id="waterCardHabit"></div>
+    <main id="viewFinance" style="display:none;">
+      <div class="grid-3">
+        <div class="card"><div class="muted">Saldo</div><div id="fSaldo" style="font-size:1.05rem;font-weight:700;" class="emerald">Rp 0</div></div>
+        <div class="card"><div class="muted">Masuk</div><div id="fIn" style="font-size:1.05rem;font-weight:700;">Rp 0</div></div>
+        <div class="card"><div class="muted">Keluar</div><div id="fOut" style="font-size:1.05rem;font-weight:700;" class="danger">Rp 0</div></div>
+      </div>
 
       <div class="card">
-        <h2>Tambah Habit Baru</h2>
-        <form onsubmit="addHabit(event)">
-          <input id="habitInput" type="text" placeholder="Contoh: Olahraga 30 menit" required />
-          <button type="submit">+ Tambah Habit</button>
-        </form>
-      </div>
-      <div class="card">
-        <h2>Daftar Habit Harian</h2>
-        <div id="habitList"></div>
-      </div>
-    </section>
-
-    <!-- TAB 3: KEUANGAN -->
-    <section id="tab-finance" class="section">
-      <div class="card">
-        <h2>Catat Transaksi</h2>
+        <h2 style="font-size:1rem;">Catat Transaksi</h2>
         <form onsubmit="addTx(event)">
           <div class="grid-2">
             <select id="txType">
@@ -174,154 +188,387 @@
             </select>
             <input id="txAmount" type="number" min="1" placeholder="Nominal (Rp)" required />
           </div>
-          <input id="txTitle" type="text" placeholder="Keterangan (contoh: Makan siang)" required />
-          <select id="txCategory">
-            <option value="Makan">Makan</option>
-            <option value="Transport">Transport</option>
-            <option value="Tagihan">Tagihan</option>
-            <option value="Hiburan">Hiburan</option>
-            <option value="Gaji/Bonus">Gaji/Bonus</option>
-            <option value="Lainnya">Lainnya</option>
-          </select>
-          <button type="submit">+ Simpan Transaksi</button>
+          <input id="txTitle" type="text" placeholder="Keterangan" required />
+          <button class="action" type="submit">+ Simpan</button>
         </form>
       </div>
+
       <div class="card">
-        <h2>Riwayat Transaksi</h2>
+        <h2 style="font-size:1rem;">Riwayat & Backup</h2>
+        <div class="grid-2" style="margin:8px 0 12px;">
+          <button class="secondary" onclick="exportJson()">Export JSON</button>
+          <button class="secondary" onclick="document.getElementById('impFile').click()">Import JSON</button>
+        </div>
+        <input type="file" id="impFile" accept=".json" style="display:none" onchange="importJson(event)" />
         <div id="txList"></div>
       </div>
-    </section>
-  </main>
-
-  <nav class="bottom-nav">
-    <button class="active" onclick="switchTab('home', this)">Ringkasan</button>
-    <button onclick="switchTab('habits', this)">Habit</button>
-    <button onclick="switchTab('finance', this)">Keuangan</button>
-  </nav>
+    </main>
+  </div>
 
   <script>
-    const KEY = 'ruangtumbuh_pwa_v2';
-    const toDateKey = (offsetDays = 0) => {
-      const d = new Date();
-      d.setDate(d.getDate() + offsetDays);
-      return d.toISOString().slice(0, 10);
-    };
-    const todayKey = toDateKey(0);
+    const KEY = 'ruangtumbuh_pwa_v3';
+    const now = new Date();
+    const pad = (n) => String(n).padStart(2, '0');
+    const dateKeyFromDate = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+    const todayKey = dateKeyFromDate(now);
 
-    document.getElementById('todayLabel').textContent = new Date().toLocaleDateString('id-ID', {
+    document.getElementById('todayText').textContent = now.toLocaleDateString('id-ID', {
       weekday: 'long', day: 'numeric', month: 'short', year: 'numeric'
     });
 
-    const defaultData = {
-      habits: [
-        { id: 1, name: 'Baca buku 20 menit', doneDates: [] },
-        { id: 2, name: 'Latihan kekuatan / gym', doneDates: [] }
-      ],
-      water: {
-        targetMl: 2000,
-        logs: {} // contoh: { '2026-12-30': 1500 }
+    const defaultState = {
+      water: { targetMl: 2000, logs: {} }, // { 'YYYY-MM-DD': ml }
+      sport: {
+        targetMinutes: 45,
+        logs: [] // { id, date, type: 'Gym'|'Renang', gymFocus, minutes, note }
+      },
+      quran: {
+        targetPages: 4,
+        logs: [] // { id, date, surah, pages, note }
+      },
+      media: {
+        targetMinutes: 45,
+        logs: [] // { id, date, kind: 'Series'|'Movie', title, epInfo, minutes }
+      },
+      books: {
+        targetPages: 20,
+        logs: [] // { id, date, title, chapter, page, pagesRead }
       },
       transactions: []
     };
 
-    let state = JSON.parse(localStorage.getItem(KEY) || 'null') || defaultData;
-    if (!state.water) state.water = { targetMl: 2000, logs: {} };
+    let state = JSON.parse(localStorage.getItem(KEY) || 'null') || defaultState;
+    let activeCat = 'water';
+    let activePeriod = 'daily';
+
     const save = () => localStorage.setItem(KEY, JSON.stringify(state));
     const rp = (n) => 'Rp ' + Number(n || 0).toLocaleString('id-ID');
 
+    function setAppMode(mode) {
+      document.getElementById('viewHabit').style.display = mode === 'habit' ? 'flex' : 'none';
+      document.getElementById('viewFinance').style.display = mode === 'finance' ? 'flex' : 'none';
+      document.getElementById('btnModeHabit').classList.toggle('active', mode === 'habit');
+      document.getElementById('btnModeFinance').classList.toggle('active', mode === 'finance');
+      if (mode === 'finance') renderFinance();
+    }
+
+    function selectCategory(cat) {
+      activeCat = cat;
+      document.querySelectorAll('.rail-btn').forEach(b => b.classList.toggle('active', b.dataset.cat === cat));
+      renderHabit();
+    }
+
+    function setPeriod(p) {
+      activePeriod = p;
+      document.querySelectorAll('.period-tabs button').forEach(b => b.classList.toggle('active', b.dataset.p === p));
+      renderHabit();
+    }
+
+    function dayAchieved(cat, key) {
+      if (cat === 'water') return (state.water.logs[key] || 0) >= (state.water.targetMl || 2000);
+      if (cat === 'sport') {
+        const mins = state.sport.logs.filter(x => x.date === key).reduce((a, b) => a + Number(b.minutes || 0), 0);
+        return mins >= (state.sport.targetMinutes || 45);
+      }
+      if (cat === 'quran') {
+        const pgs = state.quran.logs.filter(x => x.date === key).reduce((a, b) => a + Number(b.pages || 0), 0);
+        return pgs >= (state.quran.targetPages || 4);
+      }
+      if (cat === 'media') {
+        return state.media.logs.some(x => x.date === key);
+      }
+      if (cat === 'books') {
+        const pgs = state.books.logs.filter(x => x.date === key).reduce((a, b) => a + Number(b.pagesRead || 0), 0);
+        return pgs >= (state.books.targetPages || 20);
+      }
+      return false;
+    }
+
+    function daySummaryLabel(cat, key) {
+      if (cat === 'water') return `${state.water.logs[key] || 0} ml`;
+      if (cat === 'sport') {
+        const list = state.sport.logs.filter(x => x.date === key);
+        const mins = list.reduce((a, b) => a + Number(b.minutes || 0), 0);
+        return list.length ? `${list.length}x • ${mins}m` : '0m';
+      }
+      if (cat === 'quran') return `${state.quran.logs.filter(x => x.date === key).reduce((a, b) => a + Number(b.pages || 0), 0)} hlm`;
+      if (cat === 'media') return `${state.media.logs.filter(x => x.date === key).length} judul`;
+      if (cat === 'books') return `${state.books.logs.filter(x => x.date === key).reduce((a, b) => a + Number(b.pagesRead || 0), 0)} hlm`;
+      return '-';
+    }
+
+    // Water actions
     function addWater(ml) {
-      const current = Number(state.water.logs[todayKey] || 0);
-      state.water.logs[todayKey] = Math.max(0, current + ml);
-      save(); render();
+      state.water.logs[todayKey] = Math.max(0, (state.water.logs[todayKey] || 0) + ml);
+      save(); renderHabit();
+    }
+    function setWaterTarget(v) {
+      state.water.targetMl = Math.max(250, Number(v) || 2000);
+      save(); renderHabit();
     }
 
-    function resetWaterToday() {
-      state.water.logs[todayKey] = 0;
-      save(); render();
+    // Log creators
+    function addSportLog(e) {
+      e.preventDefault();
+      const type = document.getElementById('sportType').value;
+      state.sport.logs.unshift({
+        id: Date.now(),
+        date: todayKey,
+        type,
+        gymFocus: type === 'Gym' ? document.getElementById('gymFocus').value : '-',
+        minutes: Number(document.getElementById('sportMinutes').value || 0),
+        note: document.getElementById('sportNote').value.trim()
+      });
+      e.target.reset();
+      save(); renderHabit();
     }
 
-    function setWaterTarget(val) {
-      const num = Number(val);
-      if (!Number.isFinite(num) || num < 250) return;
-      state.water.targetMl = Math.round(num);
-      save(); render();
+    function addQuranLog(e) {
+      e.preventDefault();
+      state.quran.logs.unshift({
+        id: Date.now(),
+        date: todayKey,
+        surah: document.getElementById('quranSurah').value.trim(),
+        pages: Number(document.getElementById('quranPages').value || 1),
+        note: document.getElementById('quranNote').value.trim()
+      });
+      e.target.reset();
+      save(); renderHabit();
     }
 
-    function renderWaterMarkup() {
-      const target = Number(state.water.targetMl || 2000);
-      const current = Number(state.water.logs[todayKey] || 0);
-      const achieved = current >= target;
-      const pct = Math.min(100, Math.round((current / target) * 100));
-      const emote = achieved ? '😄' : '😢';
-      const statusText = achieved
-        ? 'Target tercapai! Mantap.'
-        : `Kurang ${Math.max(0, target - current).toLocaleString('id-ID')} ml lagi.`;
+    function addMediaLog(e) {
+      e.preventDefault();
+      state.media.logs.unshift({
+        id: Date.now(),
+        date: todayKey,
+        kind: document.getElementById('mediaKind').value,
+        title: document.getElementById('mediaTitle').value.trim(),
+        epInfo: document.getElementById('mediaEp').value.trim(),
+        minutes: Number(document.getElementById('mediaMinutes').value || 0)
+      });
+      e.target.reset();
+      save(); renderHabit();
+    }
 
-      const daysHtml = Array.from({ length: 7 }, (_, i) => {
-        const offset = i - 6;
-        const key = toDateKey(offset);
-        const ml = Number(state.water.logs[key] || 0);
-        const ok = ml >= target;
-        const label = new Date(key + 'T00:00:00').toLocaleDateString('id-ID', { weekday: 'short' });
+    function addBookLog(e) {
+      e.preventDefault();
+      state.books.logs.unshift({
+        id: Date.now(),
+        date: todayKey,
+        title: document.getElementById('bookTitle').value.trim(),
+        chapter: document.getElementById('bookChapter').value.trim(),
+        page: Number(document.getElementById('bookPage').value || 1),
+        pagesRead: Number(document.getElementById('bookPagesRead').value || 1)
+      });
+      e.target.reset();
+      save(); renderHabit();
+    }
+
+    function deleteLog(cat, id) {
+      state[cat].logs = state[cat].logs.filter(x => x.id !== id);
+      save(); renderHabit();
+    }
+
+    function renderHabitForm() {
+      const box = document.getElementById('habitFormCard');
+      if (activeCat === 'water') {
+        const cur = state.water.logs[todayKey] || 0;
+        const target = state.water.targetMl || 2000;
+        const pct = Math.min(100, Math.round((cur / target) * 100));
+        box.innerHTML = `
+          <div class="row-between"><strong>Input Air Putih Hari Ini</strong><span class="muted">${cur} / ${target} ml (${pct}%)</span></div>
+          <div class="progress-wrap"><div class="progress-bar ${cur >= target ? 'ok' : ''}" style="width:${pct}%"></div></div>
+          <div class="grid-3">
+            <button class="sky" onclick="addWater(250)">+250 ml</button>
+            <button class="sky" onclick="addWater(500)">+500 ml</button>
+            <button class="secondary" onclick="state.water.logs[todayKey]=0;save();renderHabit();">Reset Hari Ini</button>
+          </div>
+          <div class="grid-2" style="margin-top:8px;align-items:center;">
+            <span class="muted">Target harian (ml)</span>
+            <input type="number" min="250" step="100" value="${target}" onchange="setWaterTarget(this.value)" />
+          </div>`;
+      } else if (activeCat === 'sport') {
+        box.innerHTML = `
+          <strong>Catat Gym / Renang</strong>
+          <form onsubmit="addSportLog(event)">
+            <div class="grid-2">
+              <select id="sportType" onchange="document.getElementById('gymFocus').style.display = this.value==='Gym'?'block':'none'">
+                <option value="Gym">Gym</option>
+                <option value="Renang">Renang</option>
+              </select>
+              <select id="gymFocus">
+                <option value="Leg Day">Leg Day</option>
+                <option value="Chest Day">Chest Day</option>
+                <option value="Back Day">Back Day</option>
+                <option value="Shoulder Day">Shoulder Day</option>
+              </select>
+            </div>
+            <div class="grid-2">
+              <input id="sportMinutes" type="number" min="1" placeholder="Durasi (menit)" required />
+              <input id="sportNote" type="text" placeholder="Catatan (opsional)" />
+            </div>
+            <button class="action" type="submit">+ Simpan Sesi Sport</button>
+          </form>`;
+      } else if (activeCat === 'quran') {
+        box.innerHTML = `
+          <strong>Catat Tilawah Quran</strong>
+          <form onsubmit="addQuranLog(event)">
+            <div class="grid-2">
+              <input id="quranSurah" type="text" placeholder="Surat / Juz (misal: Al-Baqarah)" required />
+              <input id="quranPages" type="number" min="1" placeholder="Jumlah halaman" required />
+            </div>
+            <input id="quranNote" type="text" placeholder="Ayat / catatan" />
+            <button class="action" type="submit">+ Simpan Quran</button>
+          </form>`;
+      } else if (activeCat === 'media') {
+        box.innerHTML = `
+          <strong>Catat Series / Movies</strong>
+          <form onsubmit="addMediaLog(event)">
+            <div class="grid-2">
+              <select id="mediaKind"><option value="Series">Series</option><option value="Movie">Movie</option></select>
+              <input id="mediaTitle" type="text" placeholder="Judul" required />
+            </div>
+            <div class="grid-2">
+              <input id="mediaEp" type="text" placeholder="Season / Episode (misal: S1E4)" />
+              <input id="mediaMinutes" type="number" min="0" placeholder="Durasi (menit)" />
+            </div>
+            <button class="action" type="submit">+ Simpan Tontonan</button>
+          </form>`;
+      } else if (activeCat === 'books') {
+        box.innerHTML = `
+          <strong>Catat Baca Buku</strong>
+          <form onsubmit="addBookLog(event)">
+            <div class="grid-2">
+              <input id="bookTitle" type="text" placeholder="Judul buku" required />
+              <input id="bookChapter" type="text" placeholder="Chapter (misal: Bab 5)" required />
+            </div>
+            <div class="grid-2">
+              <input id="bookPage" type="number" min="1" placeholder="Halaman ke-" required />
+              <input id="bookPagesRead" type="number" min="1" placeholder="Halaman dibaca hari ini" required />
+            </div>
+            <button class="action" type="submit">+ Simpan Bacaan</button>
+          </form>`;
+      }
+    }
+
+    function renderPeriodView() {
+      const box = document.getElementById('habitPeriodCard');
+      const year = now.getFullYear();
+      const month = now.getMonth();
+
+      if (activePeriod === 'daily') {
+        const ok = dayAchieved(activeCat, todayKey);
+        let detail = `Status hari ini: <strong>${ok ? 'Tercapai 😄' : 'Belum tercapai 😢'}</strong> • ${daySummaryLabel(activeCat, todayKey)}`;
+        if (activeCat === 'sport') {
+          const sLogs = state.sport.logs.filter(x => x.date === todayKey);
+          const gymCount = sLogs.filter(x => x.type === 'Gym').length;
+          const swimCount = sLogs.filter(x => x.type === 'Renang').length;
+          const swimMins = sLogs.filter(x => x.type === 'Renang').reduce((a, b) => a + Number(b.minutes || 0), 0);
+          detail += `<br><span class="muted">Hari ini: Gym ${gymCount}x • Renang ${swimCount}x (${swimMins} menit)</span>`;
+        }
+        if (activeCat === 'books') {
+          const last = state.books.logs.find(x => x.date === todayKey) || state.books.logs[0];
+          if (last) detail += `<br><span class="muted">Terakhir: <strong>${last.title}</strong> — ${last.chapter}, hal. ${last.page}</span>`;
+        }
+        box.innerHTML = `<h3 style="font-size:0.95rem;">Daily View</h3><p style="margin-top:6px;">${detail}</p>`;
+        return;
+      }
+
+      if (activePeriod === 'weekly') {
+        const cells = Array.from({ length: 7 }, (_, i) => {
+          const d = new Date(now);
+          d.setDate(now.getDate() - (6 - i));
+          const key = dateKeyFromDate(d);
+          const ok = dayAchieved(activeCat, key);
+          const lbl = d.toLocaleDateString('id-ID', { weekday: 'short' });
+          return `
+            <div class="bubble-cell">
+              <span class="cell-sub">${lbl}</span>
+              <div class="circle ${ok ? 'ok' : 'miss'}">${ok ? '😄' : '😢'}</div>
+              <span class="cell-sub">${daySummaryLabel(activeCat, key)}</span>
+            </div>`;
+        }).join('');
+        box.innerHTML = `<h3 style="font-size:0.95rem;">Weekly View (7 Hari Terakhir)</h3><div class="week-grid">${cells}</div>`;
+        return;
+      }
+
+      if (activePeriod === 'monthly') {
+        const daysInMonth = new Date(year, month + 1, 0).getDate();
+        const cells = Array.from({ length: daysInMonth }, (_, i) => {
+          const day = i + 1;
+          const key = `${year}-${pad(month + 1)}-${pad(day)}`;
+          const ok = dayAchieved(activeCat, key);
+          return `
+            <div class="bubble-cell">
+              <span class="cell-sub">${day}</span>
+              <div class="circle ${ok ? 'ok' : 'miss'}">${ok ? '✓' : '·'}</div>
+              <span class="cell-sub">${activeCat === 'water' ? (state.water.logs[key] || 0) : ''}</span>
+            </div>`;
+        }).join('');
+        const achievedCount = Array.from({ length: daysInMonth }, (_, i) => `${year}-${pad(month + 1)}-${pad(i + 1)}`)
+          .filter(k => dayAchieved(activeCat, k)).length;
+        box.innerHTML = `
+          <div class="row-between">
+            <h3 style="font-size:0.95rem;">Monthly View (${now.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' })})</h3>
+            <span class="chip">${achievedCount}/${daysInMonth} hari</span>
+          </div>
+          <div class="month-grid">${cells}</div>`;
+        return;
+      }
+
+      // Yearly: 16/30 per month
+      const cards = Array.from({ length: 12 }, (_, m) => {
+        const totalDays = new Date(year, m + 1, 0).getDate();
+        let hit = 0;
+        for (let d = 1; d <= totalDays; d++) {
+          if (dayAchieved(activeCat, `${year}-${pad(m + 1)}-${pad(d)}`)) hit++;
+        }
+        const mName = new Date(year, m, 1).toLocaleDateString('id-ID', { month: 'short' });
         return `
-          <div class="day-box">
-            <span class="row-sub">${label}</span>
-            <span class="emote">${ok ? '😄' : '😢'}</span>
-            <span class="row-sub">${(ml / 1000).toFixed(1)}L</span>
+          <div class="year-card">
+            <div class="muted">${mName} ${year}</div>
+            <div class="year-ratio">${hit}/${totalDays}</div>
           </div>`;
       }).join('');
-
-      return `
-        <div class="water-top">
-          <div>
-            <h2 style="margin-bottom:2px;">Target Minum Air Putih</h2>
-            <div class="row-sub">${current.toLocaleString('id-ID')} / ${target.toLocaleString('id-ID')} ml (${pct}%) • ${statusText}</div>
-          </div>
-          <div class="mood-emote" title="${achieved ? 'Tercapai' : 'Belum tercapai'}">${emote}</div>
-        </div>
-        <div class="progress-wrap">
-          <div class="progress-bar ${achieved ? 'done' : ''}" style="width:${pct}%"></div>
-        </div>
-        <div class="grid-3" style="margin-bottom:8px;">
-          <button class="sky" onclick="addWater(250)">+250 ml</button>
-          <button class="sky" onclick="addWater(500)">+500 ml</button>
-          <button class="secondary" onclick="resetWaterToday()">Reset</button>
-        </div>
-        <div class="grid-2" style="align-items:center;">
-          <span class="row-sub">Target harian (ml):</span>
-          <input type="number" min="250" step="100" value="${target}" onchange="setWaterTarget(this.value)" />
-        </div>
-        <div class="history-7">${daysHtml}</div>
-      `;
+      box.innerHTML = `<h3 style="font-size:0.95rem;">Yearly View (${year})</h3><div class="year-grid">${cards}</div>`;
     }
 
-    function switchTab(name, btn) {
-      document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
-      document.getElementById('tab-' + name).classList.add('active');
-      document.querySelectorAll('nav.bottom-nav button').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
+    function renderHabitLogs() {
+      const box = document.getElementById('habitLogsCard');
+      if (activeCat === 'water') {
+        const entries = Object.entries(state.water.logs).sort((a, b) => b[0].localeCompare(a[0])).slice(0, 10);
+        box.innerHTML = `<h3 style="font-size:0.95rem;">Log Air Putih</h3>` + (entries.length
+          ? entries.map(([d, ml]) => `<div class="log-item"><div><strong>${d}</strong><div class="muted">${ml} ml</div></div><span>${ml >= (state.water.targetMl || 2000) ? '😄' : '😢'}</span></div>`).join('')
+          : '<div class="muted" style="margin-top:6px;">Belum ada log.</div>');
+        return;
+      }
+      const list = state[activeCat].logs || [];
+      box.innerHTML = `<h3 style="font-size:0.95rem;">Riwayat Detail</h3>` + (list.length
+        ? list.slice(0, 15).map(item => {
+            let text = '';
+            if (activeCat === 'sport') text = `<span class="chip">${item.type}</span>${item.type === 'Gym' ? item.gymFocus : 'Renang'} • ${item.minutes} mnt ${item.note ? '— ' + item.note : ''}`;
+            if (activeCat === 'quran') text = `<span class="chip">${item.surah}</span>${item.pages} hlm ${item.note ? '— ' + item.note : ''}`;
+            if (activeCat === 'media') text = `<span class="chip">${item.kind}</span><strong>${item.title}</strong> ${item.epInfo || ''} (${item.minutes || 0} mnt)`;
+            if (activeCat === 'books') text = `<strong>${item.title}</strong> • ${item.chapter} • Hal. ${item.page} (+${item.pagesRead} hlm)`;
+            return `<div class="log-item"><div style="font-size:0.86rem;">${text}<div class="muted">${item.date}</div></div><button class="danger-btn" onclick="deleteLog('${activeCat}',${item.id})">Hapus</button></div>`;
+          }).join('')
+        : '<div class="muted" style="margin-top:6px;">Belum ada catatan.</div>');
     }
 
-    function addHabit(e) {
-      e.preventDefault();
-      const input = document.getElementById('habitInput');
-      state.habits.push({ id: Date.now(), name: input.value.trim(), doneDates: [] });
-      input.value = '';
-      save(); render();
-    }
-
-    function toggleHabit(id) {
-      const h = state.habits.find(x => x.id === id);
-      if (!h) return;
-      const idx = h.doneDates.indexOf(todayKey);
-      if (idx >= 0) h.doneDates.splice(idx, 1);
-      else h.doneDates.push(todayKey);
-      save(); render();
-    }
-
-    function deleteHabit(id) {
-      state.habits = state.habits.filter(x => x.id !== id);
-      save(); render();
+    function renderHabit() {
+      const titles = {
+        water: ['Drink Water', 'Target ml harian & emote tercapai/belum'],
+        sport: ['Sport', 'Gym (Leg, Chest, Back, Shoulder) & Renang'],
+        quran: ['Quran', 'Tilawah harian per surat/halaman'],
+        media: ['Series / Movies', 'Catatan tontonan & durasi'],
+        books: ['Read Books', 'Judul buku, chapter, dan posisi halaman']
+      };
+      document.getElementById('catTitle').textContent = titles[activeCat][0];
+      document.getElementById('catSubtitle').textContent = titles[activeCat][1];
+      document.getElementById('catMood').textContent = dayAchieved(activeCat, todayKey) ? '😄' : '😢';
+      renderHabitForm();
+      renderPeriodView();
+      renderHabitLogs();
     }
 
     function addTx(e) {
@@ -331,118 +578,46 @@
         type: document.getElementById('txType').value,
         amount: Number(document.getElementById('txAmount').value),
         title: document.getElementById('txTitle').value.trim(),
-        category: document.getElementById('txCategory').value,
         date: todayKey
       });
       e.target.reset();
-      save(); render();
+      save(); renderFinance();
     }
 
-    function deleteTx(id) {
-      state.transactions = state.transactions.filter(x => x.id !== id);
-      save(); render();
-    }
-
-    function render() {
-      const waterHtml = renderWaterMarkup();
-      document.getElementById('waterCardHome').innerHTML = waterHtml;
-      document.getElementById('waterCardHabit').innerHTML = waterHtml;
-
-      const income = state.transactions.filter(t => t.type === 'income').reduce((a, b) => a + b.amount, 0);
-      const expense = state.transactions.filter(t => t.type === 'expense').reduce((a, b) => a + b.amount, 0);
-      const doneToday = state.habits.filter(h => h.doneDates.includes(todayKey)).length;
-
-      document.getElementById('statSaldo').textContent = rp(income - expense);
-      document.getElementById('statIn').textContent = rp(income);
-      document.getElementById('statOut').textContent = rp(expense);
-      document.getElementById('statHabit').textContent = `${doneToday} / ${state.habits.length}`;
-
-      document.getElementById('habitList').innerHTML = state.habits.length
-        ? state.habits.map(h => {
-            const done = h.doneDates.includes(todayKey);
-            return `
-              <div class="item">
-                <div class="row-left">
-                  <button class="check-btn ${done ? 'done' : ''}" onclick="toggleHabit(${h.id})">✓</button>
-                  <div>
-                    <div class="row-title">${h.name}</div>
-                    <div class="row-sub">Total selesai: ${h.doneDates.length} hari</div>
-                  </div>
-                </div>
-                <button class="danger-btn" onclick="deleteHabit(${h.id})">Hapus</button>
-              </div>`;
-          }).join('')
-        : '<div class="row-sub">Belum ada habit.</div>';
-
+    function renderFinance() {
+      const inc = state.transactions.filter(t => t.type === 'income').reduce((a, b) => a + b.amount, 0);
+      const exp = state.transactions.filter(t => t.type === 'expense').reduce((a, b) => a + b.amount, 0);
+      document.getElementById('fSaldo').textContent = rp(inc - exp);
+      document.getElementById('fIn').textContent = rp(inc);
+      document.getElementById('fOut').textContent = rp(exp);
       document.getElementById('txList').innerHTML = state.transactions.length
-        ? state.transactions.map(t => `
-            <div class="item">
-              <div>
-                <div class="row-title">${t.title}</div>
-                <div class="row-sub">${t.category} • ${t.date}</div>
-              </div>
-              <div style="display:flex;align-items:center;gap:8px;">
-                <strong class="${t.type === 'income' ? 'emerald' : 'danger'}">
-                  ${t.type === 'income' ? '+' : '-'}${rp(t.amount)}
-                </strong>
-                <button class="danger-btn" onclick="deleteTx(${t.id})">×</button>
-              </div>
-            </div>`).join('')
-        : '<div class="row-sub">Belum ada transaksi.</div>';
+        ? state.transactions.map(t => `<div class="log-item"><div><strong>${t.title}</strong><div class="muted">${t.date}</div></div><strong class="${t.type==='income'?'emerald':'danger'}">${t.type==='income'?'+':'-'}${rp(t.amount)}</strong></div>`).join('')
+        : '<div class="muted">Belum ada transaksi.</div>';
     }
 
-    function exportData() {
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
+    function exportJson() {
       const a = document.createElement('a');
-      a.href = url;
-      a.download = `ruangtumbuh-backup-${todayKey}.json`;
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }));
+      a.download = `ruangtumbuh-v3-${todayKey}.json`;
       a.click();
-      URL.revokeObjectURL(url);
     }
 
-    function importData(e) {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
+    function importJson(e) {
+      const f = e.target.files[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
         try {
-          const parsed = JSON.parse(reader.result);
-          if (Array.isArray(parsed.habits) && Array.isArray(parsed.transactions)) {
-            state = parsed;
-            if (!state.water) state.water = { targetMl: 2000, logs: {} };
-            save(); render();
-            alert('Data berhasil dipulihkan.');
-          } else {
-            alert('Format file JSON tidak valid.');
-          }
-        } catch {
-          alert('Gagal membaca file JSON.');
-        }
+          state = { ...defaultState, ...JSON.parse(r.result) };
+          save(); renderHabit(); renderFinance();
+          alert('Backup berhasil di-import.');
+        } catch { alert('JSON tidak valid.'); }
       };
-      reader.readAsText(file);
+      r.readAsText(f);
     }
 
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('./sw.js').catch(() => {});
-    }
-
-    let deferredPrompt;
-    const installBtn = document.getElementById('installBtn');
-    window.addEventListener('beforeinstallprompt', (e) => {
-      e.preventDefault();
-      deferredPrompt = e;
-      installBtn.style.display = 'inline-block';
-    });
-    installBtn.addEventListener('click', async () => {
-      if (!deferredPrompt) return;
-      deferredPrompt.prompt();
-      await deferredPrompt.userChoice;
-      deferredPrompt = null;
-      installBtn.style.display = 'none';
-    });
-
-    render();
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
+    renderHabit();
   </script>
 </body>
 </html>
