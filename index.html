@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#0b1120" />
   <link rel="manifest" href="./manifest.json" />
-  <title>RuangTumbuh v18</title>
+  <title>RuangTumbuh v19</title>
   <style>
     :root {
       --bg: #0b1120;
@@ -84,7 +84,9 @@
     form { display: grid; gap: 8px; margin-top: 10px; }
     .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
     .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-    @media (max-width: 540px) { .grid-2, .grid-3 { grid-template-columns: minmax(0, 1fr); } }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+    @media (max-width: 720px) { .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 540px) { .grid-2, .grid-3, .grid-4 { grid-template-columns: minmax(0, 1fr); } }
     input, select, button.action { border-radius: 10px; border: 1px solid var(--border); padding: 10px 12px; font-size: 0.9rem; }
     input, select { background: var(--card-2); color: var(--text); width: 100%; min-width: 0; }
     button.action { background: var(--emerald); color: #052e16; font-weight: 700; border: none; cursor: pointer; }
@@ -174,7 +176,6 @@
     table.summary-table th, table.summary-table td { border: 1px solid var(--border); padding: 7px 8px; text-align: left; }
     table.summary-table th { background: var(--card-2); color: var(--muted); }
 
-    /* Edit Modal */
     .modal-backdrop { position: fixed; inset: 0; z-index: 60; background: rgba(2, 6, 23, 0.78); backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center; padding: 14px; }
     .modal-backdrop.open { display: flex; }
     .modal-box { width: 100%; max-width: 520px; max-height: 90vh; overflow-y: auto; background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
@@ -339,34 +340,19 @@
       <form id="shelfEditForm" onsubmit="submitShelfEdit(event)">
         <input type="hidden" id="editCat" />
         <input type="hidden" id="editId" />
-
         <label class="muted">Judul</label>
         <input id="editTitle" type="text" required />
-
         <label class="muted" id="editMetaLabel">Pengarang • Genre / Keterangan</label>
         <input id="editMeta" type="text" />
-
         <div class="grid-3">
-          <div>
-            <label class="muted" id="editTotalLabel">Total Halaman / Menit</label>
-            <input id="editTotalUnits" type="number" min="1" required />
-          </div>
-          <div>
-            <label class="muted" id="editSegLabel">Total Ch / Ep / Juz</label>
-            <input id="editTotalSegments" type="number" min="1" required />
-          </div>
-          <div>
-            <label class="muted">Posisi Saat Ini</label>
-            <input id="editCurrentUnits" type="number" min="0" required />
-          </div>
+          <div><label class="muted" id="editTotalLabel">Total</label><input id="editTotalUnits" type="number" min="1" required /></div>
+          <div><label class="muted" id="editSegLabel">Segmen</label><input id="editTotalSegments" type="number" min="1" required /></div>
+          <div><label class="muted">Posisi</label><input id="editCurrentUnits" type="number" min="0" required /></div>
         </div>
-
         <label class="muted">Label Posisi Terakhir</label>
         <input id="editCurrentSegment" type="text" />
-
         <label class="muted">Ganti Foto Cover / Poster (opsional)</label>
         <input id="editCoverFile" type="file" accept="image/*" />
-
         <div class="row-between" style="margin-top:4px;">
           <button class="danger-btn" type="button" onclick="clearEditCover()">Hapus Cover</button>
           <button class="action" type="submit">Simpan Perubahan</button>
@@ -378,7 +364,7 @@
   <div id="printReportContainer"></div>
 
   <script>
-    const KEY = 'ruangtumbuh_pwa_v18';
+    const KEY = 'ruangtumbuh_pwa_v19';
     const now = new Date();
     const pad = (n) => String(n).padStart(2, '0');
     const dateKeyFromDate = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
@@ -790,11 +776,20 @@
       const cats = [['water','Drink Water'],['sport','Sport'],['quran','Quran'],['media','Series / Movies'],['books','Read Books'],['sleep','Sleep'],['skincare','Skincare']];
       const prefix = mode === 'monthly' ? `${year}-${pad(month + 1)}-` : `${year}-`;
       const daysInPeriod = mode === 'monthly' ? new Date(year, month + 1, 0).getDate() : Array.from({ length: 12 }, (_, m) => new Date(year, m + 1, 0).getDate()).reduce((a, b) => a + b, 0);
+
       const waterEntries = Object.entries(state.water.logs || {}).filter(([d]) => d.startsWith(prefix)), waterTotalMl = waterEntries.reduce((a, [, ml]) => a + Number(ml || 0), 0), waterAvgMl = Math.round(waterTotalMl / Math.max(1, daysInPeriod));
       const sleepEntries = Object.entries(state.sleep.logs || {}).filter(([d]) => d.startsWith(prefix)), sleepTotalMin = sleepEntries.reduce((a, [, v]) => a + Number(v?.minutes || 0), 0), sleepAvgHrs = (sleepTotalMin / 60 / Math.max(1, sleepEntries.length || 1)).toFixed(1);
+
+      const skinEntries = Object.entries(state.skincare.logs || {}).filter(([d]) => d.startsWith(prefix));
+      const skinAm = skinEntries.filter(([, v]) => v?.am).length;
+      const skinPm = skinEntries.filter(([, v]) => v?.pm).length;
+      const skinClay = skinEntries.filter(([, v]) => v?.clay).length;
+      const skinRetinol = skinEntries.filter(([, v]) => v?.retinol).length;
+
       const sportLogs = (state.sport.logs || []).filter(x => (x.date || '').startsWith(prefix)), sportTotalMin = sportLogs.reduce((a, x) => a + Number(x.minutes || 0), 0), sportBreakdown = {};
       sportLogs.forEach(x => { const k = sportKindKey(x); sportBreakdown[k] = (sportBreakdown[k] || 0) + Number(x.minutes || 0); });
       const sportBreakdownHtml = Object.keys(sportBreakdown).length ? Object.entries(sportBreakdown).sort((a,b)=>b[1]-a[1]).map(([k,m])=>`<span class="chip">${k}: ${m} mnt</span>`).join('') : '<span class="muted">Belum ada sesi sport.</span>';
+
       const txFiltered = (state.transactions || []).filter(t => (t.date || '').startsWith(prefix)), inc = txFiltered.filter(t => t.type === 'income').reduce((a,b)=>a+toIdr(b),0), exp = txFiltered.filter(t => t.type === 'expense').reduce((a,b)=>a+toIdr(b),0);
       let mainTable = '';
       if (mode === 'monthly') {
@@ -806,12 +801,12 @@
         mainTable = `<div class="table-scroll"><table class="summary-table"><thead><tr><th>Bulan</th><th>Water</th><th>Sport</th><th>Quran</th><th>Media</th><th>Books</th><th>Sleep</th><th>Skin</th><th>Net Finance</th></tr></thead><tbody>${rows}</tbody></table></div>`;
       }
       const periodTitle = mode === 'monthly' ? `Monthly — ${new Date(year, month, 1).toLocaleDateString('id-ID',{month:'long',year:'numeric'})}` : `Yearly — ${year}`;
-      return `<h3 style="font-size:1rem;">Rangkuman ${periodTitle}</h3><div class="grid-3" style="margin-top:8px;"><div class="year-card"><div class="muted">Pemasukan</div><strong>${rp(inc)}</strong></div><div class="year-card"><div class="muted">Pengeluaran</div><strong class="danger">${rp(exp)}</strong></div><div class="year-card"><div class="muted">Saldo</div><strong class="emerald">${rp(inc-exp)}</strong></div></div>${mainTable}<div class="grid-3" style="margin-top:12px;"><div class="year-card"><div class="muted">Drink Water</div><div style="font-size:1.05rem;font-weight:700;margin-top:4px;">${waterTotalMl.toLocaleString('id-ID')} ml total</div><div class="muted">Rata-rata ~${waterAvgMl.toLocaleString('id-ID')} ml / hari</div></div><div class="year-card"><div class="muted">Sleep</div><div style="font-size:1.05rem;font-weight:700;margin-top:4px;">${sleepAvgHrs} jam / malam</div><div class="muted">${sleepEntries.length} malam tercatat</div></div><div class="year-card"><div class="muted">Sport</div><div style="font-size:1.05rem;font-weight:700;margin-top:4px;">${sportTotalMin} menit total</div><div style="margin-top:6px;">${sportBreakdownHtml}</div></div></div>${buildShelfReportSection('books','Rak Buku & Cover','📚')}${buildShelfReportSection('media','Watchlist Series / Movies','🎬')}${buildShelfReportSection('quran','Rak Quran & Mushaf','📖')}`;
+      return `<h3 style="font-size:1rem;">Rangkuman ${periodTitle}</h3><div class="grid-3" style="margin-top:8px;"><div class="year-card"><div class="muted">Pemasukan</div><strong>${rp(inc)}</strong></div><div class="year-card"><div class="muted">Pengeluaran</div><strong class="danger">${rp(exp)}</strong></div><div class="year-card"><div class="muted">Saldo</div><strong class="emerald">${rp(inc-exp)}</strong></div></div>${mainTable}<div class="grid-4" style="margin-top:12px;"><div class="year-card"><div class="muted">Drink Water</div><div style="font-size:1.02rem;font-weight:700;margin-top:4px;">${waterTotalMl.toLocaleString('id-ID')} ml</div><div class="muted">~${waterAvgMl.toLocaleString('id-ID')} ml / hari</div></div><div class="year-card"><div class="muted">Sleep</div><div style="font-size:1.02rem;font-weight:700;margin-top:4px;">${sleepAvgHrs} jam / malam</div><div class="muted">${sleepEntries.length} malam tercatat</div></div><div class="year-card"><div class="muted">Skincare</div><div style="font-size:1.02rem;font-weight:700;margin-top:4px;">${skinEntries.length} hari tercatat</div><div class="muted">AM:${skinAm} • PM:${skinPm} • Clay:${skinClay} • Ret:${skinRetinol}</div></div><div class="year-card"><div class="muted">Sport</div><div style="font-size:1.02rem;font-weight:700;margin-top:4px;">${sportTotalMin} mnt total</div><div style="margin-top:6px;">${sportBreakdownHtml}</div></div></div>${buildShelfReportSection('books','Rak Buku & Cover','📚')}${buildShelfReportSection('media','Watchlist Series / Movies','🎬')}${buildShelfReportSection('quran','Rak Quran & Mushaf','📖')}`;
     }
 
     function renderReport() { renderReportPicker(); document.getElementById('reportSummaryCard').innerHTML = buildReportHtml(activeReportPeriod); }
     function exportPdfReport(mode = 'monthly') { document.getElementById('printReportContainer').innerHTML = `<div>${buildReportHtml(mode)}</div>`; window.print(); }
-    function exportJson() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:'application/json'})); a.download = `ruangtumbuh-v18-${anchorDateKey}.json`; a.click(); }
+    function exportJson() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:'application/json'})); a.download = `ruangtumbuh-v19-${anchorDateKey}.json`; a.click(); }
     function importJson(e) { const f=e.target.files[0]; if(!f) return; const r=new FileReader(); r.onload=()=>{ try{ const p=JSON.parse(r.result); state={...defaultState,...p}; state.books={...defaultState.books,...(p.books||{}),selectedId:p.books?.selectedId??p.books?.selectedBookId??null}; state.media={...defaultState.media,...(p.media||{})}; state.quran={...defaultState.quran,...(p.quran||{})}; state.sleep={...defaultState.sleep,...(p.sleep||{})}; state.skincare={...defaultState.skincare,...(p.skincare||{})}; if(!Array.isArray(state.financeCategories)||!state.financeCategories.length) state.financeCategories=defaultState.financeCategories; save(); renderHabit(); renderFinance(); renderReport(); alert('Backup berhasil di-import.'); }catch{ alert('JSON tidak valid.'); } }; r.readAsText(f); }
 
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
