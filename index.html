@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#0b1120" />
   <link rel="manifest" href="./manifest.json" />
-  <title>RuangTumbuh v17</title>
+  <title>RuangTumbuh v18</title>
   <style>
     :root {
       --bg: #0b1120;
@@ -98,7 +98,7 @@
     .skin-btn { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px; border-radius: 11px; border: 1px solid var(--border); background: var(--card-2); color: var(--text); font-size: 0.84rem; font-weight: 600; cursor: pointer; text-align: left; }
     .skin-btn.done { background: rgba(16, 185, 129, 0.15); border-color: var(--emerald); color: #a7f3d0; }
 
-    .bookshelf-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); gap: 10px; margin-top: 10px; }
+    .bookshelf-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 10px; margin-top: 10px; }
     .book-spine-card { background: var(--card-2); border: 1px solid var(--border); border-radius: 12px; padding: 8px; display: flex; flex-direction: column; gap: 6px; cursor: pointer; min-width: 0; }
     .book-spine-card.selected { border-color: var(--sky); }
     .book-cover-wrap, .media-poster-wrap, .quran-mushaf-wrap { position: relative; aspect-ratio: 2 / 3; border-radius: 8px; overflow: hidden; background: var(--card-2); }
@@ -106,6 +106,9 @@
     .book-cover-wrap img, .media-poster-wrap img, .quran-mushaf-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .cover-fallback { height: 100%; padding: 10px; display: flex; flex-direction: column; justify-content: space-between; font-size: 0.78rem; font-weight: 700; }
     .book-cover-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 7px; background: rgba(15, 23, 42, 0.85); }
+    .card-actions { display: flex; gap: 5px; flex-wrap: wrap; }
+    .card-actions button { flex: 1; min-width: 0; padding: 6px 6px; font-size: 0.74rem; }
+
     .book-card { background: var(--card-2); border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-top: 8px; }
     .book-grad-track { width: 100%; height: 12px; border-radius: 999px; background: var(--gray-bar); overflow: hidden; margin: 8px 0 6px; display: flex; }
     .chapter-segments { display: flex; gap: 3px; margin-top: 6px; flex-wrap: wrap; }
@@ -171,11 +174,16 @@
     table.summary-table th, table.summary-table td { border: 1px solid var(--border); padding: 7px 8px; text-align: left; }
     table.summary-table th { background: var(--card-2); color: var(--muted); }
 
+    /* Edit Modal */
+    .modal-backdrop { position: fixed; inset: 0; z-index: 60; background: rgba(2, 6, 23, 0.78); backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center; padding: 14px; }
+    .modal-backdrop.open { display: flex; }
+    .modal-box { width: 100%; max-width: 520px; max-height: 90vh; overflow-y: auto; background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+
     #printReportContainer { display: none; }
     @media print {
       @page { size: landscape; margin: 12mm; }
       html, body { overflow: visible; background: #ffffff; color: #111827; padding: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-      header, aside.habit-rail, .app-shell, button, input, select { display: none !important; }
+      header, aside.habit-rail, .app-shell, .modal-backdrop, button, input, select { display: none !important; }
       #printReportContainer { display: block !important; }
       .rep-book-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 8px; margin-top: 8px; }
       .rep-book-item { border: 1px solid #cbd5e1; border-radius: 6px; padding: 6px; display: flex; gap: 8px; align-items: center; break-inside: avoid; }
@@ -322,10 +330,55 @@
     </main>
   </div>
 
+  <div class="modal-backdrop" id="shelfEditModal" onclick="if(event.target===this)closeShelfEditModal()">
+    <div class="modal-box">
+      <div class="row-between">
+        <strong id="editModalTitle">Edit Item</strong>
+        <button class="secondary" type="button" onclick="closeShelfEditModal()">Tutup</button>
+      </div>
+      <form id="shelfEditForm" onsubmit="submitShelfEdit(event)">
+        <input type="hidden" id="editCat" />
+        <input type="hidden" id="editId" />
+
+        <label class="muted">Judul</label>
+        <input id="editTitle" type="text" required />
+
+        <label class="muted" id="editMetaLabel">Pengarang • Genre / Keterangan</label>
+        <input id="editMeta" type="text" />
+
+        <div class="grid-3">
+          <div>
+            <label class="muted" id="editTotalLabel">Total Halaman / Menit</label>
+            <input id="editTotalUnits" type="number" min="1" required />
+          </div>
+          <div>
+            <label class="muted" id="editSegLabel">Total Ch / Ep / Juz</label>
+            <input id="editTotalSegments" type="number" min="1" required />
+          </div>
+          <div>
+            <label class="muted">Posisi Saat Ini</label>
+            <input id="editCurrentUnits" type="number" min="0" required />
+          </div>
+        </div>
+
+        <label class="muted">Label Posisi Terakhir</label>
+        <input id="editCurrentSegment" type="text" />
+
+        <label class="muted">Ganti Foto Cover / Poster (opsional)</label>
+        <input id="editCoverFile" type="file" accept="image/*" />
+
+        <div class="row-between" style="margin-top:4px;">
+          <button class="danger-btn" type="button" onclick="clearEditCover()">Hapus Cover</button>
+          <button class="action" type="submit">Simpan Perubahan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <div id="printReportContainer"></div>
 
   <script>
-    const KEY = 'ruangtumbuh_pwa_v17';
+    const KEY = 'ruangtumbuh_pwa_v18';
     const now = new Date();
     const pad = (n) => String(n).padStart(2, '0');
     const dateKeyFromDate = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
@@ -360,12 +413,11 @@
     state.quran = { ...defaultState.quran, ...(state.quran || {}) };
     state.sleep = { ...defaultState.sleep, ...(state.sleep || {}) };
     state.skincare = { ...defaultState.skincare, ...(state.skincare || {}) };
-    if (!Array.isArray(state.financeCategories) || !state.financeCategories.length) {
-      state.financeCategories = defaultState.financeCategories;
-    }
+    if (!Array.isArray(state.financeCategories) || !state.financeCategories.length) state.financeCategories = defaultState.financeCategories;
 
     let activeCat = 'water', activePeriod = 'daily', activeReportPeriod = 'monthly';
     let anchorDateKey = todayKey, anchorMonthKey = `${now.getFullYear()}-${pad(now.getMonth() + 1)}`, anchorYear = now.getFullYear();
+    let pendingClearCover = false;
 
     const save = () => localStorage.setItem(KEY, JSON.stringify(state));
     const rp = (n) => 'Rp ' + Math.round(Number(n || 0)).toLocaleString('id-ID');
@@ -374,96 +426,39 @@
 
     function addFinanceCategory(e) {
       e.preventDefault();
-      const flow = document.getElementById('newCatFlow').value;
-      const name = document.getElementById('newCatName').value.trim();
+      const flow = document.getElementById('newCatFlow').value, name = document.getElementById('newCatName').value.trim();
       if (!name) return;
-      const exists = state.financeCategories.some(c => c.flow === flow && c.name.toLowerCase() === name.toLowerCase());
-      if (!exists) {
-        state.financeCategories.push({ id: Date.now(), flow, name });
-        save();
+      if (!state.financeCategories.some(c => c.flow === flow && c.name.toLowerCase() === name.toLowerCase())) {
+        state.financeCategories.push({ id: Date.now(), flow, name }); save();
       }
-      document.getElementById('txFlow').value = flow;
-      syncCategoryOptions(name);
-      document.getElementById('newCatName').value = '';
+      document.getElementById('txFlow').value = flow; syncCategoryOptions(name); document.getElementById('newCatName').value = '';
     }
-
     function syncCategoryOptions(selectName = '') {
-      const flow = document.getElementById('txFlow').value;
-      const sel = document.getElementById('txCategory');
-      const list = state.financeCategories.filter(c => c.flow === flow);
-      sel.innerHTML = list.length
-        ? list.map(c => `<option value="${c.name}" ${c.name === selectName ? 'selected' : ''}>${c.name}</option>`).join('')
-        : `<option value="Umum">Umum</option>`;
+      const flow = document.getElementById('txFlow').value, sel = document.getElementById('txCategory'), list = state.financeCategories.filter(c => c.flow === flow);
+      sel.innerHTML = list.length ? list.map(c => `<option value="${c.name}" ${c.name === selectName ? 'selected' : ''}>${c.name}</option>`).join('') : `<option value="Umum">Umum</option>`;
     }
-
     function addTx(e) {
       e.preventDefault();
-      const flow = document.getElementById('txFlow').value;
-      const category = document.getElementById('txCategory').value || 'Umum';
-      const description = document.getElementById('txDesc').value.trim();
-      const currency = document.getElementById('txCurrency').value;
-      const amount = Number(document.getElementById('txAmount').value || 0);
+      const flow = document.getElementById('txFlow').value, category = document.getElementById('txCategory').value || 'Umum', description = document.getElementById('txDesc').value.trim(), currency = document.getElementById('txCurrency').value, amount = Number(document.getElementById('txAmount').value || 0);
       if (!description || amount <= 0) return;
-
-      state.transactions.unshift({
-        id: Date.now(),
-        type: flow,
-        category,
-        description,
-        currency,
-        amount,
-        date: anchorDateKey
-      });
-      e.target.reset();
-      syncCategoryOptions(category);
-      save();
-      renderFinance();
+      state.transactions.unshift({ id: Date.now(), type: flow, category, description, currency, amount, date: anchorDateKey });
+      e.target.reset(); syncCategoryOptions(category); save(); renderFinance();
     }
-
-    function deleteTx(id) {
-      state.transactions = state.transactions.filter(t => t.id !== id);
-      save();
-      renderFinance();
-    }
-
+    function deleteTx(id) { state.transactions = state.transactions.filter(t => t.id !== id); save(); renderFinance(); }
     function renderTxRow(t) {
-      const isInc = t.type === 'income';
-      const idrNote = (t.currency && t.currency !== 'IDR') ? ` • ≈ ${rp(toIdr(t))}` : '';
-      return `
-        <div class="log-item">
-          <div style="min-width:0;">
-            <strong>${t.description || t.title || '-'}</strong>
-            <div class="muted"><span class="chip">${t.category || 'Umum'}</span>${t.date}${idrNote}</div>
-          </div>
-          <div class="row-between" style="gap:6px;">
-            <strong class="${isInc ? 'emerald' : 'danger'}">${isInc ? '+' : '-'}${fmtMoney(t.amount, t.currency || 'IDR')}</strong>
-            <button class="danger-btn" onclick="deleteTx(${t.id})">Hapus</button>
-          </div>
-        </div>`;
+      const isInc = t.type === 'income', idrNote = (t.currency && t.currency !== 'IDR') ? ` • ≈ ${rp(toIdr(t))}` : '';
+      return `<div class="log-item"><div style="min-width:0;"><strong>${t.description || t.title || '-'}</strong><div class="muted"><span class="chip">${t.category || 'Umum'}</span>${t.date}${idrNote}</div></div><div class="row-between" style="gap:6px;"><strong class="${isInc?'emerald':'danger'}">${isInc?'+':'-'}${fmtMoney(t.amount, t.currency || 'IDR')}</strong><button class="danger-btn" onclick="deleteTx(${t.id})">Hapus</button></div></div>`;
     }
-
     function renderFinance() {
       syncCategoryOptions();
-      const incItems = state.transactions.filter(t => t.type === 'income');
-      const expItems = state.transactions.filter(t => t.type === 'expense');
-      const incTotal = incItems.reduce((a, b) => a + toIdr(b), 0);
-      const expTotal = expItems.reduce((a, b) => a + toIdr(b), 0);
-
-      document.getElementById('fSaldo').textContent = rp(incTotal - expTotal);
-      document.getElementById('fIn').textContent = rp(incTotal);
-      document.getElementById('fOut').textContent = rp(expTotal);
-      document.getElementById('sumIncomeList').textContent = `Total: ${rp(incTotal)}`;
-      document.getElementById('sumExpenseList').textContent = `Total: ${rp(expTotal)}`;
-
-      document.getElementById('incomeList').innerHTML = incItems.length
-        ? incItems.map(renderTxRow).join('')
-        : '<div class="muted">Belum ada pemasukan.</div>';
-      document.getElementById('expenseList').innerHTML = expItems.length
-        ? expItems.map(renderTxRow).join('')
-        : '<div class="muted">Belum ada pengeluaran.</div>';
+      const incItems = state.transactions.filter(t => t.type === 'income'), expItems = state.transactions.filter(t => t.type === 'expense');
+      const incTotal = incItems.reduce((a, b) => a + toIdr(b), 0), expTotal = expItems.reduce((a, b) => a + toIdr(b), 0);
+      document.getElementById('fSaldo').textContent = rp(incTotal - expTotal); document.getElementById('fIn').textContent = rp(incTotal); document.getElementById('fOut').textContent = rp(expTotal);
+      document.getElementById('sumIncomeList').textContent = `Total: ${rp(incTotal)}`; document.getElementById('sumExpenseList').textContent = `Total: ${rp(expTotal)}`;
+      document.getElementById('incomeList').innerHTML = incItems.length ? incItems.map(renderTxRow).join('') : '<div class="muted">Belum ada pemasukan.</div>';
+      document.getElementById('expenseList').innerHTML = expItems.length ? expItems.map(renderTxRow).join('') : '<div class="muted">Belum ada pengeluaran.</div>';
     }
 
-    // --- Habit, Calendar, Shelf & Report helpers ---
     function compressImageFile(file, maxW = 240, quality = 0.72) {
       return new Promise((resolve) => {
         if (!file) return resolve('');
@@ -482,6 +477,48 @@
         reader.onerror = () => resolve(''); reader.readAsDataURL(file);
       });
     }
+
+    function openShelfEditModal(cat, id) {
+      const item = (state[cat]?.library || []).find(b => String(b.id) === String(id));
+      if (!item) return;
+      pendingClearCover = false;
+      document.getElementById('editCat').value = cat;
+      document.getElementById('editId').value = item.id;
+      document.getElementById('editModalTitle').textContent = cat === 'books' ? 'Edit Buku' : cat === 'media' ? 'Edit Series / Movie' : 'Edit Mushaf / Quran';
+      document.getElementById('editMetaLabel').textContent = cat === 'books' ? 'Pengarang • Genre' : cat === 'media' ? 'Jenis • Platform' : 'Keterangan / Mushaf';
+      document.getElementById('editTotalLabel').textContent = cat === 'media' ? 'Total Durasi (mnt)' : 'Total Halaman';
+      document.getElementById('editSegLabel').textContent = cat === 'quran' ? 'Total Juz' : cat === 'media' ? 'Total Episode' : 'Total Chapter';
+      document.getElementById('editTitle').value = item.title || '';
+      document.getElementById('editMeta').value = item.meta || '';
+      document.getElementById('editTotalUnits').value = item.totalUnits || 1;
+      document.getElementById('editTotalSegments').value = item.totalSegments || 1;
+      document.getElementById('editCurrentUnits').value = item.currentUnits || 0;
+      document.getElementById('editCurrentSegment').value = item.currentSegment || '';
+      document.getElementById('editCoverFile').value = '';
+      document.getElementById('shelfEditModal').classList.add('open');
+    }
+    function closeShelfEditModal() { pendingClearCover = false; document.getElementById('shelfEditModal').classList.remove('open'); }
+    function clearEditCover() { pendingClearCover = true; document.getElementById('editCoverFile').value = ''; }
+    async function submitShelfEdit(e) {
+      e.preventDefault();
+      const cat = document.getElementById('editCat').value, id = document.getElementById('editId').value;
+      const item = (state[cat]?.library || []).find(b => String(b.id) === String(id));
+      if (!item) return;
+      const newTotalUnits = Math.max(1, Number(document.getElementById('editTotalUnits').value || 1));
+      const newTotalSegments = Math.max(1, Number(document.getElementById('editTotalSegments').value || 1));
+      const rawCurrent = Math.max(0, Number(document.getElementById('editCurrentUnits').value || 0));
+      item.title = document.getElementById('editTitle').value.trim() || item.title;
+      item.meta = document.getElementById('editMeta').value.trim();
+      item.totalUnits = newTotalUnits; item.totalSegments = newTotalSegments;
+      item.currentUnits = Math.min(newTotalUnits, rawCurrent);
+      item.currentSegment = document.getElementById('editCurrentSegment').value.trim() || item.currentSegment;
+      const file = document.getElementById('editCoverFile')?.files?.[0];
+      if (file) item.coverDataUrl = await compressImageFile(file);
+      else if (pendingClearCover) item.coverDataUrl = '';
+      save(); closeShelfEditModal(); renderHabit();
+      if (document.getElementById('viewReport')?.style.display !== 'none') renderReport();
+    }
+
     function shiftAnchorDate(days) { const d = parseDateKey(anchorDateKey); d.setDate(d.getDate() + days); anchorDateKey = dateKeyFromDate(d); anchorMonthKey = `${d.getFullYear()}-${pad(d.getMonth() + 1)}`; anchorYear = d.getFullYear(); renderHabit(); }
     function setAnchorDate(val) { if (!val) return; anchorDateKey = val; const d = parseDateKey(val); anchorMonthKey = `${d.getFullYear()}-${pad(d.getMonth() + 1)}`; anchorYear = d.getFullYear(); renderHabit(); }
     function setAnchorMonth(val) { if (!val) return; anchorMonthKey = val; const [y, m] = val.split('-').map(Number); anchorYear = y || now.getFullYear(); const maxD = new Date(y, m, 0).getDate(); const curD = Math.min(maxD, parseDateKey(anchorDateKey).getDate()); anchorDateKey = `${y}-${pad(m)}-${pad(curD)}`; renderHabit(); }
@@ -536,7 +573,7 @@
       return `<div class="bookshelf-grid">` + lib.map(b => {
         const total = Math.max(1, Number(b.totalUnits || 1)), cur = Math.max(0, Math.min(total, Number(b.currentUnits || 0))), g = shelfGradientCss(cat, b);
         const coverEl = b.coverDataUrl ? `<img src="${b.coverDataUrl}" alt="${b.title}" />` : `<div class="cover-fallback"><span>${b.title}</span><span class="muted">${b.meta || ''}</span></div>`;
-        return `<div class="book-spine-card ${String(b.id)===String(selectedId)?'selected':''}" onclick="selectShelfItem('${cat}',${b.id})"><div class="${wrapCls}">${coverEl}<div class="book-cover-bar"><div style="height:100%;${g.css}"></div></div></div><div style="font-size:0.78rem;font-weight:700;line-height:1.2;">${b.title}</div><div class="cell-sub">${g.done?'✓ Completed':g.unread?'Belum mulai':`${g.pct}% • ${cur}/${total} ${unitLabel}`}</div><button class="danger-btn" onclick="event.stopPropagation();deleteShelfItem('${cat}',${b.id})">Hapus</button></div>`;
+        return `<div class="book-spine-card ${String(b.id)===String(selectedId)?'selected':''}" onclick="selectShelfItem('${cat}',${b.id})"><div class="${wrapCls}">${coverEl}<div class="book-cover-bar"><div style="height:100%;${g.css}"></div></div></div><div style="font-size:0.78rem;font-weight:700;line-height:1.2;">${b.title}</div><div class="cell-sub">${g.done?'✓ Completed':g.unread?'Belum mulai':`${g.pct}% • ${cur}/${total} ${unitLabel}`}</div><div class="card-actions"><button class="secondary" type="button" onclick="event.stopPropagation();openShelfEditModal('${cat}',${b.id})">Edit</button><button class="danger-btn" type="button" onclick="event.stopPropagation();deleteShelfItem('${cat}',${b.id})">Hapus</button></div></div>`;
       }).join('') + `</div>`;
     }
 
@@ -671,7 +708,6 @@
       const box = document.getElementById('habitPeriodCard');
       const baseD = parseDateKey(anchorDateKey), [yStr, mStr] = anchorMonthKey.split('-');
       const year = activePeriod === 'yearly' ? anchorYear : Number(yStr || baseD.getFullYear()), month = Number(mStr || (baseD.getMonth() + 1)) - 1;
-
       if (activePeriod === 'daily') {
         const st = dayStatus(activeCat, anchorDateKey), meta = statusMeta(st);
         let detail = `<span class="pill ${meta.cls}">${meta.emote} ${meta.label}</span> • ${daySummaryLabel(activeCat, anchorDateKey)}`;
@@ -714,21 +750,9 @@
 
     function renderHabitLogs() {
       const box = document.getElementById('habitLogsCard');
-      if (activeCat === 'water') {
-        const entries = Object.entries(state.water.logs).sort((a,b)=>b[0].localeCompare(a[0])).slice(0,10);
-        box.innerHTML = `<h3 style="font-size:0.95rem;">Log Air Putih</h3>` + (entries.length ? entries.map(([d,ml]) => { const st = dayStatus('water',d), meta = statusMeta(st); return `<div class="log-item" style="cursor:pointer;" onclick="setAnchorDate('${d}');setPeriod('daily');"><div><strong>${d}</strong><div class="muted">${ml} ml</div></div><span class="pill ${meta.cls}">${meta.emote} ${meta.label}</span></div>`; }).join('') : '<div class="muted">Belum ada log.</div>');
-        return;
-      }
-      if (activeCat === 'sleep') {
-        const entries = Object.entries(state.sleep.logs).sort((a,b)=>b[0].localeCompare(a[0])).slice(0,10);
-        box.innerHTML = `<h3 style="font-size:0.95rem;">Log Sleep</h3>` + (entries.length ? entries.map(([d,sl]) => { const st = dayStatus('sleep',d), meta = statusMeta(st); return `<div class="log-item" style="cursor:pointer;" onclick="setAnchorDate('${d}');setPeriod('daily');"><div><strong>${d}</strong><div class="muted">${sl.bedTime} → ${sl.wakeTime} (${((sl.minutes||0)/60).toFixed(1)} jam)</div></div><span class="pill ${meta.cls}">${meta.emote} ${meta.label}</span></div>`; }).join('') : '<div class="muted">Belum ada log.</div>');
-        return;
-      }
-      if (activeCat === 'skincare') {
-        const entries = Object.entries(state.skincare.logs).sort((a,b)=>b[0].localeCompare(a[0])).slice(0,10);
-        box.innerHTML = `<h3 style="font-size:0.95rem;">Log Skincare</h3>` + (entries.length ? entries.map(([d,sc]) => { const st = dayStatus('skincare',d), meta = statusMeta(st); return `<div class="log-item" style="cursor:pointer;" onclick="setAnchorDate('${d}');setPeriod('daily');"><div><strong>${d}</strong><div class="muted">AM:${sc.am?'✓':'×'} • PM:${sc.pm?'✓':'×'} • Clay:${sc.clay?'✓':'×'} • Retinol:${sc.retinol?'✓':'×'}</div></div><span class="pill ${meta.cls}">${meta.emote} ${meta.label}</span></div>`; }).join('') : '<div class="muted">Belum ada log.</div>');
-        return;
-      }
+      if (activeCat === 'water') { const entries = Object.entries(state.water.logs).sort((a,b)=>b[0].localeCompare(a[0])).slice(0,10); box.innerHTML = `<h3 style="font-size:0.95rem;">Log Air Putih</h3>` + (entries.length ? entries.map(([d,ml]) => { const st = dayStatus('water',d), meta = statusMeta(st); return `<div class="log-item" style="cursor:pointer;" onclick="setAnchorDate('${d}');setPeriod('daily');"><div><strong>${d}</strong><div class="muted">${ml} ml</div></div><span class="pill ${meta.cls}">${meta.emote} ${meta.label}</span></div>`; }).join('') : '<div class="muted">Belum ada log.</div>'); return; }
+      if (activeCat === 'sleep') { const entries = Object.entries(state.sleep.logs).sort((a,b)=>b[0].localeCompare(a[0])).slice(0,10); box.innerHTML = `<h3 style="font-size:0.95rem;">Log Sleep</h3>` + (entries.length ? entries.map(([d,sl]) => { const st = dayStatus('sleep',d), meta = statusMeta(st); return `<div class="log-item" style="cursor:pointer;" onclick="setAnchorDate('${d}');setPeriod('daily');"><div><strong>${d}</strong><div class="muted">${sl.bedTime} → ${sl.wakeTime} (${((sl.minutes||0)/60).toFixed(1)} jam)</div></div><span class="pill ${meta.cls}">${meta.emote} ${meta.label}</span></div>`; }).join('') : '<div class="muted">Belum ada log.</div>'); return; }
+      if (activeCat === 'skincare') { const entries = Object.entries(state.skincare.logs).sort((a,b)=>b[0].localeCompare(a[0])).slice(0,10); box.innerHTML = `<h3 style="font-size:0.95rem;">Log Skincare</h3>` + (entries.length ? entries.map(([d,sc]) => { const st = dayStatus('skincare',d), meta = statusMeta(st); return `<div class="log-item" style="cursor:pointer;" onclick="setAnchorDate('${d}');setPeriod('daily');"><div><strong>${d}</strong><div class="muted">AM:${sc.am?'✓':'×'} • PM:${sc.pm?'✓':'×'} • Clay:${sc.clay?'✓':'×'} • Retinol:${sc.retinol?'✓':'×'}</div></div><span class="pill ${meta.cls}">${meta.emote} ${meta.label}</span></div>`; }).join('') : '<div class="muted">Belum ada log.</div>'); return; }
       const list = state[activeCat].logs || [];
       box.innerHTML = `<h3 style="font-size:0.95rem;">Riwayat Detail</h3>` + (list.length ? list.slice(0,15).map(item => {
         let text = '';
@@ -742,9 +766,7 @@
 
     function renderHabit() {
       const titles = { water:['Drink Water','Gelas terisi & status warna'], sport:['Sport','Anatomi otot & split otomatis'], quran:['Quran','Rak mushaf & gradasi juz'], media:['Series / Movies','Watchlist poster & gradasi episode'], books:['Read Books','Rak cover buku & gradasi chapter'], sleep:['Sleep','Jam tidur/bangun & durasi pemulihan'], skincare:['Skincare','Checklist AM/PM, clay mask & retinol'] };
-      document.getElementById('catTitle').textContent = titles[activeCat][0];
-      document.getElementById('catSubtitle').textContent = titles[activeCat][1];
-      renderHabitPicker();
+      document.getElementById('catTitle').textContent = titles[activeCat][0]; document.getElementById('catSubtitle').textContent = titles[activeCat][1]; renderHabitPicker();
       const st = dayStatus(activeCat, anchorDateKey);
       if (activeCat === 'water') document.getElementById('catMood').innerHTML = renderGlassSvg(Math.round(((state.water.logs[anchorDateKey]||0)/(state.water.targetMl||2000))*100), st, 'hdr');
       else if (activeCat === 'sport') document.getElementById('catMood').innerHTML = renderSportSplitSvg(state.sport.logs.filter(x=>x.date===anchorDateKey), st, 'hdr');
@@ -768,24 +790,12 @@
       const cats = [['water','Drink Water'],['sport','Sport'],['quran','Quran'],['media','Series / Movies'],['books','Read Books'],['sleep','Sleep'],['skincare','Skincare']];
       const prefix = mode === 'monthly' ? `${year}-${pad(month + 1)}-` : `${year}-`;
       const daysInPeriod = mode === 'monthly' ? new Date(year, month + 1, 0).getDate() : Array.from({ length: 12 }, (_, m) => new Date(year, m + 1, 0).getDate()).reduce((a, b) => a + b, 0);
-
-      const waterEntries = Object.entries(state.water.logs || {}).filter(([d]) => d.startsWith(prefix));
-      const waterTotalMl = waterEntries.reduce((a, [, ml]) => a + Number(ml || 0), 0);
-      const waterAvgMl = Math.round(waterTotalMl / Math.max(1, daysInPeriod));
-
-      const sleepEntries = Object.entries(state.sleep.logs || {}).filter(([d]) => d.startsWith(prefix));
-      const sleepTotalMin = sleepEntries.reduce((a, [, v]) => a + Number(v?.minutes || 0), 0);
-      const sleepAvgHrs = (sleepTotalMin / 60 / Math.max(1, sleepEntries.length || 1)).toFixed(1);
-
-      const sportLogs = (state.sport.logs || []).filter(x => (x.date || '').startsWith(prefix));
-      const sportTotalMin = sportLogs.reduce((a, x) => a + Number(x.minutes || 0), 0);
-      const sportBreakdown = {};
+      const waterEntries = Object.entries(state.water.logs || {}).filter(([d]) => d.startsWith(prefix)), waterTotalMl = waterEntries.reduce((a, [, ml]) => a + Number(ml || 0), 0), waterAvgMl = Math.round(waterTotalMl / Math.max(1, daysInPeriod));
+      const sleepEntries = Object.entries(state.sleep.logs || {}).filter(([d]) => d.startsWith(prefix)), sleepTotalMin = sleepEntries.reduce((a, [, v]) => a + Number(v?.minutes || 0), 0), sleepAvgHrs = (sleepTotalMin / 60 / Math.max(1, sleepEntries.length || 1)).toFixed(1);
+      const sportLogs = (state.sport.logs || []).filter(x => (x.date || '').startsWith(prefix)), sportTotalMin = sportLogs.reduce((a, x) => a + Number(x.minutes || 0), 0), sportBreakdown = {};
       sportLogs.forEach(x => { const k = sportKindKey(x); sportBreakdown[k] = (sportBreakdown[k] || 0) + Number(x.minutes || 0); });
       const sportBreakdownHtml = Object.keys(sportBreakdown).length ? Object.entries(sportBreakdown).sort((a,b)=>b[1]-a[1]).map(([k,m])=>`<span class="chip">${k}: ${m} mnt</span>`).join('') : '<span class="muted">Belum ada sesi sport.</span>';
-
-      const txFiltered = (state.transactions || []).filter(t => (t.date || '').startsWith(prefix));
-      const inc = txFiltered.filter(t => t.type === 'income').reduce((a,b)=>a+toIdr(b),0), exp = txFiltered.filter(t => t.type === 'expense').reduce((a,b)=>a+toIdr(b),0);
-
+      const txFiltered = (state.transactions || []).filter(t => (t.date || '').startsWith(prefix)), inc = txFiltered.filter(t => t.type === 'income').reduce((a,b)=>a+toIdr(b),0), exp = txFiltered.filter(t => t.type === 'expense').reduce((a,b)=>a+toIdr(b),0);
       let mainTable = '';
       if (mode === 'monthly') {
         const daysInMonth = new Date(year, month + 1, 0).getDate();
@@ -795,14 +805,13 @@
         const rows = Array.from({ length: 12 }, (_, m) => { const pfx = `${year}-${pad(m+1)}-`, totalDays = new Date(year, m+1, 0).getDate(); const perCat = cats.map(([k]) => { let hit = 0; for (let d = 1; d <= totalDays; d++) if (dayAchieved(k, `${pfx}${pad(d)}`)) hit++; return `${hit}/${totalDays}`; }); const mTx = txFiltered.filter(t => (t.date||'').startsWith(pfx)); const net = mTx.filter(t=>t.type==='income').reduce((a,b)=>a+toIdr(b),0)-mTx.filter(t=>t.type==='expense').reduce((a,b)=>a+toIdr(b),0); return `<tr><td>${new Date(year, m, 1).toLocaleDateString('id-ID',{month:'short'})}</td>${perCat.map(v=>`<td>${v}</td>`).join('')}<td>${rp(net)}</td></tr>`; }).join('');
         mainTable = `<div class="table-scroll"><table class="summary-table"><thead><tr><th>Bulan</th><th>Water</th><th>Sport</th><th>Quran</th><th>Media</th><th>Books</th><th>Sleep</th><th>Skin</th><th>Net Finance</th></tr></thead><tbody>${rows}</tbody></table></div>`;
       }
-
       const periodTitle = mode === 'monthly' ? `Monthly — ${new Date(year, month, 1).toLocaleDateString('id-ID',{month:'long',year:'numeric'})}` : `Yearly — ${year}`;
       return `<h3 style="font-size:1rem;">Rangkuman ${periodTitle}</h3><div class="grid-3" style="margin-top:8px;"><div class="year-card"><div class="muted">Pemasukan</div><strong>${rp(inc)}</strong></div><div class="year-card"><div class="muted">Pengeluaran</div><strong class="danger">${rp(exp)}</strong></div><div class="year-card"><div class="muted">Saldo</div><strong class="emerald">${rp(inc-exp)}</strong></div></div>${mainTable}<div class="grid-3" style="margin-top:12px;"><div class="year-card"><div class="muted">Drink Water</div><div style="font-size:1.05rem;font-weight:700;margin-top:4px;">${waterTotalMl.toLocaleString('id-ID')} ml total</div><div class="muted">Rata-rata ~${waterAvgMl.toLocaleString('id-ID')} ml / hari</div></div><div class="year-card"><div class="muted">Sleep</div><div style="font-size:1.05rem;font-weight:700;margin-top:4px;">${sleepAvgHrs} jam / malam</div><div class="muted">${sleepEntries.length} malam tercatat</div></div><div class="year-card"><div class="muted">Sport</div><div style="font-size:1.05rem;font-weight:700;margin-top:4px;">${sportTotalMin} menit total</div><div style="margin-top:6px;">${sportBreakdownHtml}</div></div></div>${buildShelfReportSection('books','Rak Buku & Cover','📚')}${buildShelfReportSection('media','Watchlist Series / Movies','🎬')}${buildShelfReportSection('quran','Rak Quran & Mushaf','📖')}`;
     }
 
     function renderReport() { renderReportPicker(); document.getElementById('reportSummaryCard').innerHTML = buildReportHtml(activeReportPeriod); }
     function exportPdfReport(mode = 'monthly') { document.getElementById('printReportContainer').innerHTML = `<div>${buildReportHtml(mode)}</div>`; window.print(); }
-    function exportJson() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:'application/json'})); a.download = `ruangtumbuh-v17-${anchorDateKey}.json`; a.click(); }
+    function exportJson() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:'application/json'})); a.download = `ruangtumbuh-v18-${anchorDateKey}.json`; a.click(); }
     function importJson(e) { const f=e.target.files[0]; if(!f) return; const r=new FileReader(); r.onload=()=>{ try{ const p=JSON.parse(r.result); state={...defaultState,...p}; state.books={...defaultState.books,...(p.books||{}),selectedId:p.books?.selectedId??p.books?.selectedBookId??null}; state.media={...defaultState.media,...(p.media||{})}; state.quran={...defaultState.quran,...(p.quran||{})}; state.sleep={...defaultState.sleep,...(p.sleep||{})}; state.skincare={...defaultState.skincare,...(p.skincare||{})}; if(!Array.isArray(state.financeCategories)||!state.financeCategories.length) state.financeCategories=defaultState.financeCategories; save(); renderHabit(); renderFinance(); renderReport(); alert('Backup berhasil di-import.'); }catch{ alert('JSON tidak valid.'); } }; r.readAsText(f); }
 
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
