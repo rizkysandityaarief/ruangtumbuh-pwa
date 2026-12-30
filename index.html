@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#0b1120" />
   <link rel="manifest" href="./manifest.json" />
-  <title>RuangTumbuh v4</title>
+  <title>RuangTumbuh v5</title>
   <style>
     :root {
       --bg: #0b1120;
@@ -27,6 +27,7 @@
       background: rgba(11, 17, 32, 0.94); backdrop-filter: blur(8px);
       border-bottom: 1px solid var(--border);
       padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      flex-wrap: wrap;
     }
     header h1 { font-size: 1.1rem; color: var(--emerald); }
     header small { color: var(--muted); font-size: 0.75rem; }
@@ -66,11 +67,14 @@
     .danger { color: var(--danger); }
 
     .period-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 10px; }
-    .period-tabs button {
+    .report-tabs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 10px; }
+    .period-tabs button, .report-tabs button {
       padding: 8px 6px; border-radius: 9px; border: 1px solid var(--border);
-      background: var(--card-2); color: var(--muted); font-size: 0.8rem; font-weight: 600; cursor: pointer;
+      background: var(--card-2); color: var(--muted); font-size: 0.82rem; font-weight: 600; cursor: pointer;
     }
-    .period-tabs button.active { background: rgba(99, 102, 241, 0.22); color: #c7d2fe; border-color: var(--indigo); }
+    .period-tabs button.active, .report-tabs button.active {
+      background: rgba(99, 102, 241, 0.22); color: #c7d2fe; border-color: var(--indigo);
+    }
 
     form { display: grid; gap: 8px; margin-top: 10px; }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
@@ -111,6 +115,10 @@
     .log-item:last-child { border-bottom: none; }
     .chip { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.72rem; background: rgba(99,102,241,0.18); color: #c7d2fe; margin-right: 6px; }
 
+    table.summary-table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.84rem; }
+    table.summary-table th, table.summary-table td { border: 1px solid var(--border); padding: 8px; text-align: left; }
+    table.summary-table th { background: var(--card-2); color: var(--muted); }
+
     #printReportContainer { display: none; }
 
     @media print {
@@ -133,6 +141,7 @@
     <div class="top-switch">
       <button id="btnModeHabit" class="active" onclick="setAppMode('habit')">Habit</button>
       <button id="btnModeFinance" onclick="setAppMode('finance')">Keuangan</button>
+      <button id="btnModeReport" onclick="setAppMode('report')">Report</button>
     </div>
   </header>
 
@@ -155,6 +164,7 @@
       </button>
     </aside>
 
+    <!-- TAB 1: HABIT -->
     <main id="viewHabit">
       <div class="card">
         <div class="row-between">
@@ -177,6 +187,7 @@
       <div class="card" id="habitLogsCard"></div>
     </main>
 
+    <!-- TAB 2: KEUANGAN -->
     <main id="viewFinance" style="display:none;">
       <div class="grid-3">
         <div class="card"><div class="muted">Saldo</div><div id="fSaldo" style="font-size:1.05rem;font-weight:700;" class="emerald">Rp 0</div></div>
@@ -200,25 +211,40 @@
       </div>
 
       <div class="card">
-        <h2 style="font-size:1rem;">Riwayat, Backup & Export PDF</h2>
-        <div class="grid-2" style="margin:8px 0 8px;">
+        <h2 style="font-size:1rem;">Riwayat & Backup</h2>
+        <div class="grid-2" style="margin:8px 0 12px;">
           <button class="secondary" onclick="exportJson()">Export JSON</button>
           <button class="secondary" onclick="document.getElementById('impFile').click()">Import JSON</button>
-        </div>
-        <div class="grid-2" style="margin-bottom:12px;">
-          <button class="secondary" onclick="exportPdfReport('monthly')">Export PDF Bulanan</button>
-          <button class="secondary" onclick="exportPdfReport('yearly')">Export PDF Tahunan</button>
         </div>
         <input type="file" id="impFile" accept=".json" style="display:none" onchange="importJson(event)" />
         <div id="txList"></div>
       </div>
+    </main>
+
+    <!-- TAB 3: REPORT -->
+    <main id="viewReport" style="display:none;">
+      <div class="card">
+        <div class="row-between">
+          <div>
+            <h2 style="font-size:1.1rem;">Report Gabungan (Habit + Finance)</h2>
+            <div class="muted">Ringkasan bulanan & tahunan siap cetak / Export PDF</div>
+          </div>
+          <button class="action" onclick="exportPdfReport(activeReportPeriod)">Export PDF</button>
+        </div>
+        <div class="report-tabs">
+          <button id="btnRepMonthly" class="active" onclick="setReportPeriod('monthly')">Monthly</button>
+          <button id="btnRepYearly" onclick="setReportPeriod('yearly')">Yearly</button>
+        </div>
+      </div>
+
+      <div class="card" id="reportSummaryCard"></div>
     </main>
   </div>
 
   <div id="printReportContainer"></div>
 
   <script>
-    const KEY = 'ruangtumbuh_pwa_v4';
+    const KEY = 'ruangtumbuh_pwa_v5';
     const now = new Date();
     const pad = (n) => String(n).padStart(2, '0');
     const dateKeyFromDate = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
@@ -238,18 +264,34 @@
     };
 
     let state = { ...defaultState, ...(JSON.parse(localStorage.getItem(KEY) || 'null') || {}) };
+    let activeMode = 'habit';
     let activeCat = 'water';
     let activePeriod = 'daily';
+    let activeReportPeriod = 'monthly';
 
     const save = () => localStorage.setItem(KEY, JSON.stringify(state));
     const rp = (n) => 'Rp ' + Number(n || 0).toLocaleString('id-ID');
 
     function setAppMode(mode) {
+      activeMode = mode;
       document.getElementById('viewHabit').style.display = mode === 'habit' ? 'flex' : 'none';
       document.getElementById('viewFinance').style.display = mode === 'finance' ? 'flex' : 'none';
+      document.getElementById('viewReport').style.display = mode === 'report' ? 'flex' : 'none';
+      document.getElementById('habitRail').style.display = mode === 'habit' ? 'flex' : 'none';
+
       document.getElementById('btnModeHabit').classList.toggle('active', mode === 'habit');
       document.getElementById('btnModeFinance').classList.toggle('active', mode === 'finance');
+      document.getElementById('btnModeReport').classList.toggle('active', mode === 'report');
+
       if (mode === 'finance') renderFinance();
+      if (mode === 'report') renderReport();
+    }
+
+    function setReportPeriod(p) {
+      activeReportPeriod = p;
+      document.getElementById('btnRepMonthly').classList.toggle('active', p === 'monthly');
+      document.getElementById('btnRepYearly').classList.toggle('active', p === 'yearly');
+      renderReport();
     }
 
     function selectCategory(cat) {
@@ -556,7 +598,7 @@
         : '<div class="muted">Belum ada transaksi.</div>';
     }
 
-    function exportPdfReport(mode = 'monthly') {
+    function buildReportHtml(mode = 'monthly') {
       const year = now.getFullYear();
       const month = now.getMonth();
       const cats = [
@@ -566,41 +608,80 @@
         ['media', 'Series / Movies'],
         ['books', 'Read Books']
       ];
-      const inc = state.transactions.filter(t => t.type === 'income').reduce((a, b) => a + b.amount, 0);
-      const exp = state.transactions.filter(t => t.type === 'expense').reduce((a, b) => a + b.amount, 0);
 
-      let bodyHtml = '';
       if (mode === 'monthly') {
+        const prefix = `${year}-${pad(month + 1)}-`;
         const daysInMonth = new Date(year, month + 1, 0).getDate();
         const monthLabel = now.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
+        const mTx = state.transactions.filter(t => (t.date || '').startsWith(prefix));
+        const inc = mTx.filter(t => t.type === 'income').reduce((a, b) => a + b.amount, 0);
+        const exp = mTx.filter(t => t.type === 'expense').reduce((a, b) => a + b.amount, 0);
+
         const rows = cats.map(([key, label]) => {
           let hit = 0;
-          for (let d = 1; d <= daysInMonth; d++) if (dayAchieved(key, `${year}-${pad(month + 1)}-${pad(d)}`)) hit++;
+          for (let d = 1; d <= daysInMonth; d++) if (dayAchieved(key, `${prefix}${pad(d)}`)) hit++;
           return `<tr><td>${label}</td><td>${hit}/${daysInMonth} hari</td><td>${hit >= Math.ceil(daysInMonth * 0.7) ? '😄' : '😢'}</td></tr>`;
         }).join('');
-        bodyHtml = `<h2>Laporan Bulanan RuangTumbuh — ${monthLabel}</h2><p>Keuangan: Saldo ${rp(inc - exp)} | Masuk ${rp(inc)} | Keluar ${rp(exp)}</p><table><thead><tr><th>Kategori</th><th>Tercapai</th><th>Status</th></tr></thead><tbody>${rows}</tbody></table>`;
-      } else {
-        const rows = Array.from({ length: 12 }, (_, m) => {
-          const totalDays = new Date(year, m + 1, 0).getDate();
-          const perCat = cats.map(([key]) => {
-            let hit = 0;
-            for (let d = 1; d <= totalDays; d++) if (dayAchieved(key, `${year}-${pad(m + 1)}-${pad(d)}`)) hit++;
-            return `${hit}/${totalDays}`;
-          });
-          const mName = new Date(year, m, 1).toLocaleDateString('id-ID', { month: 'short' });
-          return `<tr><td>${mName}</td>${perCat.map(v => `<td>${v}</td>`).join('')}</tr>`;
-        }).join('');
-        bodyHtml = `<h2>Laporan Tahunan RuangTumbuh — ${year}</h2><p>Keuangan: Saldo ${rp(inc - exp)} | Masuk ${rp(inc)} | Keluar ${rp(exp)}</p><table><thead><tr><th>Bulan</th><th>Water</th><th>Sport</th><th>Quran</th><th>Media</th><th>Books</th></tr></thead><tbody>${rows}</tbody></table>`;
+
+        return `
+          <h3 style="font-size:1rem;">Rangkuman Monthly — ${monthLabel}</h3>
+          <div class="grid-3" style="margin-top:8px;">
+            <div class="year-card"><div class="muted">Pemasukan</div><strong>${rp(inc)}</strong></div>
+            <div class="year-card"><div class="muted">Pengeluaran</div><strong class="danger">${rp(exp)}</strong></div>
+            <div class="year-card"><div class="muted">Saldo Bulanan</div><strong class="emerald">${rp(inc - exp)}</strong></div>
+          </div>
+          <table class="summary-table">
+            <thead><tr><th>Habit</th><th>Tercapai</th><th>Status</th></tr></thead>
+            <tbody>${rows}</tbody>
+          </table>`;
       }
 
-      document.getElementById('printReportContainer').innerHTML = `<div>${bodyHtml}</div>`;
+      const prefixY = `${year}-`;
+      const yTx = state.transactions.filter(t => (t.date || '').startsWith(prefixY));
+      const incY = yTx.filter(t => t.type === 'income').reduce((a, b) => a + b.amount, 0);
+      const expY = yTx.filter(t => t.type === 'expense').reduce((a, b) => a + b.amount, 0);
+
+      const rows = Array.from({ length: 12 }, (_, m) => {
+        const pfx = `${year}-${pad(m + 1)}-`;
+        const totalDays = new Date(year, m + 1, 0).getDate();
+        const mName = new Date(year, m, 1).toLocaleDateString('id-ID', { month: 'short' });
+        const perCat = cats.map(([key]) => {
+          let hit = 0;
+          for (let d = 1; d <= totalDays; d++) if (dayAchieved(key, `${pfx}${pad(d)}`)) hit++;
+          return `${hit}/${totalDays}`;
+        });
+        const mTx = yTx.filter(t => (t.date || '').startsWith(pfx));
+        const net = mTx.filter(t => t.type === 'income').reduce((a, b) => a + b.amount, 0)
+                  - mTx.filter(t => t.type === 'expense').reduce((a, b) => a + b.amount, 0);
+        return `<tr><td>${mName}</td>${perCat.map(v => `<td>${v}</td>`).join('')}<td>${rp(net)}</td></tr>`;
+      }).join('');
+
+      return `
+        <h3 style="font-size:1rem;">Rangkuman Yearly — ${year}</h3>
+        <div class="grid-3" style="margin-top:8px;">
+          <div class="year-card"><div class="muted">Masuk Tahunan</div><strong>${rp(incY)}</strong></div>
+          <div class="year-card"><div class="muted">Keluar Tahunan</div><strong class="danger">${rp(expY)}</strong></div>
+          <div class="year-card"><div class="muted">Saldo Tahunan</div><strong class="emerald">${rp(incY - expY)}</strong></div>
+        </div>
+        <table class="summary-table">
+          <thead><tr><th>Bulan</th><th>Water</th><th>Sport</th><th>Quran</th><th>Media</th><th>Books</th><th>Net Finance</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>`;
+    }
+
+    function renderReport() {
+      document.getElementById('reportSummaryCard').innerHTML = buildReportHtml(activeReportPeriod);
+    }
+
+    function exportPdfReport(mode = 'monthly') {
+      document.getElementById('printReportContainer').innerHTML = `<div>${buildReportHtml(mode)}</div>`;
       window.print();
     }
 
     function exportJson() {
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }));
-      a.download = `ruangtumbuh-v4-${todayKey}.json`;
+      a.download = `ruangtumbuh-v5-${todayKey}.json`;
       a.click();
     }
 
@@ -611,7 +692,7 @@
       r.onload = () => {
         try {
           state = { ...defaultState, ...JSON.parse(r.result) };
-          save(); renderHabit(); renderFinance();
+          save(); renderHabit(); renderFinance(); renderReport();
           alert('Backup berhasil di-import.');
         } catch { alert('JSON tidak valid.'); }
       };
