@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#0b1120" />
   <link rel="manifest" href="./manifest.json" />
-  <title>RuangTumbuh v9</title>
+  <title>RuangTumbuh v10</title>
   <style>
     :root {
       --bg: #0b1120;
@@ -92,20 +92,63 @@
 
     .mood-big { font-size: 2.2rem; line-height: 1; }
 
-    /* Book Library & Chapter Gradient Progress */
+    /* Bookshelf & Chapter Gradient Progress */
+    .bookshelf-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
+      gap: 12px;
+      margin-top: 10px;
+    }
+    .book-spine-card {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      cursor: pointer;
+    }
+    .book-spine-card.selected { border-color: var(--sky); }
+    .book-cover-wrap {
+      position: relative;
+      aspect-ratio: 2 / 3;
+      border-radius: 8px;
+      overflow: hidden;
+      background: linear-gradient(145deg, #1e293b, #0f172a);
+      box-shadow: inset 6px 0 10px rgba(0, 0, 0, 0.45);
+    }
+    .book-cover-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .book-cover-fallback {
+      height: 100%;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+    .book-cover-bar {
+      position: absolute;
+      left: 0; right: 0; bottom: 0;
+      height: 7px;
+      background: rgba(15, 23, 42, 0.85);
+    }
     .book-card {
       background: var(--card-2); border: 1px solid var(--border); border-radius: 12px;
       padding: 12px; margin-top: 8px;
     }
-    .book-card.selected { border-color: var(--sky); }
     .book-grad-track {
       width: 100%; height: 12px; border-radius: 999px;
       background: var(--gray-bar); overflow: hidden; margin: 8px 0 6px;
       display: flex;
     }
-    .chapter-segments {
-      display: flex; gap: 3px; margin-top: 6px; flex-wrap: wrap;
-    }
+    .chapter-segments { display: flex; gap: 3px; margin-top: 6px; flex-wrap: wrap; }
     .ch-chip {
       font-size: 0.68rem; padding: 2px 7px; border-radius: 999px;
       border: 1px solid var(--border); color: var(--muted); background: #111827;
@@ -288,7 +331,7 @@
   <div id="printReportContainer"></div>
 
   <script>
-    const KEY = 'ruangtumbuh_pwa_v9';
+    const KEY = 'ruangtumbuh_pwa_v10';
     const now = new Date();
     const pad = (n) => String(n).padStart(2, '0');
     const dateKeyFromDate = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
@@ -306,8 +349,8 @@
       books: {
         targetPages: 20,
         selectedBookId: null,
-        library: [], // { id, title, author, genre, totalPages, totalChapters, currentPage, currentChapter }
-        logs: []     // { id, date, bookId, title, chapter, pagesRead, currentPage }
+        library: [],
+        logs: []
       },
       transactions: []
     };
@@ -320,6 +363,29 @@
 
     const save = () => localStorage.setItem(KEY, JSON.stringify(state));
     const rp = (n) => 'Rp ' + Number(n || 0).toLocaleString('id-ID');
+
+    function compressCoverFile(file, maxW = 240, quality = 0.72) {
+      return new Promise((resolve) => {
+        if (!file) return resolve('');
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const scale = Math.min(1, maxW / img.width);
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.onerror = () => resolve('');
+          img.src = reader.result;
+        };
+        reader.onerror = () => resolve('');
+        reader.readAsDataURL(file);
+      });
+    }
 
     function getBookById(id) {
       return state.books.library.find(b => String(b.id) === String(id)) || state.books.library[0] || null;
@@ -334,45 +400,42 @@
       return [...set];
     }
 
+    function bookGradientCss(book) {
+      const total = Math.max(1, Number(book.totalPages || 1));
+      const cur = Math.max(0, Math.min(total, Number(book.currentPage || 0)));
+      const pct = Math.round((cur / total) * 100);
+      if (cur === 0) return { pct, done: false, unread: true, css: 'width:0%;background:transparent;' };
+      if (cur >= total) return { pct: 100, done: true, unread: false, css: 'width:100%;background:#10b981;' };
+      const totalCh = Math.max(1, Number(book.totalChapters || 0) || Math.max(1, bookChaptersRead(book).length));
+      const palette = ['#6366f1', '#3b82f6', '#0ea5e9', '#06b6d4', '#14b8a6', '#10b981'];
+      const stops = [];
+      for (let i = 0; i < totalCh; i++) {
+        const s = Math.round((i / totalCh) * 100);
+        const e = Math.round(((i + 1) / totalCh) * 100);
+        const c = palette[i % palette.length];
+        stops.push(`${c} ${s}%`, `${c} ${e}%`);
+      }
+      return { pct, done: false, unread: false, css: `width:${pct}%;background:linear-gradient(90deg, ${stops.join(', ')});` };
+    }
+
     function renderBookGradientBar(book) {
       if (!book) return '';
       const total = Math.max(1, Number(book.totalPages || 1));
       const cur = Math.max(0, Math.min(total, Number(book.currentPage || 0)));
-      const pct = Math.round((cur / total) * 100);
-      const completed = cur >= total;
-      const unread = cur === 0;
-
+      const g = bookGradientCss(book);
       const totalCh = Math.max(1, Number(book.totalChapters || 0) || Math.max(1, bookChaptersRead(book).length));
       const chDoneList = bookChaptersRead(book);
 
-      let fillStyle = '';
-      if (unread) {
-        fillStyle = 'width:0%;background:transparent;';
-      } else if (completed) {
-        fillStyle = 'width:100%;background:#10b981;';
-      } else {
-        // Gradasi bertahap per chapter yang terlewati
-        const stops = [];
-        for (let i = 0; i < totalCh; i++) {
-          const s = Math.round((i / totalCh) * 100);
-          const e = Math.round(((i + 1) / totalCh) * 100);
-          const palette = ['#6366f1', '#3b82f6', '#0ea5e9', '#06b6d4', '#14b8a6', '#10b981'];
-          const c = palette[i % palette.length];
-          stops.push(`${c} ${s}%`, `${c} ${e}%`);
-        }
-        fillStyle = `width:${pct}%;background:linear-gradient(90deg, ${stops.join(', ')});`;
-      }
-
-      const statusPill = completed
+      const statusPill = g.done
         ? `<span class="pill ok">✓ Completed</span>`
-        : unread
+        : g.unread
           ? `<span class="pill unread">Belum dibaca</span>`
-          : `<span class="pill pending">${pct}% • ${book.currentChapter || 'Ch. 1'}</span>`;
+          : `<span class="pill pending">${g.pct}% • ${book.currentChapter || 'Ch. 1'}</span>`;
 
       const chChips = Array.from({ length: Math.min(totalCh, 12) }, (_, i) => {
         const chNum = i + 1;
-        const matched = chDoneList.some(c => c.toLowerCase().includes(String(chNum))) || (completed);
-        const isCurrent = !completed && String(book.currentChapter || '').includes(String(chNum));
+        const matched = chDoneList.some(c => c.toLowerCase().includes(String(chNum))) || g.done;
+        const isCurrent = !g.done && String(book.currentChapter || '').includes(String(chNum));
         return `<span class="ch-chip ${matched ? 'done' : isCurrent ? 'active' : ''}">Ch ${chNum}</span>`;
       }).join('');
 
@@ -384,21 +447,45 @@
           </div>
           ${statusPill}
         </div>
-        <div class="book-grad-track">
-          <div style="height:100%;${fillStyle}transition:width .25s ease;"></div>
-        </div>
+        <div class="book-grad-track"><div style="height:100%;${g.css}transition:width .25s ease;"></div></div>
         <div class="chapter-segments">${chChips}${totalCh > 12 ? `<span class="ch-chip">+${totalCh - 12} ch</span>` : ''}</div>`;
     }
 
-    function addBookToLibrary(e) {
+    function renderBookshelfGrid(lib, selectedId) {
+      if (!lib.length) return `<div class="muted" style="margin-top:8px;">Tambahkan buku dulu di form atas.</div>`;
+      return `<div class="bookshelf-grid">` + lib.map(b => {
+        const total = Math.max(1, Number(b.totalPages || 1));
+        const cur = Math.max(0, Math.min(total, Number(b.currentPage || 0)));
+        const g = bookGradientCss(b);
+        const coverEl = b.coverDataUrl
+          ? `<img src="${b.coverDataUrl}" alt="${b.title}" />`
+          : `<div class="book-cover-fallback"><span>${b.title}</span><span class="muted">${b.author || ''}</span></div>`;
+
+        return `
+          <div class="book-spine-card ${String(b.id) === String(selectedId) ? 'selected' : ''}" onclick="selectBook(${b.id})">
+            <div class="book-cover-wrap">
+              ${coverEl}
+              <div class="book-cover-bar"><div style="height:100%;${g.css}"></div></div>
+            </div>
+            <div style="font-size:0.78rem;font-weight:700;line-height:1.2;">${b.title}</div>
+            <div class="cell-sub">${g.done ? '✓ Completed' : g.unread ? 'Belum dibaca' : `${g.pct}% • ${cur}/${total} hlm`}</div>
+            <button class="danger-btn" onclick="event.stopPropagation();deleteBook(${b.id})">Hapus</button>
+          </div>`;
+      }).join('') + `</div>`;
+    }
+
+    async function addBookToLibrary(e) {
       e.preventDefault();
-      const title = document.getElementById('libTitle').value.trim();
-      const author = document.getElementById('libAuthor').value.trim();
-      const genre = document.getElementById('libGenre').value.trim();
+      const coverFile = document.getElementById('libCover')?.files?.[0];
+      const coverDataUrl = await compressCoverFile(coverFile);
       const totalPages = Math.max(1, Number(document.getElementById('libPages').value || 1));
       const totalChapters = Math.max(1, Number(document.getElementById('libChapters').value || 10));
       const newBook = {
-        id: Date.now(), title, author, genre,
+        id: Date.now(),
+        title: document.getElementById('libTitle').value.trim(),
+        author: document.getElementById('libAuthor').value.trim(),
+        genre: document.getElementById('libGenre').value.trim(),
+        coverDataUrl,
         totalPages, totalChapters,
         currentPage: 0, currentChapter: 'Chapter 1'
       };
@@ -408,16 +495,10 @@
       save(); renderHabit();
     }
 
-    function selectBook(id) {
-      state.books.selectedBookId = id;
-      save(); renderHabit();
-    }
-
+    function selectBook(id) { state.books.selectedBookId = id; save(); renderHabit(); }
     function deleteBook(id) {
       state.books.library = state.books.library.filter(b => b.id !== id);
-      if (String(state.books.selectedBookId) === String(id)) {
-        state.books.selectedBookId = state.books.library[0]?.id || null;
-      }
+      if (String(state.books.selectedBookId) === String(id)) state.books.selectedBookId = state.books.library[0]?.id || null;
       save(); renderHabit();
     }
 
@@ -433,13 +514,8 @@
       state.books.selectedBookId = book.id;
 
       state.books.logs.unshift({
-        id: Date.now(),
-        date: todayKey,
-        bookId: book.id,
-        title: book.title,
-        chapter,
-        pagesRead: addPages,
-        currentPage: nextPage
+        id: Date.now(), date: todayKey, bookId: book.id,
+        title: book.title, chapter, pagesRead: addPages, currentPage: nextPage
       });
       e.target.reset();
       save(); renderHabit();
@@ -560,17 +636,6 @@
           ? lib.map(b => `<option value="${b.id}" ${selected && String(selected.id)===String(b.id)?'selected':''}>${b.title} (${b.currentPage||0}/${b.totalPages} hlm)</option>`).join('')
           : `<option value="">Belum ada buku di daftar</option>`;
 
-        const shelfHtml = lib.length
-          ? lib.map(b => `
-              <div class="book-card ${selected && String(selected.id)===String(b.id)?'selected':''}">
-                ${renderBookGradientBar(b)}
-                <div class="row-between" style="margin-top:8px;">
-                  <button class="secondary" onclick="selectBook(${b.id})">Pilih Buku</button>
-                  <button class="danger-btn" onclick="deleteBook(${b.id})">Hapus</button>
-                </div>
-              </div>`).join('')
-          : `<div class="muted" style="margin-top:8px;">Tambahkan buku dulu di form atas.</div>`;
-
         box.innerHTML = `
           <strong>1. Tambah ke Daftar Bacaan</strong>
           <form onsubmit="addBookToLibrary(event)">
@@ -579,11 +644,12 @@
               <input id="libAuthor" type="text" placeholder="Pengarang" required />
             </div>
             <div class="grid-3">
-              <input id="libGenre" type="text" placeholder="Genre (misal: Fiksi)" required />
+              <input id="libGenre" type="text" placeholder="Genre" required />
               <input id="libPages" type="number" min="1" placeholder="Total halaman" required />
               <input id="libChapters" type="number" min="1" placeholder="Total chapter" value="10" />
             </div>
-            <button class="secondary" type="submit">+ Tambah ke Daftar Bacaan</button>
+            <input id="libCover" type="file" accept="image/*" />
+            <button class="secondary" type="submit">+ Tambah ke Rak Buku</button>
           </form>
 
           <hr style="border:none;border-top:1px solid var(--border);margin:14px 0;" />
@@ -599,8 +665,8 @@
           </form>
 
           <div style="margin-top:14px;">
-            <strong>Daftar Bacaan (${lib.length})</strong>
-            ${shelfHtml}
+            <strong>Rak Buku (${lib.length})</strong>
+            ${renderBookshelfGrid(lib, selected?.id)}
           </div>`;
       }
     }
@@ -670,7 +736,7 @@
     }
 
     function renderHabit() {
-      const titles = { water:['Drink Water','Gelas terisi & status warna'], sport:['Sport','Anatomi otot & split otomatis'], quran:['Quran','Tilawah harian'], media:['Series / Movies','Catatan tontonan'], books:['Read Books','Library buku & progress bar gradasi chapter'] };
+      const titles = { water:['Drink Water','Gelas terisi & status warna'], sport:['Sport','Anatomi otot & split otomatis'], quran:['Quran','Tilawah harian'], media:['Series / Movies','Catatan tontonan'], books:['Read Books','Rak cover buku & gradasi chapter'] };
       document.getElementById('catTitle').textContent = titles[activeCat][0];
       document.getElementById('catSubtitle').textContent = titles[activeCat][1];
       const st = dayStatus(activeCat, todayKey);
@@ -698,7 +764,7 @@
 
     function renderReport() { document.getElementById('reportSummaryCard').innerHTML = buildReportHtml(activeReportPeriod); }
     function exportPdfReport(mode='monthly') { document.getElementById('printReportContainer').innerHTML = `<div>${buildReportHtml(mode)}</div>`; window.print(); }
-    function exportJson() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:'application/json'})); a.download = `ruangtumbuh-v9-${todayKey}.json`; a.click(); }
+    function exportJson() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:'application/json'})); a.download = `ruangtumbuh-v10-${todayKey}.json`; a.click(); }
     function importJson(e) { const f=e.target.files[0]; if(!f) return; const r=new FileReader(); r.onload=()=>{ try{ state={...defaultState,...JSON.parse(r.result)}; state.books={...defaultState.books,...(state.books||{})}; save(); renderHabit(); renderFinance(); renderReport(); alert('Backup berhasil di-import.'); }catch{ alert('JSON tidak valid.'); } }; r.readAsText(f); }
 
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
