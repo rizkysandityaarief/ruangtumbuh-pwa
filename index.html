@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#0b1120" />
   <link rel="manifest" href="./manifest.json" />
-  <title>RuangTumbuh v8</title>
+  <title>RuangTumbuh v9</title>
   <style>
     :root {
       --bg: #0b1120;
@@ -19,6 +19,7 @@
       --sky: #38bdf8;
       --amber: #f59e0b;
       --danger: #ef4444;
+      --gray-bar: #334155;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
     body { background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 72px; }
@@ -91,50 +92,45 @@
 
     .mood-big { font-size: 2.2rem; line-height: 1; }
 
-    /* Animated Glass for Drink Water */
-    .glass-box {
+    /* Book Library & Chapter Gradient Progress */
+    .book-card {
+      background: var(--card-2); border: 1px solid var(--border); border-radius: 12px;
+      padding: 12px; margin-top: 8px;
+    }
+    .book-card.selected { border-color: var(--sky); }
+    .book-grad-track {
+      width: 100%; height: 12px; border-radius: 999px;
+      background: var(--gray-bar); overflow: hidden; margin: 8px 0 6px;
+      display: flex;
+    }
+    .chapter-segments {
+      display: flex; gap: 3px; margin-top: 6px; flex-wrap: wrap;
+    }
+    .ch-chip {
+      font-size: 0.68rem; padding: 2px 7px; border-radius: 999px;
+      border: 1px solid var(--border); color: var(--muted); background: #111827;
+    }
+    .ch-chip.done { border-color: rgba(16,185,129,0.5); color: #6ee7b7; background: rgba(16,185,129,0.14); }
+    .ch-chip.active { border-color: rgba(56,189,248,0.6); color: #7dd3fc; background: rgba(56,189,248,0.14); }
+
+    /* Animated Glass & Sport */
+    .glass-box, .sport-stage {
       display: flex; align-items: center; gap: 14px;
       background: var(--card-2); border: 1px solid var(--border);
       border-radius: 14px; padding: 12px; margin-bottom: 10px;
     }
     .glass-svg { width: 64px; height: 84px; flex-shrink: 0; }
     .glass-wave { animation: waveSlide 2.6s linear infinite; }
-    @keyframes waveSlide {
-      0% { transform: translateX(0); }
-      100% { transform: translateX(-28px); }
-    }
-
-    /* Animated Sport Split SVG */
-    .sport-stage {
-      display: flex; align-items: center; gap: 14px;
-      background: var(--card-2); border: 1px solid var(--border);
-      border-radius: 14px; padding: 12px; margin-bottom: 10px;
-    }
+    @keyframes waveSlide { 0% { transform: translateX(0); } 100% { transform: translateX(-28px); } }
     .sport-svg { width: 108px; height: 76px; flex-shrink: 0; }
-    .muscle-flex {
-      animation: musclePump 1.5s ease-in-out infinite;
-      transform-box: fill-box;
-      transform-origin: center;
-    }
+    .muscle-flex { animation: musclePump 1.5s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
     .anim-swim { animation: swimWave 1.8s linear infinite; }
     .anim-pace { animation: paceBounce 1.1s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
     .anim-rally { animation: rallySwing 1.25s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
-    @keyframes musclePump {
-      0%, 100% { transform: scale(0.95); }
-      50% { transform: scale(1.06); }
-    }
-    @keyframes swimWave {
-      0% { transform: translateX(0); }
-      100% { transform: translateX(-24px); }
-    }
-    @keyframes paceBounce {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-5px); }
-    }
-    @keyframes rallySwing {
-      0%, 100% { transform: rotate(-10deg); }
-      50% { transform: rotate(10deg); }
-    }
+    @keyframes musclePump { 0%, 100% { transform: scale(0.95); } 50% { transform: scale(1.06); } }
+    @keyframes swimWave { 0% { transform: translateX(0); } 100% { transform: translateX(-24px); } }
+    @keyframes paceBounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+    @keyframes rallySwing { 0%, 100% { transform: rotate(-10deg); } 50% { transform: rotate(10deg); } }
 
     .pill {
       display: inline-flex; align-items: center; gap: 5px;
@@ -143,6 +139,7 @@
     .pill.ok { background: rgba(16, 185, 129, 0.16); color: var(--emerald); border: 1px solid rgba(16, 185, 129, 0.45); }
     .pill.pending { background: rgba(245, 158, 11, 0.16); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.45); }
     .pill.miss { background: rgba(239, 68, 68, 0.16); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.45); }
+    .pill.unread { background: rgba(148, 163, 184, 0.14); color: #cbd5e1; border: 1px solid rgba(148, 163, 184, 0.35); }
 
     .progress-wrap { width: 100%; height: 10px; background: var(--card-2); border-radius: 999px; overflow: hidden; margin: 10px 0; }
     .progress-bar { height: 100%; background: var(--amber); transition: width 0.25s ease; }
@@ -248,22 +245,17 @@
         <div class="card"><div class="muted">Masuk</div><div id="fIn" style="font-size:1.05rem;font-weight:700;">Rp 0</div></div>
         <div class="card"><div class="muted">Keluar</div><div id="fOut" style="font-size:1.05rem;font-weight:700;" class="danger">Rp 0</div></div>
       </div>
-
       <div class="card">
         <h2 style="font-size:1rem;">Catat Transaksi</h2>
         <form onsubmit="addTx(event)">
           <div class="grid-2">
-            <select id="txType">
-              <option value="expense">Pengeluaran</option>
-              <option value="income">Pemasukan</option>
-            </select>
+            <select id="txType"><option value="expense">Pengeluaran</option><option value="income">Pemasukan</option></select>
             <input id="txAmount" type="number" min="1" placeholder="Nominal (Rp)" required />
           </div>
           <input id="txTitle" type="text" placeholder="Keterangan" required />
           <button class="action" type="submit">+ Simpan</button>
         </form>
       </div>
-
       <div class="card">
         <h2 style="font-size:1rem;">Riwayat & Backup</h2>
         <div class="grid-2" style="margin:8px 0 12px;">
@@ -296,7 +288,7 @@
   <div id="printReportContainer"></div>
 
   <script>
-    const KEY = 'ruangtumbuh_pwa_v8';
+    const KEY = 'ruangtumbuh_pwa_v9';
     const now = new Date();
     const pad = (n) => String(n).padStart(2, '0');
     const dateKeyFromDate = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
@@ -311,17 +303,147 @@
       sport: { targetMinutes: 60, logs: [] },
       quran: { targetPages: 4, logs: [] },
       media: { targetMinutes: 45, logs: [] },
-      books: { targetPages: 20, logs: [] },
+      books: {
+        targetPages: 20,
+        selectedBookId: null,
+        library: [], // { id, title, author, genre, totalPages, totalChapters, currentPage, currentChapter }
+        logs: []     // { id, date, bookId, title, chapter, pagesRead, currentPage }
+      },
       transactions: []
     };
 
     let state = { ...defaultState, ...(JSON.parse(localStorage.getItem(KEY) || 'null') || {}) };
+    state.books = { ...defaultState.books, ...(state.books || {}) };
     let activeCat = 'water';
     let activePeriod = 'daily';
     let activeReportPeriod = 'monthly';
 
     const save = () => localStorage.setItem(KEY, JSON.stringify(state));
     const rp = (n) => 'Rp ' + Number(n || 0).toLocaleString('id-ID');
+
+    function getBookById(id) {
+      return state.books.library.find(b => String(b.id) === String(id)) || state.books.library[0] || null;
+    }
+
+    function bookChaptersRead(book) {
+      if (!book) return [];
+      const set = new Set();
+      state.books.logs
+        .filter(l => String(l.bookId) === String(book.id))
+        .forEach(l => { if (l.chapter) set.add(String(l.chapter).trim()); });
+      return [...set];
+    }
+
+    function renderBookGradientBar(book) {
+      if (!book) return '';
+      const total = Math.max(1, Number(book.totalPages || 1));
+      const cur = Math.max(0, Math.min(total, Number(book.currentPage || 0)));
+      const pct = Math.round((cur / total) * 100);
+      const completed = cur >= total;
+      const unread = cur === 0;
+
+      const totalCh = Math.max(1, Number(book.totalChapters || 0) || Math.max(1, bookChaptersRead(book).length));
+      const chDoneList = bookChaptersRead(book);
+
+      let fillStyle = '';
+      if (unread) {
+        fillStyle = 'width:0%;background:transparent;';
+      } else if (completed) {
+        fillStyle = 'width:100%;background:#10b981;';
+      } else {
+        // Gradasi bertahap per chapter yang terlewati
+        const stops = [];
+        for (let i = 0; i < totalCh; i++) {
+          const s = Math.round((i / totalCh) * 100);
+          const e = Math.round(((i + 1) / totalCh) * 100);
+          const palette = ['#6366f1', '#3b82f6', '#0ea5e9', '#06b6d4', '#14b8a6', '#10b981'];
+          const c = palette[i % palette.length];
+          stops.push(`${c} ${s}%`, `${c} ${e}%`);
+        }
+        fillStyle = `width:${pct}%;background:linear-gradient(90deg, ${stops.join(', ')});`;
+      }
+
+      const statusPill = completed
+        ? `<span class="pill ok">✓ Completed</span>`
+        : unread
+          ? `<span class="pill unread">Belum dibaca</span>`
+          : `<span class="pill pending">${pct}% • ${book.currentChapter || 'Ch. 1'}</span>`;
+
+      const chChips = Array.from({ length: Math.min(totalCh, 12) }, (_, i) => {
+        const chNum = i + 1;
+        const matched = chDoneList.some(c => c.toLowerCase().includes(String(chNum))) || (completed);
+        const isCurrent = !completed && String(book.currentChapter || '').includes(String(chNum));
+        return `<span class="ch-chip ${matched ? 'done' : isCurrent ? 'active' : ''}">Ch ${chNum}</span>`;
+      }).join('');
+
+      return `
+        <div class="row-between">
+          <div>
+            <strong>${book.title}</strong>
+            <div class="muted">${book.author || 'Tanpa pengarang'} • ${book.genre || 'Umum'} • ${cur}/${total} hlm</div>
+          </div>
+          ${statusPill}
+        </div>
+        <div class="book-grad-track">
+          <div style="height:100%;${fillStyle}transition:width .25s ease;"></div>
+        </div>
+        <div class="chapter-segments">${chChips}${totalCh > 12 ? `<span class="ch-chip">+${totalCh - 12} ch</span>` : ''}</div>`;
+    }
+
+    function addBookToLibrary(e) {
+      e.preventDefault();
+      const title = document.getElementById('libTitle').value.trim();
+      const author = document.getElementById('libAuthor').value.trim();
+      const genre = document.getElementById('libGenre').value.trim();
+      const totalPages = Math.max(1, Number(document.getElementById('libPages').value || 1));
+      const totalChapters = Math.max(1, Number(document.getElementById('libChapters').value || 10));
+      const newBook = {
+        id: Date.now(), title, author, genre,
+        totalPages, totalChapters,
+        currentPage: 0, currentChapter: 'Chapter 1'
+      };
+      state.books.library.unshift(newBook);
+      state.books.selectedBookId = newBook.id;
+      e.target.reset();
+      save(); renderHabit();
+    }
+
+    function selectBook(id) {
+      state.books.selectedBookId = id;
+      save(); renderHabit();
+    }
+
+    function deleteBook(id) {
+      state.books.library = state.books.library.filter(b => b.id !== id);
+      if (String(state.books.selectedBookId) === String(id)) {
+        state.books.selectedBookId = state.books.library[0]?.id || null;
+      }
+      save(); renderHabit();
+    }
+
+    function addBookSession(e) {
+      e.preventDefault();
+      const book = getBookById(document.getElementById('readBookSelect').value);
+      if (!book) return alert('Tambahkan buku ke daftar bacaan terlebih dahulu.');
+      const addPages = Math.max(1, Number(document.getElementById('readAddPages').value || 1));
+      const chapter = document.getElementById('readChapter').value.trim() || book.currentChapter || 'Chapter 1';
+      const nextPage = Math.min(Number(book.totalPages || 1), Number(book.currentPage || 0) + addPages);
+      book.currentPage = nextPage;
+      book.currentChapter = chapter;
+      state.books.selectedBookId = book.id;
+
+      state.books.logs.unshift({
+        id: Date.now(),
+        date: todayKey,
+        bookId: book.id,
+        title: book.title,
+        chapter,
+        pagesRead: addPages,
+        currentPage: nextPage
+      });
+      e.target.reset();
+      save(); renderHabit();
+    }
 
     function dayStatus(cat, key) {
       if (dayAchieved(cat, key)) return 'ok';
@@ -340,163 +462,41 @@
       const fillColor = st === 'ok' ? '#10b981' : st === 'pending' ? '#f59e0b' : '#ef4444';
       const strokeColor = st === 'ok' ? '#34d399' : st === 'pending' ? '#fbbf24' : '#f87171';
       const levelY = 74 - (clamped / 100) * 60;
-      return `
-        <svg class="glass-svg" viewBox="0 0 64 84" aria-hidden="true">
-          <defs>
-            <clipPath id="clip-${uid}">
-              <path d="M12 12 L52 12 L47 76 Q46.5 80 42 80 L22 80 Q17.5 80 17 76 Z" />
-            </clipPath>
-          </defs>
-          <path d="M12 12 L52 12 L47 76 Q46.5 80 42 80 L22 80 Q17.5 80 17 76 Z"
-                fill="rgba(148,163,184,0.08)" stroke="${strokeColor}" stroke-width="2.4" />
-          <g clip-path="url(#clip-${uid})">
-            <rect x="0" y="${levelY}" width="120" height="90" fill="${fillColor}" fill-opacity="0.72" />
-            <g class="glass-wave" transform="translate(0, ${levelY - 4})">
-              <path d="M0 4 Q7 0 14 4 T28 4 T42 4 T56 4 T70 4 T84 4 T98 4 V16 H0 Z"
-                    fill="${fillColor}" fill-opacity="0.95" />
-            </g>
-          </g>
-        </svg>`;
+      return `<svg class="glass-svg" viewBox="0 0 64 84"><defs><clipPath id="clip-${uid}"><path d="M12 12 L52 12 L47 76 Q46.5 80 42 80 L22 80 Q17.5 80 17 76 Z" /></clipPath></defs><path d="M12 12 L52 12 L47 76 Q46.5 80 42 80 L22 80 Q17.5 80 17 76 Z" fill="rgba(148,163,184,0.08)" stroke="${strokeColor}" stroke-width="2.4" /><g clip-path="url(#clip-${uid})"><rect x="0" y="${levelY}" width="120" height="90" fill="${fillColor}" fill-opacity="0.72" /><g class="glass-wave" transform="translate(0, ${levelY - 4})"><path d="M0 4 Q7 0 14 4 T28 4 T42 4 T56 4 T70 4 T84 4 T98 4 V16 H0 Z" fill="${fillColor}" fill-opacity="0.95" /></g></g></svg>`;
     }
 
-    function sportKindKey(item) {
-      return item.type === 'Gym' ? (item.gymFocus || 'Chest Day') : item.type;
-    }
+    function sportKindKey(item) { return item.type === 'Gym' ? (item.gymFocus || 'Chest Day') : item.type; }
 
     function sportAnimMarkup(kind, color) {
-      if (kind === 'Chest Day') {
-        return `
-          <g class="muscle-flex">
-            <path d="M46 24 C34 22, 18 28, 18 40 C18 52, 31 58, 44 55 L45 35 Z"
-                  fill="${color}" fill-opacity="0.35" stroke="${color}" stroke-width="2.4" stroke-linejoin="round" />
-            <path d="M46 24 C58 22, 74 28, 74 40 C74 52, 61 58, 48 55 L47 35 Z"
-                  fill="${color}" fill-opacity="0.35" stroke="${color}" stroke-width="2.4" stroke-linejoin="round" />
-            <line x1="46" y1="24" x2="46" y2="57" stroke="${color}" stroke-width="1.6" opacity="0.75" />
-            <path d="M26 48 Q36 52 43 49 M66 48 Q56 52 49 49" fill="none" stroke="${color}" stroke-width="1.5" opacity="0.65" />
-          </g>`;
-      }
-      if (kind === 'Leg Day') {
-        return `
-          <g class="muscle-flex">
-            <path d="M37 14 C31 20, 27 36, 28 52 C29 60, 34 66, 39 66 C43 66, 44 56, 43 42 C42 29, 41 19, 37 14 Z"
-                  fill="${color}" fill-opacity="0.35" stroke="${color}" stroke-width="2.4" stroke-linejoin="round" />
-            <path d="M55 14 C61 20, 65 36, 64 52 C63 60, 58 66, 53 66 C49 66, 48 56, 49 42 C50 29, 51 19, 55 14 Z"
-                  fill="${color}" fill-opacity="0.35" stroke="${color}" stroke-width="2.4" stroke-linejoin="round" />
-            <path d="M34 26 Q36 40 35 54 M58 26 Q56 40 57 54" fill="none" stroke="${color}" stroke-width="1.5" opacity="0.7" />
-          </g>`;
-      }
-      if (kind === 'Shoulder Day') {
-        return `
-          <g class="muscle-flex">
-            <circle cx="46" cy="20" r="7.5" fill="none" stroke="${color}" stroke-width="2.2" opacity="0.75" />
-            <path d="M34 32 C22 30, 14 40, 17 55 C19 62, 26 63, 31 58 C34 50, 36 41, 38 35 Z"
-                  fill="${color}" fill-opacity="0.38" stroke="${color}" stroke-width="2.4" stroke-linejoin="round" />
-            <path d="M58 32 C70 30, 78 40, 75 55 C73 62, 66 63, 61 58 C58 50, 56 41, 54 35 Z"
-                  fill="${color}" fill-opacity="0.38" stroke="${color}" stroke-width="2.4" stroke-linejoin="round" />
-            <path d="M38 34 L54 34 L51 44 L41 44 Z" fill="${color}" fill-opacity="0.16" stroke="${color}" stroke-width="1.6" />
-          </g>`;
-      }
-      if (kind === 'Back Day') {
-        return `
-          <g class="muscle-flex">
-            <path d="M35 16 L57 16 L53 26 L39 26 Z" fill="${color}" fill-opacity="0.32" stroke="${color}" stroke-width="2.2" stroke-linejoin="round" />
-            <path d="M38 26 C24 27, 17 34, 20 44 C23 54, 34 62, 45 65 L45 30 Z"
-                  fill="${color}" fill-opacity="0.35" stroke="${color}" stroke-width="2.3" stroke-linejoin="round" />
-            <path d="M54 26 C68 27, 75 34, 72 44 C69 54, 58 62, 47 65 L47 30 Z"
-                  fill="${color}" fill-opacity="0.35" stroke="${color}" stroke-width="2.3" stroke-linejoin="round" />
-            <line x1="46" y1="16" x2="46" y2="66" stroke="${color}" stroke-width="1.8" opacity="0.8" />
-          </g>`;
-      }
-      if (kind === 'Renang') {
-        return `
-          <g stroke="${color}" stroke-width="2.5" fill="none" stroke-linecap="round">
-            <circle cx="46" cy="28" r="6" fill="${color}" fill-opacity="0.25" />
-            <g class="anim-swim">
-              <path d="M0 48 Q12 42 24 48 T48 48 T72 48 T96 48 T120 48" />
-              <path d="M0 60 Q12 54 24 60 T48 60 T72 60 T96 60 T120 60" opacity="0.65" />
-            </g>
-          </g>`;
-      }
-      if (kind === 'Yoga' || kind === 'Pilates') {
-        return `
-          <g class="anim-pace" stroke="${color}" stroke-width="2.4" fill="none" stroke-linecap="round">
-            <circle cx="46" cy="22" r="6" fill="${color}" fill-opacity="0.25" />
-            <path d="M18 56 Q46 38 74 56" />
-            <path d="M28 63 Q46 53 64 63" opacity="0.7" />
-          </g>`;
-      }
-      if (kind === 'Running' || kind === 'Walking') {
-        return `
-          <g class="anim-pace" stroke="${color}" stroke-width="2.5" fill="none" stroke-linecap="round">
-            <circle cx="56" cy="22" r="5.5" fill="${color}" fill-opacity="0.25" />
-            <path d="M53 29 L42 44 L26 56 M42 44 L58 56 L66 66" />
-            <path d="M16 38 H34 M20 48 H32" opacity="0.65" />
-          </g>`;
-      }
-      if (kind === 'Tenis' || kind === 'Padel' || kind === 'Badminton') {
-        return `
-          <g class="anim-rally" stroke="${color}" stroke-width="2.4" fill="none" stroke-linecap="round">
-            <ellipse cx="42" cy="34" rx="14" ry="18" fill="${color}" fill-opacity="0.18" />
-            <line x1="52" y1="48" x2="68" y2="64" stroke-width="3.4" />
-            <circle cx="22" cy="54" r="5" fill="${color}" stroke="none" />
-          </g>`;
-      }
-      // Basket
-      return `
-        <g class="anim-pace" stroke="${color}" stroke-width="2.4" fill="none">
-          <circle cx="46" cy="44" r="16" fill="${color}" fill-opacity="0.2" />
-          <path d="M30 44 H62 M46 28 V60 M34 33 Q46 44 34 55 M58 33 Q46 44 58 55" />
-        </g>`;
+      if (kind === 'Chest Day') return `<g class="muscle-flex"><path d="M46 24 C34 22, 18 28, 18 40 C18 52, 31 58, 44 55 L45 35 Z" fill="${color}" fill-opacity="0.35" stroke="${color}" stroke-width="2.4" /><path d="M46 24 C58 22, 74 28, 74 40 C74 52, 61 58, 48 55 L47 35 Z" fill="${color}" fill-opacity="0.35" stroke="${color}" stroke-width="2.4" /></g>`;
+      if (kind === 'Leg Day') return `<g class="muscle-flex"><path d="M37 14 C31 20, 27 36, 28 52 C29 60, 34 66, 39 66 C43 66, 44 56, 43 42 Z" fill="${color}" fill-opacity="0.35" stroke="${color}" stroke-width="2.4" /><path d="M55 14 C61 20, 65 36, 64 52 C63 60, 58 66, 53 66 C49 66, 48 56, 49 42 Z" fill="${color}" fill-opacity="0.35" stroke="${color}" stroke-width="2.4" /></g>`;
+      if (kind === 'Shoulder Day') return `<g class="muscle-flex"><circle cx="46" cy="20" r="7.5" fill="none" stroke="${color}" stroke-width="2.2" /><path d="M34 32 C22 30, 14 40, 17 55 C19 62, 26 63, 31 58 Z" fill="${color}" fill-opacity="0.38" stroke="${color}" stroke-width="2.4" /><path d="M58 32 C70 30, 78 40, 75 55 C73 62, 66 63, 61 58 Z" fill="${color}" fill-opacity="0.38" stroke="${color}" stroke-width="2.4" /></g>`;
+      if (kind === 'Back Day') return `<g class="muscle-flex"><path d="M35 16 L57 16 L53 26 L39 26 Z" fill="${color}" fill-opacity="0.32" stroke="${color}" stroke-width="2.2" /><path d="M38 26 C24 27, 17 34, 20 44 C23 54, 34 62, 45 65 L45 30 Z" fill="${color}" fill-opacity="0.35" stroke="${color}" stroke-width="2.3" /><path d="M54 26 C68 27, 75 34, 72 44 C69 54, 58 62, 47 65 L47 30 Z" fill="${color}" fill-opacity="0.35" stroke="${color}" stroke-width="2.3" /></g>`;
+      if (kind === 'Renang') return `<g stroke="${color}" stroke-width="2.5" fill="none"><circle cx="46" cy="28" r="6" /><g class="anim-swim"><path d="M0 48 Q12 42 24 48 T48 48 T72 48 T96 48 T120 48" /></g></g>`;
+      if (kind === 'Yoga' || kind === 'Pilates') return `<g class="anim-pace" stroke="${color}" stroke-width="2.4" fill="none"><circle cx="46" cy="22" r="6" /><path d="M18 56 Q46 38 74 56" /></g>`;
+      if (kind === 'Running' || kind === 'Walking') return `<g class="anim-pace" stroke="${color}" stroke-width="2.5" fill="none"><circle cx="56" cy="22" r="5.5" /><path d="M53 29 L42 44 L26 56 M42 44 L58 56 L66 66" /></g>`;
+      if (kind === 'Tenis' || kind === 'Padel' || kind === 'Badminton') return `<g class="anim-rally" stroke="${color}" stroke-width="2.4" fill="none"><ellipse cx="42" cy="34" rx="14" ry="18" /><line x1="52" y1="48" x2="68" y2="64" stroke-width="3.4" /></g>`;
+      return `<g class="anim-pace" stroke="${color}" stroke-width="2.4" fill="none"><circle cx="46" cy="44" r="16" /><path d="M30 44 H62 M46 28 V60" /></g>`;
     }
 
     function renderSportSplitSvg(logs, st, uid = 'sp') {
       const color = st === 'ok' ? '#10b981' : st === 'pending' ? '#f59e0b' : '#ef4444';
       const stroke = st === 'ok' ? '#34d399' : st === 'pending' ? '#fbbf24' : '#f87171';
       const W = 108, H = 76;
-
-      if (!logs || !logs.length) {
-        return `<svg class="sport-svg" viewBox="0 0 ${W} ${H}">
-          <rect x="2" y="2" width="${W - 4}" height="${H - 4}" rx="12" fill="rgba(148,163,184,0.06)" stroke="${stroke}" stroke-dasharray="4 4" stroke-width="2" />
-          <text x="${W / 2}" y="42" text-anchor="middle" fill="#9ca3af" font-size="11">0 mnt</text>
-        </svg>`;
-      }
-
+      if (!logs || !logs.length) return `<svg class="sport-svg" viewBox="0 0 ${W} ${H}"><rect x="2" y="2" width="${W-4}" height="${H-4}" rx="12" fill="rgba(148,163,184,0.06)" stroke="${stroke}" stroke-dasharray="4 4" stroke-width="2" /><text x="${W/2}" y="42" text-anchor="middle" fill="#9ca3af" font-size="11">0 mnt</text></svg>`;
       const grouped = [];
-      logs.forEach(l => {
-        const k = sportKindKey(l);
-        const found = grouped.find(g => g.kind === k);
-        if (found) found.minutes += Number(l.minutes || 0);
-        else grouped.push({ kind: k, minutes: Number(l.minutes || 0) });
-      });
-
+      logs.forEach(l => { const k = sportKindKey(l); const f = grouped.find(g => g.kind === k); if (f) f.minutes += Number(l.minutes || 0); else grouped.push({ kind: k, minutes: Number(l.minutes || 0) }); });
       const totalMin = grouped.reduce((a, b) => a + Math.max(1, b.minutes), 0);
-      let cursorX = 0;
-      const clips = [], slices = [], dividers = [];
-
+      let cursorX = 0; const clips = [], slices = [], dividers = [];
       grouped.forEach((g, idx) => {
-        const w = (Math.max(1, g.minutes) / totalMin) * W;
-        const x = cursorX;
-        const clipId = `sp-clip-${uid}-${idx}`;
+        const w = (Math.max(1, g.minutes) / totalMin) * W, x = cursorX, clipId = `sp-${uid}-${idx}`;
         clips.push(`<clipPath id="${clipId}"><rect x="${x}" y="0" width="${w}" height="${H}" /></clipPath>`);
-        const scale = Math.min(1, Math.max(0.55, w / 92));
-        const tx = x + w / 2 - 46 * scale;
-        const ty = (H - 76 * scale) / 2;
-        slices.push(`
-          <g clip-path="url(#${clipId})">
-            <rect x="${x}" y="0" width="${w}" height="${H}" fill="${color}" fill-opacity="${idx % 2 === 0 ? 0.14 : 0.24}" />
-            <g transform="translate(${tx}, ${ty}) scale(${scale})">${sportAnimMarkup(g.kind, color)}</g>
-          </g>`);
-        if (idx > 0) dividers.push(`<line x1="${x}" y1="2" x2="${x}" y2="${H - 2}" stroke="${stroke}" stroke-width="1.5" stroke-dasharray="3 3" />`);
+        const scale = Math.min(1, Math.max(0.55, w / 92)), tx = x + w / 2 - 46 * scale, ty = (H - 76 * scale) / 2;
+        slices.push(`<g clip-path="url(#${clipId})"><rect x="${x}" y="0" width="${w}" height="${H}" fill="${color}" fill-opacity="${idx%2===0?0.14:0.24}" /><g transform="translate(${tx},${ty}) scale(${scale})">${sportAnimMarkup(g.kind, color)}</g></g>`);
+        if (idx > 0) dividers.push(`<line x1="${x}" y1="2" x2="${x}" y2="${H-2}" stroke="${stroke}" stroke-width="1.5" stroke-dasharray="3 3" />`);
         cursorX += w;
       });
-
-      return `
-        <svg class="sport-svg" viewBox="0 0 ${W} ${H}" aria-hidden="true">
-          <defs>${clips.join('')}</defs>
-          <rect x="1.5" y="1.5" width="${W - 3}" height="${H - 3}" rx="12" fill="rgba(15,23,42,0.75)" stroke="${stroke}" stroke-width="2" />
-          ${slices.join('')}
-          ${dividers.join('')}
-        </svg>`;
+      return `<svg class="sport-svg" viewBox="0 0 ${W} ${H}"><defs>${clips.join('')}</defs><rect x="1.5" y="1.5" width="${W-3}" height="${H-3}" rx="12" fill="rgba(15,23,42,0.75)" stroke="${stroke}" stroke-width="2" />${slices.join('')}${dividers.join('')}</svg>`;
     }
 
     function setAppMode(mode) {
@@ -510,25 +510,9 @@
       if (mode === 'finance') renderFinance();
       if (mode === 'report') renderReport();
     }
-
-    function setReportPeriod(p) {
-      activeReportPeriod = p;
-      document.getElementById('btnRepMonthly').classList.toggle('active', p === 'monthly');
-      document.getElementById('btnRepYearly').classList.toggle('active', p === 'yearly');
-      renderReport();
-    }
-
-    function selectCategory(cat) {
-      activeCat = cat;
-      document.querySelectorAll('.rail-btn').forEach(b => b.classList.toggle('active', b.dataset.cat === cat));
-      renderHabit();
-    }
-
-    function setPeriod(p) {
-      activePeriod = p;
-      document.querySelectorAll('.period-tabs button').forEach(b => b.classList.toggle('active', b.dataset.p === p));
-      renderHabit();
-    }
+    function setReportPeriod(p) { activeReportPeriod = p; document.getElementById('btnRepMonthly').classList.toggle('active', p === 'monthly'); document.getElementById('btnRepYearly').classList.toggle('active', p === 'yearly'); renderReport(); }
+    function selectCategory(cat) { activeCat = cat; document.querySelectorAll('.rail-btn').forEach(b => b.classList.toggle('active', b.dataset.cat === cat)); renderHabit(); }
+    function setPeriod(p) { activePeriod = p; document.querySelectorAll('.period-tabs button').forEach(b => b.classList.toggle('active', b.dataset.p === p)); renderHabit(); }
 
     function dayAchieved(cat, key) {
       if (cat === 'water') return (state.water.logs[key] || 0) >= (state.water.targetMl || 2000);
@@ -541,14 +525,10 @@
 
     function daySummaryLabel(cat, key) {
       if (cat === 'water') return `${state.water.logs[key] || 0} ml`;
-      if (cat === 'sport') {
-        const list = state.sport.logs.filter(x => x.date === key);
-        const mins = list.reduce((a, b) => a + Number(b.minutes || 0), 0);
-        return list.length ? `${list.length}x • ${mins}m` : '0m';
-      }
-      if (cat === 'quran') return `${state.quran.logs.filter(x => x.date === key).reduce((a, b) => a + Number(b.pages || 0), 0)} hlm`;
+      if (cat === 'sport') { const l = state.sport.logs.filter(x => x.date === key); return l.length ? `${l.length}x • ${l.reduce((a,b)=>a+Number(b.minutes||0),0)}m` : '0m'; }
+      if (cat === 'quran') return `${state.quran.logs.filter(x => x.date === key).reduce((a,b)=>a+Number(b.pages||0),0)} hlm`;
       if (cat === 'media') return `${state.media.logs.filter(x => x.date === key).length} judul`;
-      if (cat === 'books') return `${state.books.logs.filter(x => x.date === key).reduce((a, b) => a + Number(b.pagesRead || 0), 0)} hlm`;
+      if (cat === 'books') return `${state.books.logs.filter(x => x.date === key).reduce((a,b)=>a+Number(b.pagesRead||0),0)} hlm`;
       return '-';
     }
 
@@ -556,205 +536,117 @@
     function setWaterTarget(v) { state.water.targetMl = Math.max(250, Number(v) || 2000); save(); renderHabit(); }
     function setSportTarget(v) { state.sport.targetMinutes = Math.max(10, Number(v) || 60); save(); renderHabit(); }
 
-    function addSportLog(e) {
-      e.preventDefault();
-      const type = document.getElementById('sportType').value;
-      state.sport.logs.unshift({
-        id: Date.now(), date: todayKey, type,
-        gymFocus: type === 'Gym' ? document.getElementById('gymFocus').value : '-',
-        minutes: Number(document.getElementById('sportMinutes').value || 0),
-        note: document.getElementById('sportNote').value.trim()
-      });
-      e.target.reset(); save(); renderHabit();
-    }
-
-    function addQuranLog(e) {
-      e.preventDefault();
-      state.quran.logs.unshift({
-        id: Date.now(), date: todayKey,
-        surah: document.getElementById('quranSurah').value.trim(),
-        pages: Number(document.getElementById('quranPages').value || 1),
-        note: document.getElementById('quranNote').value.trim()
-      });
-      e.target.reset(); save(); renderHabit();
-    }
-
-    function addMediaLog(e) {
-      e.preventDefault();
-      state.media.logs.unshift({
-        id: Date.now(), date: todayKey,
-        kind: document.getElementById('mediaKind').value,
-        title: document.getElementById('mediaTitle').value.trim(),
-        epInfo: document.getElementById('mediaEp').value.trim(),
-        minutes: Number(document.getElementById('mediaMinutes').value || 0)
-      });
-      e.target.reset(); save(); renderHabit();
-    }
-
-    function addBookLog(e) {
-      e.preventDefault();
-      state.books.logs.unshift({
-        id: Date.now(), date: todayKey,
-        title: document.getElementById('bookTitle').value.trim(),
-        chapter: document.getElementById('bookChapter').value.trim(),
-        page: Number(document.getElementById('bookPage').value || 1),
-        pagesRead: Number(document.getElementById('bookPagesRead').value || 1)
-      });
-      e.target.reset(); save(); renderHabit();
-    }
-
+    function addSportLog(e) { e.preventDefault(); const type = document.getElementById('sportType').value; state.sport.logs.unshift({ id: Date.now(), date: todayKey, type, gymFocus: type === 'Gym' ? document.getElementById('gymFocus').value : '-', minutes: Number(document.getElementById('sportMinutes').value || 0), note: document.getElementById('sportNote').value.trim() }); e.target.reset(); save(); renderHabit(); }
+    function addQuranLog(e) { e.preventDefault(); state.quran.logs.unshift({ id: Date.now(), date: todayKey, surah: document.getElementById('quranSurah').value.trim(), pages: Number(document.getElementById('quranPages').value || 1), note: document.getElementById('quranNote').value.trim() }); e.target.reset(); save(); renderHabit(); }
+    function addMediaLog(e) { e.preventDefault(); state.media.logs.unshift({ id: Date.now(), date: todayKey, kind: document.getElementById('mediaKind').value, title: document.getElementById('mediaTitle').value.trim(), epInfo: document.getElementById('mediaEp').value.trim(), minutes: Number(document.getElementById('mediaMinutes').value || 0) }); e.target.reset(); save(); renderHabit(); }
     function deleteLog(cat, id) { state[cat].logs = state[cat].logs.filter(x => x.id !== id); save(); renderHabit(); }
 
     function renderHabitForm() {
       const box = document.getElementById('habitFormCard');
       if (activeCat === 'water') {
-        const cur = state.water.logs[todayKey] || 0;
-        const target = state.water.targetMl || 2000;
-        const pct = Math.round((cur / target) * 100);
-        const st = dayStatus('water', todayKey);
-        const meta = statusMeta(st);
-        box.innerHTML = `
-          <div class="glass-box">
-            ${renderGlassSvg(pct, st, 'form')}
-            <div style="flex:1;">
-              <div class="row-between"><strong>${pct >= 100 ? 'Gelas Penuh!' : `${pct}% Terisi`}</strong><span class="pill ${meta.cls}">${meta.emote} ${meta.label}</span></div>
-              <div class="muted" style="margin-top:4px;">${cur.toLocaleString('id-ID')} / ${target.toLocaleString('id-ID')} ml hari ini</div>
-            </div>
-          </div>
-          <div class="progress-wrap"><div class="progress-bar ${meta.cls}" style="width:${Math.min(100, pct)}%"></div></div>
-          <div class="grid-3">
-            <button class="sky" onclick="addWater(250)">+250 ml</button>
-            <button class="sky" onclick="addWater(500)">+500 ml</button>
-            <button class="secondary" onclick="state.water.logs[todayKey]=0;save();renderHabit();">Reset Hari Ini</button>
-          </div>
-          <div class="grid-2" style="margin-top:8px;align-items:center;">
-            <span class="muted">Target harian (ml)</span>
-            <input type="number" min="250" step="100" value="${target}" onchange="setWaterTarget(this.value)" />
-          </div>`;
+        const cur = state.water.logs[todayKey] || 0, target = state.water.targetMl || 2000, pct = Math.round((cur / target) * 100), st = dayStatus('water', todayKey), meta = statusMeta(st);
+        box.innerHTML = `<div class="glass-box">${renderGlassSvg(pct, st, 'form')}<div style="flex:1;"><div class="row-between"><strong>${pct>=100?'Gelas Penuh!':`${pct}% Terisi`}</strong><span class="pill ${meta.cls}">${meta.emote} ${meta.label}</span></div><div class="muted" style="margin-top:4px;">${cur.toLocaleString('id-ID')} / ${target.toLocaleString('id-ID')} ml hari ini</div></div></div><div class="progress-wrap"><div class="progress-bar ${meta.cls}" style="width:${Math.min(100,pct)}%"></div></div><div class="grid-3"><button class="sky" onclick="addWater(250)">+250 ml</button><button class="sky" onclick="addWater(500)">+500 ml</button><button class="secondary" onclick="state.water.logs[todayKey]=0;save();renderHabit();">Reset Hari Ini</button></div><div class="grid-2" style="margin-top:8px;align-items:center;"><span class="muted">Target harian (ml)</span><input type="number" min="250" step="100" value="${target}" onchange="setWaterTarget(this.value)" /></div>`;
       } else if (activeCat === 'sport') {
-        const logsToday = state.sport.logs.filter(x => x.date === todayKey);
-        const mins = logsToday.reduce((a, b) => a + Number(b.minutes || 0), 0);
-        const target = state.sport.targetMinutes || 60;
-        const pct = Math.round((mins / target) * 100);
-        const st = dayStatus('sport', todayKey);
-        const meta = statusMeta(st);
-        const kindsText = [...new Set(logsToday.map(sportKindKey))].join(' + ') || 'Belum ada sesi';
-        box.innerHTML = `
-          <div class="sport-stage">
-            ${renderSportSplitSvg(logsToday, st, 'form')}
-            <div style="flex:1;">
-              <div class="row-between"><strong>${pct >= 100 ? 'Target 100%!' : `${pct}% (${mins}/${target} mnt)`}</strong><span class="pill ${meta.cls}">${meta.emote} ${meta.label}</span></div>
-              <div class="muted" style="margin-top:4px;">Aktivitas: ${kindsText}</div>
-            </div>
-          </div>
-          <div class="progress-wrap"><div class="progress-bar ${meta.cls}" style="width:${Math.min(100, pct)}%"></div></div>
-          <div class="grid-2" style="margin-bottom:6px;align-items:center;">
-            <span class="muted">Target durasi harian (menit)</span>
-            <input type="number" min="10" step="5" value="${target}" onchange="setSportTarget(this.value)" />
-          </div>
-          <form onsubmit="addSportLog(event)">
-            <div class="grid-2">
-              <select id="sportType" onchange="document.getElementById('gymFocus').style.display = this.value==='Gym'?'block':'none'">
-                <option value="Gym">Gym</option>
-                <option value="Renang">Renang</option>
-                <option value="Yoga">Yoga</option>
-                <option value="Pilates">Pilates</option>
-                <option value="Running">Running</option>
-                <option value="Walking">Walking</option>
-                <option value="Tenis">Tenis</option>
-                <option value="Padel">Padel</option>
-                <option value="Badminton">Badminton</option>
-                <option value="Basket">Basket</option>
-              </select>
-              <select id="gymFocus">
-                <option value="Chest Day">Chest Day (Otot Dada)</option>
-                <option value="Leg Day">Leg Day (Otot Kaki)</option>
-                <option value="Shoulder Day">Shoulder Day (Otot Pundak)</option>
-                <option value="Back Day">Back Day (Otot Punggung)</option>
-              </select>
-            </div>
-            <div class="grid-2">
-              <input id="sportMinutes" type="number" min="1" placeholder="Durasi (menit)" required />
-              <input id="sportNote" type="text" placeholder="Catatan (opsional)" />
-            </div>
-            <button class="action" type="submit">+ Simpan Sesi Sport</button>
-          </form>`;
+        const logsToday = state.sport.logs.filter(x => x.date === todayKey), mins = logsToday.reduce((a,b)=>a+Number(b.minutes||0),0), target = state.sport.targetMinutes || 60, pct = Math.round((mins/target)*100), st = dayStatus('sport', todayKey), meta = statusMeta(st);
+        box.innerHTML = `<div class="sport-stage">${renderSportSplitSvg(logsToday, st, 'form')}<div style="flex:1;"><div class="row-between"><strong>${pct>=100?'Target 100%!':`${pct}% (${mins}/${target} mnt)`}</strong><span class="pill ${meta.cls}">${meta.emote} ${meta.label}</span></div><div class="muted" style="margin-top:4px;">Aktivitas: ${[...new Set(logsToday.map(sportKindKey))].join(' + ') || 'Belum ada sesi'}</div></div></div><div class="progress-wrap"><div class="progress-bar ${meta.cls}" style="width:${Math.min(100,pct)}%"></div></div><div class="grid-2" style="margin-bottom:6px;align-items:center;"><span class="muted">Target durasi harian (menit)</span><input type="number" min="10" step="5" value="${target}" onchange="setSportTarget(this.value)" /></div><form onsubmit="addSportLog(event)"><div class="grid-2"><select id="sportType" onchange="document.getElementById('gymFocus').style.display = this.value==='Gym'?'block':'none'"><option value="Gym">Gym</option><option value="Renang">Renang</option><option value="Yoga">Yoga</option><option value="Pilates">Pilates</option><option value="Running">Running</option><option value="Walking">Walking</option><option value="Tenis">Tenis</option><option value="Padel">Padel</option><option value="Badminton">Badminton</option><option value="Basket">Basket</option></select><select id="gymFocus"><option value="Chest Day">Chest Day (Otot Dada)</option><option value="Leg Day">Leg Day (Otot Kaki)</option><option value="Shoulder Day">Shoulder Day (Otot Pundak)</option><option value="Back Day">Back Day (Otot Punggung)</option></select></div><div class="grid-2"><input id="sportMinutes" type="number" min="1" placeholder="Durasi (menit)" required /><input id="sportNote" type="text" placeholder="Catatan (opsional)" /></div><button class="action" type="submit">+ Simpan Sesi Sport</button></form>`;
       } else if (activeCat === 'quran') {
         box.innerHTML = `<strong>Catat Tilawah Quran</strong><form onsubmit="addQuranLog(event)"><div class="grid-2"><input id="quranSurah" type="text" placeholder="Surat / Juz" required /><input id="quranPages" type="number" min="1" placeholder="Jumlah halaman" required /></div><input id="quranNote" type="text" placeholder="Ayat / catatan" /><button class="action" type="submit">+ Simpan Quran</button></form>`;
       } else if (activeCat === 'media') {
         box.innerHTML = `<strong>Catat Series / Movies</strong><form onsubmit="addMediaLog(event)"><div class="grid-2"><select id="mediaKind"><option value="Series">Series</option><option value="Movie">Movie</option></select><input id="mediaTitle" type="text" placeholder="Judul" required /></div><div class="grid-2"><input id="mediaEp" type="text" placeholder="Season / Episode" /><input id="mediaMinutes" type="number" min="0" placeholder="Durasi (menit)" /></div><button class="action" type="submit">+ Simpan Tontonan</button></form>`;
       } else if (activeCat === 'books') {
-        box.innerHTML = `<strong>Catat Baca Buku</strong><form onsubmit="addBookLog(event)"><div class="grid-2"><input id="bookTitle" type="text" placeholder="Judul buku" required /><input id="bookChapter" type="text" placeholder="Chapter" required /></div><div class="grid-2"><input id="bookPage" type="number" min="1" placeholder="Halaman ke-" required /><input id="bookPagesRead" type="number" min="1" placeholder="Halaman dibaca hari ini" required /></div><button class="action" type="submit">+ Simpan Bacaan</button></form>`;
+        const lib = state.books.library;
+        const selected = getBookById(state.books.selectedBookId);
+        const optionsHtml = lib.length
+          ? lib.map(b => `<option value="${b.id}" ${selected && String(selected.id)===String(b.id)?'selected':''}>${b.title} (${b.currentPage||0}/${b.totalPages} hlm)</option>`).join('')
+          : `<option value="">Belum ada buku di daftar</option>`;
+
+        const shelfHtml = lib.length
+          ? lib.map(b => `
+              <div class="book-card ${selected && String(selected.id)===String(b.id)?'selected':''}">
+                ${renderBookGradientBar(b)}
+                <div class="row-between" style="margin-top:8px;">
+                  <button class="secondary" onclick="selectBook(${b.id})">Pilih Buku</button>
+                  <button class="danger-btn" onclick="deleteBook(${b.id})">Hapus</button>
+                </div>
+              </div>`).join('')
+          : `<div class="muted" style="margin-top:8px;">Tambahkan buku dulu di form atas.</div>`;
+
+        box.innerHTML = `
+          <strong>1. Tambah ke Daftar Bacaan</strong>
+          <form onsubmit="addBookToLibrary(event)">
+            <div class="grid-2">
+              <input id="libTitle" type="text" placeholder="Judul buku" required />
+              <input id="libAuthor" type="text" placeholder="Pengarang" required />
+            </div>
+            <div class="grid-3">
+              <input id="libGenre" type="text" placeholder="Genre (misal: Fiksi)" required />
+              <input id="libPages" type="number" min="1" placeholder="Total halaman" required />
+              <input id="libChapters" type="number" min="1" placeholder="Total chapter" value="10" />
+            </div>
+            <button class="secondary" type="submit">+ Tambah ke Daftar Bacaan</button>
+          </form>
+
+          <hr style="border:none;border-top:1px solid var(--border);margin:14px 0;" />
+
+          <strong>2. Input Progres Bacaan</strong>
+          <form onsubmit="addBookSession(event)">
+            <select id="readBookSelect" onchange="selectBook(this.value)">${optionsHtml}</select>
+            <div class="grid-2">
+              <input id="readAddPages" type="number" min="1" placeholder="Tambah berapa halaman" required />
+              <input id="readChapter" type="text" placeholder="Masuk chapter berapa (misal: Chapter 4)" required />
+            </div>
+            <button class="action" type="submit">+ Update Progres Buku</button>
+          </form>
+
+          <div style="margin-top:14px;">
+            <strong>Daftar Bacaan (${lib.length})</strong>
+            ${shelfHtml}
+          </div>`;
       }
     }
 
     function renderPeriodView() {
       const box = document.getElementById('habitPeriodCard');
       const year = now.getFullYear(), month = now.getMonth();
-
       if (activePeriod === 'daily') {
         const st = dayStatus(activeCat, todayKey), meta = statusMeta(st);
         let detail = `<span class="pill ${meta.cls}">${meta.emote} ${meta.label}</span> • ${daySummaryLabel(activeCat, todayKey)}`;
-        if (activeCat === 'water') {
-          const cur = state.water.logs[todayKey] || 0, target = state.water.targetMl || 2000, pct = Math.round((cur / target) * 100);
-          detail = `<div class="glass-box" style="margin-top:8px;">${renderGlassSvg(pct, st, 'daily')}<div><strong>${pct >= 100 ? 'Penuh (100%+)' : `${pct}% Terisi`}</strong><div class="muted">${cur} / ${target} ml • ${meta.label} ${meta.emote}</div></div></div>`;
-        } else if (activeCat === 'sport') {
-          const sLogs = state.sport.logs.filter(x => x.date === todayKey);
-          const mins = sLogs.reduce((a, b) => a + Number(b.minutes || 0), 0), target = state.sport.targetMinutes || 60, pct = Math.round((mins / target) * 100);
-          detail = `<div class="sport-stage" style="margin-top:8px;">${renderSportSplitSvg(sLogs, st, 'daily')}<div><strong>${pct >= 100 ? 'Full 100%' : `${pct}% Terisi`}</strong><div class="muted">${mins} / ${target} mnt • ${meta.label} ${meta.emote}</div></div></div>`;
-        } else if (activeCat === 'books') {
-          const last = state.books.logs.find(x => x.date === todayKey) || state.books.logs[0];
-          if (last) detail += `<br><span class="muted">Terakhir: <strong>${last.title}</strong> — ${last.chapter}, hal. ${last.page}</span>`;
+        if (activeCat === 'water') { const cur = state.water.logs[todayKey]||0, target = state.water.targetMl||2000; detail = `<div class="glass-box" style="margin-top:8px;">${renderGlassSvg(Math.round(cur/target*100), st, 'daily')}<div><strong>${cur>=target?'Penuh':Math.round(cur/target*100)+'% Terisi'}</strong><div class="muted">${cur}/${target} ml</div></div></div>`; }
+        else if (activeCat === 'sport') { const s = state.sport.logs.filter(x=>x.date===todayKey), m = s.reduce((a,b)=>a+Number(b.minutes||0),0), t = state.sport.targetMinutes||60; detail = `<div class="sport-stage" style="margin-top:8px;">${renderSportSplitSvg(s, st, 'daily')}<div><strong>${m>=t?'Full 100%':Math.round(m/t*100)+'% Terisi'}</strong><div class="muted">${m}/${t} mnt</div></div></div>`; }
+        else if (activeCat === 'books') {
+          const b = getBookById(state.books.selectedBookId);
+          detail = b ? `<div class="book-card">${renderBookGradientBar(b)}</div>` : `<div class="muted">Belum ada buku dipilih.</div>`;
         }
         box.innerHTML = `<h3 style="font-size:0.95rem;">Daily View</h3><div style="margin-top:6px;">${detail}</div>`;
         return;
       }
-
       if (activePeriod === 'weekly') {
-        const targetWater = state.water.targetMl || 2000, targetSport = state.sport.targetMinutes || 60;
+        const targetWater = state.water.targetMl||2000, targetSport = state.sport.targetMinutes||60;
         const cells = Array.from({ length: 7 }, (_, i) => {
-          const d = new Date(now); d.setDate(now.getDate() - (6 - i));
-          const key = dateKeyFromDate(d), st = dayStatus(activeCat, key), meta = statusMeta(st);
-          const lbl = d.toLocaleDateString('id-ID', { weekday: 'short' });
-          if (activeCat === 'water') {
-            const ml = state.water.logs[key] || 0, pct = Math.round((ml / targetWater) * 100);
-            return `<div class="bubble-cell"><span class="cell-sub">${lbl}</span>${renderGlassSvg(pct, st, 'w-' + key)}<span class="cell-sub">${pct >= 100 ? 'Penuh 😄' : pct + '%'}</span><span class="cell-sub">${ml} ml</span></div>`;
-          }
-          if (activeCat === 'sport') {
-            const sLogs = state.sport.logs.filter(x => x.date === key), mins = sLogs.reduce((a, b) => a + Number(b.minutes || 0), 0), pct = Math.round((mins / targetSport) * 100);
-            return `<div class="bubble-cell"><span class="cell-sub">${lbl}</span>${renderSportSplitSvg(sLogs, st, 'w-' + key)}<span class="cell-sub">${pct}%</span><span class="cell-sub">${mins}m</span></div>`;
-          }
+          const d = new Date(now); d.setDate(now.getDate()-(6-i)); const key = dateKeyFromDate(d), st = dayStatus(activeCat, key), meta = statusMeta(st), lbl = d.toLocaleDateString('id-ID',{weekday:'short'});
+          if (activeCat === 'water') { const ml = state.water.logs[key]||0; return `<div class="bubble-cell"><span class="cell-sub">${lbl}</span>${renderGlassSvg(Math.round(ml/targetWater*100), st, 'w-'+key)}<span class="cell-sub">${ml} ml</span></div>`; }
+          if (activeCat === 'sport') { const s = state.sport.logs.filter(x=>x.date===key), m = s.reduce((a,b)=>a+Number(b.minutes||0),0); return `<div class="bubble-cell"><span class="cell-sub">${lbl}</span>${renderSportSplitSvg(s, st, 'w-'+key)}<span class="cell-sub">${m}m</span></div>`; }
           return `<div class="bubble-cell"><span class="cell-sub">${lbl}</span><div class="circle ${meta.cls}">${meta.emote}</div><span class="cell-sub">${daySummaryLabel(activeCat, key)}</span></div>`;
         }).join('');
         box.innerHTML = `<h3 style="font-size:0.95rem;">Weekly View (7 Hari Terakhir)</h3><div class="week-grid">${cells}</div>`;
         return;
       }
-
       if (activePeriod === 'monthly') {
-        const daysInMonth = new Date(year, month + 1, 0).getDate();
-        const targetWater = state.water.targetMl || 2000, targetSport = state.sport.targetMinutes || 60;
+        const daysInMonth = new Date(year, month+1, 0).getDate(), targetWater = state.water.targetMl||2000, targetSport = state.sport.targetMinutes||60;
         const cells = Array.from({ length: daysInMonth }, (_, i) => {
-          const day = i + 1, key = `${year}-${pad(month + 1)}-${pad(day)}`, st = dayStatus(activeCat, key), meta = statusMeta(st);
-          if (activeCat === 'water') {
-            const ml = state.water.logs[key] || 0, pct = Math.round((ml / targetWater) * 100);
-            return `<div class="bubble-cell"><span class="cell-sub">${day}</span>${renderGlassSvg(pct, st, 'm-' + day)}<span class="cell-sub">${pct >= 100 ? '100%' : pct + '%'}</span></div>`;
-          }
-          if (activeCat === 'sport') {
-            const sLogs = state.sport.logs.filter(x => x.date === key), mins = sLogs.reduce((a, b) => a + Number(b.minutes || 0), 0), pct = Math.round((mins / targetSport) * 100);
-            return `<div class="bubble-cell"><span class="cell-sub">${day}</span>${renderSportSplitSvg(sLogs, st, 'm-' + day)}<span class="cell-sub">${pct}%</span></div>`;
-          }
+          const day = i+1, key = `${year}-${pad(month+1)}-${pad(day)}`, st = dayStatus(activeCat, key), meta = statusMeta(st);
+          if (activeCat === 'water') { const ml = state.water.logs[key]||0; return `<div class="bubble-cell"><span class="cell-sub">${day}</span>${renderGlassSvg(Math.round(ml/targetWater*100), st, 'm-'+day)}<span class="cell-sub">${Math.round(ml/targetWater*100)}%</span></div>`; }
+          if (activeCat === 'sport') { const s = state.sport.logs.filter(x=>x.date===key), m = s.reduce((a,b)=>a+Number(b.minutes||0),0); return `<div class="bubble-cell"><span class="cell-sub">${day}</span>${renderSportSplitSvg(s, st, 'm-'+day)}<span class="cell-sub">${Math.round(m/targetSport*100)}%</span></div>`; }
           return `<div class="bubble-cell"><span class="cell-sub">${day}</span><div class="circle ${meta.cls}">${meta.sym}</div></div>`;
         }).join('');
-        const achievedCount = Array.from({ length: daysInMonth }, (_, i) => `${year}-${pad(month + 1)}-${pad(i + 1)}`).filter(k => dayAchieved(activeCat, k)).length;
-        box.innerHTML = `<div class="row-between"><h3 style="font-size:0.95rem;">Monthly View (${now.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' })})</h3><span class="chip">${achievedCount}/${daysInMonth} hari</span></div><div class="month-grid">${cells}</div>`;
+        const hit = Array.from({ length: daysInMonth }, (_, i) => `${year}-${pad(month+1)}-${pad(i+1)}`).filter(k => dayAchieved(activeCat, k)).length;
+        box.innerHTML = `<div class="row-between"><h3 style="font-size:0.95rem;">Monthly View (${now.toLocaleDateString('id-ID',{month:'long',year:'numeric'})})</h3><span class="chip">${hit}/${daysInMonth} hari</span></div><div class="month-grid">${cells}</div>`;
         return;
       }
-
       const cards = Array.from({ length: 12 }, (_, m) => {
-        const totalDays = new Date(year, m + 1, 0).getDate();
-        let hit = 0;
-        for (let d = 1; d <= totalDays; d++) if (dayAchieved(activeCat, `${year}-${pad(m + 1)}-${pad(d)}`)) hit++;
-        return `<div class="year-card"><div class="muted">${new Date(year, m, 1).toLocaleDateString('id-ID', { month: 'short' })} ${year}</div><div class="year-ratio">${hit}/${totalDays}</div></div>`;
+        const totalDays = new Date(year, m+1, 0).getDate(); let hit = 0;
+        for (let d = 1; d <= totalDays; d++) if (dayAchieved(activeCat, `${year}-${pad(m+1)}-${pad(d)}`)) hit++;
+        return `<div class="year-card"><div class="muted">${new Date(year, m, 1).toLocaleDateString('id-ID',{month:'short'})} ${year}</div><div class="year-ratio">${hit}/${totalDays}</div></div>`;
       }).join('');
       box.innerHTML = `<h3 style="font-size:0.95rem;">Yearly View (${year})</h3><div class="year-grid">${cards}</div>`;
     }
@@ -762,103 +654,52 @@
     function renderHabitLogs() {
       const box = document.getElementById('habitLogsCard');
       if (activeCat === 'water') {
-        const target = state.water.targetMl || 2000;
-        const entries = Object.entries(state.water.logs).sort((a, b) => b[0].localeCompare(a[0])).slice(0, 10);
-        box.innerHTML = `<h3 style="font-size:0.95rem;">Log Air Putih</h3>` + (entries.length
-          ? entries.map(([d, ml]) => {
-              const st = dayStatus('water', d), meta = statusMeta(st), pct = Math.round((ml / target) * 100);
-              return `<div class="log-item"><div><strong>${d}</strong><div class="muted">${ml} ml (${pct >= 100 ? 'Penuh' : pct + '%'})</div></div><span class="pill ${meta.cls}">${meta.emote} ${meta.label}</span></div>`;
-            }).join('')
-          : '<div class="muted" style="margin-top:6px;">Belum ada log.</div>');
+        const target = state.water.targetMl||2000, entries = Object.entries(state.water.logs).sort((a,b)=>b[0].localeCompare(a[0])).slice(0,10);
+        box.innerHTML = `<h3 style="font-size:0.95rem;">Log Air Putih</h3>` + (entries.length ? entries.map(([d,ml]) => { const st = dayStatus('water',d), meta = statusMeta(st); return `<div class="log-item"><div><strong>${d}</strong><div class="muted">${ml} ml</div></div><span class="pill ${meta.cls}">${meta.emote} ${meta.label}</span></div>`; }).join('') : '<div class="muted">Belum ada log.</div>');
         return;
       }
       const list = state[activeCat].logs || [];
-      box.innerHTML = `<h3 style="font-size:0.95rem;">Riwayat Detail</h3>` + (list.length
-        ? list.slice(0, 15).map(item => {
-            let text = '';
-            if (activeCat === 'sport') text = `<span class="chip">${item.type}</span>${item.type === 'Gym' ? item.gymFocus : item.type} • ${item.minutes} mnt ${item.note ? '— ' + item.note : ''}`;
-            if (activeCat === 'quran') text = `<span class="chip">${item.surah}</span>${item.pages} hlm ${item.note ? '— ' + item.note : ''}`;
-            if (activeCat === 'media') text = `<span class="chip">${item.kind}</span><strong>${item.title}</strong> ${item.epInfo || ''} (${item.minutes || 0} mnt)`;
-            if (activeCat === 'books') text = `<strong>${item.title}</strong> • ${item.chapter} • Hal. ${item.page} (+${item.pagesRead} hlm)`;
-            return `<div class="log-item"><div style="font-size:0.86rem;">${text}<div class="muted">${item.date}</div></div><button class="danger-btn" onclick="deleteLog('${activeCat}',${item.id})">Hapus</button></div>`;
-          }).join('')
-        : '<div class="muted" style="margin-top:6px;">Belum ada catatan.</div>');
+      box.innerHTML = `<h3 style="font-size:0.95rem;">Riwayat Detail</h3>` + (list.length ? list.slice(0,15).map(item => {
+        let text = '';
+        if (activeCat === 'sport') text = `<span class="chip">${item.type}</span>${item.type==='Gym'?item.gymFocus:item.type} • ${item.minutes} mnt`;
+        if (activeCat === 'quran') text = `<span class="chip">${item.surah}</span>${item.pages} hlm`;
+        if (activeCat === 'media') text = `<span class="chip">${item.kind}</span><strong>${item.title}</strong> ${item.epInfo||''}`;
+        if (activeCat === 'books') text = `<strong>${item.title}</strong> • ${item.chapter} • +${item.pagesRead} hlm (pos. ${item.currentPage} hlm)`;
+        return `<div class="log-item"><div style="font-size:0.86rem;">${text}<div class="muted">${item.date}</div></div><button class="danger-btn" onclick="deleteLog('${activeCat}',${item.id})">Hapus</button></div>`;
+      }).join('') : '<div class="muted">Belum ada catatan.</div>');
     }
 
     function renderHabit() {
-      const titles = {
-        water: ['Drink Water', 'Animasi gelas terisi & status hijau/kuning/merah'],
-        sport: ['Sport', 'Anatomi otot & olahraga split otomatis'],
-        quran: ['Quran', 'Tilawah harian per surat/halaman'],
-        media: ['Series / Movies', 'Catatan tontonan & durasi'],
-        books: ['Read Books', 'Judul buku, chapter, dan posisi halaman']
-      };
+      const titles = { water:['Drink Water','Gelas terisi & status warna'], sport:['Sport','Anatomi otot & split otomatis'], quran:['Quran','Tilawah harian'], media:['Series / Movies','Catatan tontonan'], books:['Read Books','Library buku & progress bar gradasi chapter'] };
       document.getElementById('catTitle').textContent = titles[activeCat][0];
       document.getElementById('catSubtitle').textContent = titles[activeCat][1];
       const st = dayStatus(activeCat, todayKey);
-      if (activeCat === 'water') {
-        const pct = Math.round(((state.water.logs[todayKey] || 0) / (state.water.targetMl || 2000)) * 100);
-        document.getElementById('catMood').innerHTML = renderGlassSvg(pct, st, 'hdr');
-      } else if (activeCat === 'sport') {
-        document.getElementById('catMood').innerHTML = renderSportSplitSvg(state.sport.logs.filter(x => x.date === todayKey), st, 'hdr');
-      } else {
-        document.getElementById('catMood').textContent = statusMeta(st).emote;
-      }
+      if (activeCat === 'water') document.getElementById('catMood').innerHTML = renderGlassSvg(Math.round(((state.water.logs[todayKey]||0)/(state.water.targetMl||2000))*100), st, 'hdr');
+      else if (activeCat === 'sport') document.getElementById('catMood').innerHTML = renderSportSplitSvg(state.sport.logs.filter(x=>x.date===todayKey), st, 'hdr');
+      else document.getElementById('catMood').textContent = statusMeta(st).emote;
       renderHabitForm(); renderPeriodView(); renderHabitLogs();
     }
 
-    function addTx(e) {
-      e.preventDefault();
-      state.transactions.unshift({ id: Date.now(), type: document.getElementById('txType').value, amount: Number(document.getElementById('txAmount').value), title: document.getElementById('txTitle').value.trim(), date: todayKey });
-      e.target.reset(); save(); renderFinance();
-    }
+    function addTx(e) { e.preventDefault(); state.transactions.unshift({ id:Date.now(), type:document.getElementById('txType').value, amount:Number(document.getElementById('txAmount').value), title:document.getElementById('txTitle').value.trim(), date:todayKey }); e.target.reset(); save(); renderFinance(); }
+    function renderFinance() { const inc = state.transactions.filter(t=>t.type==='income').reduce((a,b)=>a+b.amount,0), exp = state.transactions.filter(t=>t.type==='expense').reduce((a,b)=>a+b.amount,0); document.getElementById('fSaldo').textContent = rp(inc-exp); document.getElementById('fIn').textContent = rp(inc); document.getElementById('fOut').textContent = rp(exp); document.getElementById('txList').innerHTML = state.transactions.length ? state.transactions.map(t=>`<div class="log-item"><div><strong>${t.title}</strong><div class="muted">${t.date}</div></div><strong class="${t.type==='income'?'emerald':'danger'}">${t.type==='income'?'+':'-'}${rp(t.amount)}</strong></div>`).join('') : '<div class="muted">Belum ada transaksi.</div>'; }
 
-    function renderFinance() {
-      const inc = state.transactions.filter(t => t.type === 'income').reduce((a, b) => a + b.amount, 0);
-      const exp = state.transactions.filter(t => t.type === 'expense').reduce((a, b) => a + b.amount, 0);
-      document.getElementById('fSaldo').textContent = rp(inc - exp); document.getElementById('fIn').textContent = rp(inc); document.getElementById('fOut').textContent = rp(exp);
-      document.getElementById('txList').innerHTML = state.transactions.length
-        ? state.transactions.map(t => `<div class="log-item"><div><strong>${t.title}</strong><div class="muted">${t.date}</div></div><strong class="${t.type==='income'?'emerald':'danger'}">${t.type==='income'?'+':'-'}${rp(t.amount)}</strong></div>`).join('')
-        : '<div class="muted">Belum ada transaksi.</div>';
-    }
-
-    function buildReportHtml(mode = 'monthly') {
-      const year = now.getFullYear(), month = now.getMonth();
-      const cats = [['water', 'Drink Water'], ['sport', 'Sport'], ['quran', 'Quran'], ['media', 'Series / Movies'], ['books', 'Read Books']];
+    function buildReportHtml(mode='monthly') {
+      const year = now.getFullYear(), month = now.getMonth(), cats = [['water','Drink Water'],['sport','Sport'],['quran','Quran'],['media','Series / Movies'],['books','Read Books']];
       if (mode === 'monthly') {
-        const prefix = `${year}-${pad(month + 1)}-`, daysInMonth = new Date(year, month + 1, 0).getDate();
-        const monthLabel = now.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
-        const mTx = state.transactions.filter(t => (t.date || '').startsWith(prefix));
-        const inc = mTx.filter(t => t.type === 'income').reduce((a, b) => a + b.amount, 0), exp = mTx.filter(t => t.type === 'expense').reduce((a, b) => a + b.amount, 0);
-        const rows = cats.map(([key, label]) => {
-          let hit = 0;
-          for (let d = 1; d <= daysInMonth; d++) if (dayAchieved(key, `${prefix}${pad(d)}`)) hit++;
-          const st = hit >= daysInMonth ? 'ok' : (year === now.getFullYear() && month === now.getMonth() ? 'pending' : 'miss');
-          const meta = statusMeta(st);
-          return `<tr><td>${label}</td><td>${hit}/${daysInMonth} hari</td><td><span class="pill ${meta.cls}">${meta.emote} ${meta.label}</span></td></tr>`;
-        }).join('');
-        return `<h3 style="font-size:1rem;">Rangkuman Monthly — ${monthLabel}</h3><div class="grid-3" style="margin-top:8px;"><div class="year-card"><div class="muted">Pemasukan</div><strong>${rp(inc)}</strong></div><div class="year-card"><div class="muted">Pengeluaran</div><strong class="danger">${rp(exp)}</strong></div><div class="year-card"><div class="muted">Saldo Bulanan</div><strong class="emerald">${rp(inc - exp)}</strong></div></div><table class="summary-table"><thead><tr><th>Habit</th><th>Tercapai</th><th>Status</th></tr></thead><tbody>${rows}</tbody></table>`;
+        const prefix = `${year}-${pad(month+1)}-`, daysInMonth = new Date(year, month+1, 0).getDate(), mTx = state.transactions.filter(t=>(t.date||'').startsWith(prefix));
+        const inc = mTx.filter(t=>t.type==='income').reduce((a,b)=>a+b.amount,0), exp = mTx.filter(t=>t.type==='expense').reduce((a,b)=>a+b.amount,0);
+        const rows = cats.map(([k,lbl]) => { let hit=0; for(let d=1;d<=daysInMonth;d++) if(dayAchieved(k,`${prefix}${pad(d)}`)) hit++; const st = hit>=daysInMonth?'ok':(year===now.getFullYear()&&month===now.getMonth()?'pending':'miss'); const meta = statusMeta(st); return `<tr><td>${lbl}</td><td>${hit}/${daysInMonth} hari</td><td><span class="pill ${meta.cls}">${meta.emote} ${meta.label}</span></td></tr>`; }).join('');
+        return `<h3 style="font-size:1rem;">Rangkuman Monthly — ${now.toLocaleDateString('id-ID',{month:'long',year:'numeric'})}</h3><div class="grid-3" style="margin-top:8px;"><div class="year-card"><div class="muted">Pemasukan</div><strong>${rp(inc)}</strong></div><div class="year-card"><div class="muted">Pengeluaran</div><strong class="danger">${rp(exp)}</strong></div><div class="year-card"><div class="muted">Saldo Bulanan</div><strong class="emerald">${rp(inc-exp)}</strong></div></div><table class="summary-table"><thead><tr><th>Habit</th><th>Tercapai</th><th>Status</th></tr></thead><tbody>${rows}</tbody></table>`;
       }
-      const prefixY = `${year}-`, yTx = state.transactions.filter(t => (t.date || '').startsWith(prefixY));
-      const incY = yTx.filter(t => t.type === 'income').reduce((a, b) => a + b.amount, 0), expY = yTx.filter(t => t.type === 'expense').reduce((a, b) => a + b.amount, 0);
-      const rows = Array.from({ length: 12 }, (_, m) => {
-        const pfx = `${year}-${pad(m + 1)}-`, totalDays = new Date(year, m + 1, 0).getDate();
-        const perCat = cats.map(([key]) => { let hit = 0; for (let d = 1; d <= totalDays; d++) if (dayAchieved(key, `${pfx}${pad(d)}`)) hit++; return `${hit}/${totalDays}`; });
-        const mTx = yTx.filter(t => (t.date || '').startsWith(pfx));
-        const net = mTx.filter(t => t.type === 'income').reduce((a, b) => a + b.amount, 0) - mTx.filter(t => t.type === 'expense').reduce((a, b) => a + b.amount, 0);
-        return `<tr><td>${new Date(year, m, 1).toLocaleDateString('id-ID', { month: 'short' })}</td>${perCat.map(v => `<td>${v}</td>`).join('')}<td>${rp(net)}</td></tr>`;
-      }).join('');
-      return `<h3 style="font-size:1rem;">Rangkuman Yearly — ${year}</h3><div class="grid-3" style="margin-top:8px;"><div class="year-card"><div class="muted">Masuk Tahunan</div><strong>${rp(incY)}</strong></div><div class="year-card"><div class="muted">Keluar Tahunan</div><strong class="danger">${rp(expY)}</strong></div><div class="year-card"><div class="muted">Saldo Tahunan</div><strong class="emerald">${rp(incY - expY)}</strong></div></div><table class="summary-table"><thead><tr><th>Bulan</th><th>Water</th><th>Sport</th><th>Quran</th><th>Media</th><th>Books</th><th>Net Finance</th></tr></thead><tbody>${rows}</tbody></table>`;
+      const prefixY = `${year}-`, yTx = state.transactions.filter(t=>(t.date||'').startsWith(prefixY)), incY = yTx.filter(t=>t.type==='income').reduce((a,b)=>a+b.amount,0), expY = yTx.filter(t=>t.type==='expense').reduce((a,b)=>a+b.amount,0);
+      const rows = Array.from({length:12},(_,m)=>{ const pfx=`${year}-${pad(m+1)}-`, totalDays=new Date(year,m+1,0).getDate(); const perCat=cats.map(([k])=>{ let hit=0; for(let d=1;d<=totalDays;d++) if(dayAchieved(k,`${pfx}${pad(d)}`)) hit++; return `${hit}/${totalDays}`; }); const mTx=yTx.filter(t=>(t.date||'').startsWith(pfx)); const net=mTx.filter(t=>t.type==='income').reduce((a,b)=>a+b.amount,0)-mTx.filter(t=>t.type==='expense').reduce((a,b)=>a+b.amount,0); return `<tr><td>${new Date(year,m,1).toLocaleDateString('id-ID',{month:'short'})}</td>${perCat.map(v=>`<td>${v}</td>`).join('')}<td>${rp(net)}</td></tr>`; }).join('');
+      return `<h3 style="font-size:1rem;">Rangkuman Yearly — ${year}</h3><div class="grid-3" style="margin-top:8px;"><div class="year-card"><div class="muted">Masuk Tahunan</div><strong>${rp(incY)}</strong></div><div class="year-card"><div class="muted">Keluar Tahunan</div><strong class="danger">${rp(expY)}</strong></div><div class="year-card"><div class="muted">Saldo Tahunan</div><strong class="emerald">${rp(incY-expY)}</strong></div></div><table class="summary-table"><thead><tr><th>Bulan</th><th>Water</th><th>Sport</th><th>Quran</th><th>Media</th><th>Books</th><th>Net Finance</th></tr></thead><tbody>${rows}</tbody></table>`;
     }
 
     function renderReport() { document.getElementById('reportSummaryCard').innerHTML = buildReportHtml(activeReportPeriod); }
-    function exportPdfReport(mode = 'monthly') { document.getElementById('printReportContainer').innerHTML = `<div>${buildReportHtml(mode)}</div>`; window.print(); }
-    function exportJson() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' })); a.download = `ruangtumbuh-v8-${todayKey}.json`; a.click(); }
-    function importJson(e) {
-      const f = e.target.files[0]; if (!f) return; const r = new FileReader();
-      r.onload = () => { try { state = { ...defaultState, ...JSON.parse(r.result) }; save(); renderHabit(); renderFinance(); renderReport(); alert('Backup berhasil di-import.'); } catch { alert('JSON tidak valid.'); } };
-      r.readAsText(f);
-    }
+    function exportPdfReport(mode='monthly') { document.getElementById('printReportContainer').innerHTML = `<div>${buildReportHtml(mode)}</div>`; window.print(); }
+    function exportJson() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:'application/json'})); a.download = `ruangtumbuh-v9-${todayKey}.json`; a.click(); }
+    function importJson(e) { const f=e.target.files[0]; if(!f) return; const r=new FileReader(); r.onload=()=>{ try{ state={...defaultState,...JSON.parse(r.result)}; state.books={...defaultState.books,...(state.books||{})}; save(); renderHabit(); renderFinance(); renderReport(); alert('Backup berhasil di-import.'); }catch{ alert('JSON tidak valid.'); } }; r.readAsText(f); }
 
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
     renderHabit();
