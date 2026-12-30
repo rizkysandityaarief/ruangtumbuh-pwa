@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#0b1120" />
   <link rel="manifest" href="./manifest.json" />
-  <title>RuangTumbuh v15</title>
+  <title>RuangTumbuh v16</title>
   <style>
     :root {
       --bg: #0b1120;
@@ -45,15 +45,15 @@
     aside.habit-rail {
       width: 64px; flex-shrink: 0;
       background: #0d1526; border-right: 1px solid var(--border);
-      padding: 10px 5px; display: flex; flex-direction: column; gap: 8px;
+      padding: 10px 5px; display: flex; flex-direction: column; gap: 6px;
       position: sticky; top: 58px; height: calc(100vh - 58px);
     }
     .rail-btn {
       background: transparent; border: 1px solid transparent; border-radius: 12px;
-      color: var(--muted); padding: 9px 3px; cursor: pointer;
-      display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 0.62rem;
+      color: var(--muted); padding: 8px 3px; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 0.6rem;
     }
-    .rail-btn .ico { font-size: 1.2rem; line-height: 1; }
+    .rail-btn .ico { font-size: 1.15rem; line-height: 1; }
     .rail-btn.active { background: rgba(16, 185, 129, 0.14); border-color: rgba(16, 185, 129, 0.45); color: var(--text); font-weight: 700; }
 
     @media (min-width: 820px) {
@@ -75,14 +75,8 @@
     }
     .picker-bar input[type="date"],
     .picker-bar input[type="month"],
-    .picker-bar select {
-      width: auto; max-width: 100%; min-width: 132px; padding: 7px 9px; font-size: 0.82rem;
-      color-scheme: dark;
-    }
-    .nav-step {
-      padding: 7px 9px; border-radius: 9px; border: 1px solid var(--border);
-      background: #1e293b; color: var(--text); font-weight: 700; font-size: 0.8rem; cursor: pointer;
-    }
+    .picker-bar select { width: auto; max-width: 100%; min-width: 132px; padding: 7px 9px; font-size: 0.82rem; color-scheme: dark; }
+    .nav-step { padding: 7px 9px; border-radius: 9px; border: 1px solid var(--border); background: #1e293b; color: var(--text); font-weight: 700; font-size: 0.8rem; cursor: pointer; }
 
     .period-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; margin-top: 10px; }
     .report-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
@@ -90,28 +84,32 @@
       padding: 8px 4px; border-radius: 9px; border: 1px solid var(--border);
       background: var(--card-2); color: var(--muted); font-size: 0.78rem; font-weight: 600; cursor: pointer; min-width: 0;
     }
-    .period-tabs button.active, .report-tabs button.active {
-      background: rgba(99, 102, 241, 0.22); color: #c7d2fe; border-color: var(--indigo);
-    }
+    .period-tabs button.active, .report-tabs button.active { background: rgba(99, 102, 241, 0.22); color: #c7d2fe; border-color: var(--indigo); }
 
     form { display: grid; gap: 8px; margin-top: 10px; }
     .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
     .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-    @media (max-width: 540px) {
-      .grid-2, .grid-3 { grid-template-columns: minmax(0, 1fr); }
-    }
-    input, select, button.action {
-      border-radius: 10px; border: 1px solid var(--border); padding: 10px 12px; font-size: 0.9rem;
-    }
+    @media (max-width: 540px) { .grid-2, .grid-3 { grid-template-columns: minmax(0, 1fr); } }
+    input, select, button.action { border-radius: 10px; border: 1px solid var(--border); padding: 10px 12px; font-size: 0.9rem; }
     input, select { background: var(--card-2); color: var(--text); width: 100%; min-width: 0; }
     button.action { background: var(--emerald); color: #052e16; font-weight: 700; border: none; cursor: pointer; }
     button.secondary { background: #1e293b; color: var(--text); border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; font-weight: 600; font-size: 0.82rem; cursor: pointer; }
     button.sky { background: rgba(56, 189, 248, 0.16); color: var(--sky); border: 1px solid rgba(56, 189, 248, 0.35); border-radius: 10px; padding: 9px 10px; font-weight: 700; cursor: pointer; }
     button.danger-btn { background: rgba(239,68,68,0.16); color: var(--danger); border: none; border-radius: 8px; padding: 6px 10px; font-size: 0.78rem; cursor: pointer; }
 
-    .mood-big { line-height: 1; }
+    .mood-big { line-height: 1; font-size: 2rem; }
 
-    /* Shelf Cards (Books, Media, Quran) */
+    /* Skincare checks */
+    .skin-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
+    @media (max-width: 540px) { .skin-grid { grid-template-columns: minmax(0, 1fr); } }
+    .skin-btn {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 10px 12px; border-radius: 11px; border: 1px solid var(--border);
+      background: var(--card-2); color: var(--text); font-size: 0.84rem; font-weight: 600; cursor: pointer; text-align: left;
+    }
+    .skin-btn.done { background: rgba(16, 185, 129, 0.15); border-color: var(--emerald); color: #a7f3d0; }
+
+    /* Shelf Cards */
     .bookshelf-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); gap: 10px; margin-top: 10px; }
     .book-spine-card { background: var(--card-2); border: 1px solid var(--border); border-radius: 12px; padding: 8px; display: flex; flex-direction: column; gap: 6px; cursor: pointer; min-width: 0; }
     .book-spine-card.selected { border-color: var(--sky); }
@@ -164,7 +162,6 @@
     .cell-sub { font-size: 0.62rem; color: var(--muted); line-height: 1.1; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
     .week-grid, .month-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; margin-top: 10px; }
-
     @media (max-width: 540px) {
       .week-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; overflow-x: hidden; }
       .week-grid .bubble-cell { padding: 5px 1px; border-radius: 8px; }
@@ -186,7 +183,7 @@
     .chip { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.72rem; background: rgba(99,102,241,0.18); color: #c7d2fe; margin-right: 6px; margin-bottom: 4px; }
 
     .table-scroll { width: 100%; overflow-x: auto; margin-top: 10px; }
-    table.summary-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; min-width: 520px; }
+    table.summary-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; min-width: 560px; }
     table.summary-table th, table.summary-table td { border: 1px solid var(--border); padding: 7px 8px; text-align: left; }
     table.summary-table th { background: var(--card-2); color: var(--muted); }
 
@@ -225,6 +222,8 @@
       <button class="rail-btn" data-cat="quran" onclick="selectCategory('quran')"><span class="ico">📖</span><span>Quran</span></button>
       <button class="rail-btn" data-cat="media" onclick="selectCategory('media')"><span class="ico">🎬</span><span>Series / Movies</span></button>
       <button class="rail-btn" data-cat="books" onclick="selectCategory('books')"><span class="ico">📚</span><span>Read Books</span></button>
+      <button class="rail-btn" data-cat="sleep" onclick="selectCategory('sleep')"><span class="ico">🌙</span><span>Sleep</span></button>
+      <button class="rail-btn" data-cat="skincare" onclick="selectCategory('skincare')"><span class="ico">✨</span><span>Skincare</span></button>
     </aside>
 
     <main id="viewHabit">
@@ -300,26 +299,23 @@
   <div id="printReportContainer"></div>
 
   <script>
-    const KEY = 'ruangtumbuh_pwa_v15';
+    const KEY = 'ruangtumbuh_pwa_v16';
     const now = new Date();
     const pad = (n) => String(n).padStart(2, '0');
     const dateKeyFromDate = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-    const parseDateKey = (k) => {
-      const [y, m, d] = String(k || '').split('-').map(Number);
-      return new Date(y || now.getFullYear(), (m || 1) - 1, d || 1);
-    };
+    const parseDateKey = (k) => { const [y, m, d] = String(k || '').split('-').map(Number); return new Date(y || now.getFullYear(), (m || 1) - 1, d || 1); };
     const todayKey = dateKeyFromDate(now);
 
-    document.getElementById('todayText').textContent = 'Hari ini: ' + now.toLocaleDateString('id-ID', {
-      weekday: 'long', day: 'numeric', month: 'short', year: 'numeric'
-    });
+    document.getElementById('todayText').textContent = 'Hari ini: ' + now.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'short', year: 'numeric' });
 
     const defaultState = {
       water: { targetMl: 2000, logs: {} },
       sport: { targetMinutes: 60, logs: [] },
       quran: { targetPages: 4, selectedId: null, library: [], logs: [] },
       media: { targetMinutes: 45, selectedId: null, library: [], logs: [] },
-      books: { targetPages: 20, selectedBookId: null, library: [], logs: [] },
+      books: { targetPages: 20, selectedBookId: null, selectedId: null, library: [], logs: [] },
+      sleep: { targetMinutes: 450, logs: {} }, // { [dateKey]: { bedTime, wakeTime, minutes } }
+      skincare: { logs: {} }, // { [dateKey]: { am: bool, pm: bool, clay: bool, retinol: bool } }
       transactions: []
     };
 
@@ -327,14 +323,11 @@
     state.books = { ...defaultState.books, ...(state.books || {}) };
     state.media = { ...defaultState.media, ...(state.media || {}) };
     state.quran = { ...defaultState.quran, ...(state.quran || {}) };
+    state.sleep = { ...defaultState.sleep, ...(state.sleep || {}) };
+    state.skincare = { ...defaultState.skincare, ...(state.skincare || {}) };
 
-    let activeCat = 'water';
-    let activePeriod = 'daily';
-    let activeReportPeriod = 'monthly';
-
-    let anchorDateKey = todayKey;
-    let anchorMonthKey = `${now.getFullYear()}-${pad(now.getMonth() + 1)}`;
-    let anchorYear = now.getFullYear();
+    let activeCat = 'water', activePeriod = 'daily', activeReportPeriod = 'monthly';
+    let anchorDateKey = todayKey, anchorMonthKey = `${now.getFullYear()}-${pad(now.getMonth() + 1)}`, anchorYear = now.getFullYear();
 
     const save = () => localStorage.setItem(KEY, JSON.stringify(state));
     const rp = (n) => 'Rp ' + Number(n || 0).toLocaleString('id-ID');
@@ -366,6 +359,8 @@
     function yearOptionsHtml(selectedY) {
       const years = new Set([now.getFullYear(), now.getFullYear() - 1, now.getFullYear() - 2, anchorYear]);
       Object.keys(state.water.logs || {}).forEach(k => years.add(Number(k.slice(0, 4))));
+      Object.keys(state.sleep.logs || {}).forEach(k => years.add(Number(k.slice(0, 4))));
+      Object.keys(state.skincare.logs || {}).forEach(k => years.add(Number(k.slice(0, 4))));
       [...(state.sport.logs || []), ...(state.quran.logs || []), ...(state.media.logs || []), ...(state.books.logs || []), ...(state.transactions || [])].forEach(x => { if (x.date) years.add(Number(x.date.slice(0, 4))); });
       return [...years].filter(y => y >= 2020 && y <= 2035).sort((a, b) => b - a).map(y => `<option value="${y}" ${Number(y) === Number(selectedY) ? 'selected' : ''}>${y}</option>`).join('');
     }
@@ -382,96 +377,68 @@
       else bar.innerHTML = `<select onchange="setAnchorYear(this.value)">${yearOptionsHtml(anchorYear)}</select><button class="secondary" onclick="resetToToday()">Tahun Ini</button>`;
     }
 
-    // Generic Shelf helpers (Books, Media, Quran)
     function getShelfItem(cat, id) { const lib = state[cat].library || []; return lib.find(b => String(b.id) === String(id)) || lib[0] || null; }
     function selectShelfItem(cat, id) { state[cat].selectedId = id; if (cat === 'books') state.books.selectedBookId = id; save(); renderHabit(); }
     function deleteShelfItem(cat, id) { state[cat].library = state[cat].library.filter(b => b.id !== id); const next = state[cat].library[0]?.id || null; state[cat].selectedId = next; if (cat === 'books') state.books.selectedBookId = next; save(); renderHabit(); }
 
     function shelfGradientCss(cat, item) {
-      const total = Math.max(1, Number(item.totalUnits || 1));
-      const cur = Math.max(0, Math.min(total, Number(item.currentUnits || 0)));
-      const pct = Math.round((cur / total) * 100);
+      const total = Math.max(1, Number(item.totalUnits || 1)), cur = Math.max(0, Math.min(total, Number(item.currentUnits || 0))), pct = Math.round((cur / total) * 100);
       if (cur === 0) return { pct, done: false, unread: true, css: 'width:0%;background:transparent;' };
       if (cur >= total) return { pct: 100, done: true, unread: false, css: 'width:100%;background:#10b981;' };
       const segs = Math.max(1, Number(item.totalSegments || 10));
-      const palette = cat === 'quran'
-        ? ['#059669', '#10b981', '#14b8a6', '#06b6d4', '#0ea5e9']
-        : cat === 'media'
-          ? ['#6366f1', '#8b5cf6', '#a855f7', '#ec4899', '#38bdf8']
-          : ['#6366f1', '#3b82f6', '#0ea5e9', '#06b6d4', '#14b8a6', '#10b981'];
+      const palette = cat === 'quran' ? ['#059669','#10b981','#14b8a6','#06b6d4','#0ea5e9'] : cat === 'media' ? ['#6366f1','#8b5cf6','#a855f7','#ec4899','#38bdf8'] : ['#6366f1','#3b82f6','#0ea5e9','#06b6d4','#14b8a6','#10b981'];
       const stops = [];
       for (let i = 0; i < segs; i++) stops.push(`${palette[i % palette.length]} ${Math.round((i / segs) * 100)}%`, `${palette[i % palette.length]} ${Math.round(((i + 1) / segs) * 100)}%`);
       return { pct, done: false, unread: false, css: `width:${pct}%;background:linear-gradient(90deg, ${stops.join(', ')});` };
     }
-
     function renderShelfDetailBar(cat, item) {
       if (!item) return '';
       const total = Math.max(1, Number(item.totalUnits || 1)), cur = Math.max(0, Math.min(total, Number(item.currentUnits || 0))), g = shelfGradientCss(cat, item);
-      const unitLabel = cat === 'quran' ? 'hlm' : cat === 'media' ? 'mnt' : 'hlm';
-      const segLabel = cat === 'quran' ? 'Juz' : cat === 'media' ? 'Ep' : 'Ch';
+      const unitLabel = cat === 'media' ? 'mnt' : 'hlm', segLabel = cat === 'quran' ? 'Juz' : cat === 'media' ? 'Ep' : 'Ch';
       const segs = Math.min(Math.max(1, Number(item.totalSegments || 10)), 12);
-      const chips = Array.from({ length: segs }, (_, i) => {
-        const n = i + 1;
-        const done = g.done || (cur / total) >= (n / segs);
-        return `<span class="ch-chip ${done ? 'done' : ''}">${segLabel} ${n}</span>`;
-      }).join('');
+      const chips = Array.from({ length: segs }, (_, i) => `<span class="ch-chip ${g.done || (cur/total)>=((i+1)/segs)?'done':''}">${segLabel} ${i+1}</span>`).join('');
       const badge = g.done ? `<span class="pill ok">✓ Completed</span>` : g.unread ? `<span class="pill unread">Belum mulai</span>` : `<span class="pill pending">${g.pct}% • ${item.currentSegment || ''}</span>`;
       return `<div class="row-between"><div><strong>${item.title}</strong><div class="muted">${item.meta || ''} • ${cur}/${total} ${unitLabel}</div></div>${badge}</div><div class="book-grad-track"><div style="height:100%;${g.css}transition:width .25s ease;"></div></div><div class="chapter-segments">${chips}</div>`;
     }
-
     function renderShelfGrid(cat, lib, selectedId) {
       if (!lib.length) return `<div class="muted" style="margin-top:8px;">Belum ada item di rak.</div>`;
       const wrapCls = cat === 'quran' ? 'quran-mushaf-wrap' : cat === 'media' ? 'media-poster-wrap' : 'book-cover-wrap';
       const unitLabel = cat === 'media' ? 'mnt' : 'hlm';
       return `<div class="bookshelf-grid">` + lib.map(b => {
         const total = Math.max(1, Number(b.totalUnits || 1)), cur = Math.max(0, Math.min(total, Number(b.currentUnits || 0))), g = shelfGradientCss(cat, b);
-        const coverEl = b.coverDataUrl
-          ? `<img src="${b.coverDataUrl}" alt="${b.title}" />`
-          : `<div class="cover-fallback"><span>${b.title}</span><span class="muted">${b.meta || (cat === 'quran' ? 'Mushaf' : 'Watchlist')}</span></div>`;
-        return `<div class="book-spine-card ${String(b.id) === String(selectedId) ? 'selected' : ''}" onclick="selectShelfItem('${cat}',${b.id})"><div class="${wrapCls}">${coverEl}<div class="book-cover-bar"><div style="height:100%;${g.css}"></div></div></div><div style="font-size:0.78rem;font-weight:700;line-height:1.2;">${b.title}</div><div class="cell-sub">${g.done ? '✓ Completed' : g.unread ? 'Belum mulai' : `${g.pct}% • ${cur}/${total} ${unitLabel}`}</div><button class="danger-btn" onclick="event.stopPropagation();deleteShelfItem('${cat}',${b.id})">Hapus</button></div>`;
+        const coverEl = b.coverDataUrl ? `<img src="${b.coverDataUrl}" alt="${b.title}" />` : `<div class="cover-fallback"><span>${b.title}</span><span class="muted">${b.meta || ''}</span></div>`;
+        return `<div class="book-spine-card ${String(b.id)===String(selectedId)?'selected':''}" onclick="selectShelfItem('${cat}',${b.id})"><div class="${wrapCls}">${coverEl}<div class="book-cover-bar"><div style="height:100%;${g.css}"></div></div></div><div style="font-size:0.78rem;font-weight:700;line-height:1.2;">${b.title}</div><div class="cell-sub">${g.done?'✓ Completed':g.unread?'Belum mulai':`${g.pct}% • ${cur}/${total} ${unitLabel}`}</div><button class="danger-btn" onclick="event.stopPropagation();deleteShelfItem('${cat}',${b.id})">Hapus</button></div>`;
       }).join('') + `</div>`;
     }
 
-    async function addBookToLibrary(e) {
-      e.preventDefault();
-      const coverDataUrl = await compressImageFile(document.getElementById('libCover')?.files?.[0]);
-      const b = { id: Date.now(), title: document.getElementById('libTitle').value.trim(), meta: `${document.getElementById('libAuthor').value.trim()} • ${document.getElementById('libGenre').value.trim()}`, totalUnits: Math.max(1, Number(document.getElementById('libPages').value || 1)), totalSegments: Math.max(1, Number(document.getElementById('libChapters').value || 10)), currentUnits: 0, currentSegment: 'Ch 1', coverDataUrl };
-      state.books.library.unshift(b); state.books.selectedId = b.id; state.books.selectedBookId = b.id; e.target.reset(); save(); renderHabit();
-    }
-    function addBookSession(e) {
-      e.preventDefault();
-      const b = getShelfItem('books', document.getElementById('readBookSelect').value); if (!b) return alert('Tambahkan buku dulu.');
-      const addU = Math.max(1, Number(document.getElementById('readAddPages').value || 1)), seg = document.getElementById('readChapter').value.trim() || b.currentSegment;
-      b.currentUnits = Math.min(b.totalUnits, (b.currentUnits || 0) + addU); b.currentSegment = seg; selectShelfItem('books', b.id);
-      state.books.logs.unshift({ id: Date.now(), date: anchorDateKey, bookId: b.id, title: b.title, chapter: seg, pagesRead: addU, currentPage: b.currentUnits }); e.target.reset(); save(); renderHabit();
-    }
+    async function addBookToLibrary(e) { e.preventDefault(); const coverDataUrl = await compressImageFile(document.getElementById('libCover')?.files?.[0]); const b = { id: Date.now(), title: document.getElementById('libTitle').value.trim(), meta: `${document.getElementById('libAuthor').value.trim()} • ${document.getElementById('libGenre').value.trim()}`, totalUnits: Math.max(1, Number(document.getElementById('libPages').value || 1)), totalSegments: Math.max(1, Number(document.getElementById('libChapters').value || 10)), currentUnits: 0, currentSegment: 'Ch 1', coverDataUrl }; state.books.library.unshift(b); state.books.selectedId = b.id; state.books.selectedBookId = b.id; e.target.reset(); save(); renderHabit(); }
+    function addBookSession(e) { e.preventDefault(); const b = getShelfItem('books', document.getElementById('readBookSelect').value); if (!b) return alert('Tambahkan buku dulu.'); const addU = Math.max(1, Number(document.getElementById('readAddPages').value || 1)), seg = document.getElementById('readChapter').value.trim() || b.currentSegment; b.currentUnits = Math.min(b.totalUnits, (b.currentUnits || 0) + addU); b.currentSegment = seg; selectShelfItem('books', b.id); state.books.logs.unshift({ id: Date.now(), date: anchorDateKey, bookId: b.id, title: b.title, chapter: seg, pagesRead: addU, currentPage: b.currentUnits }); e.target.reset(); save(); renderHabit(); }
+    async function addMediaToLibrary(e) { e.preventDefault(); const coverDataUrl = await compressImageFile(document.getElementById('mediaCover')?.files?.[0]); const m = { id: Date.now(), title: document.getElementById('mediaLibTitle').value.trim(), meta: `${document.getElementById('mediaLibKind').value} • ${document.getElementById('mediaLibPlatform').value.trim() || 'Streaming'}`, totalUnits: Math.max(1, Number(document.getElementById('mediaLibMin').value || 120)), totalSegments: Math.max(1, Number(document.getElementById('mediaLibEp').value || 8)), currentUnits: 0, currentSegment: 'S1E1', coverDataUrl }; state.media.library.unshift(m); state.media.selectedId = m.id; e.target.reset(); save(); renderHabit(); }
+    function addMediaSession(e) { e.preventDefault(); const m = getShelfItem('media', document.getElementById('mediaSelect').value); if (!m) return alert('Tambahkan judul dulu.'); const addMin = Math.max(1, Number(document.getElementById('mediaAddMin').value || 1)), ep = document.getElementById('mediaEp').value.trim() || m.currentSegment; m.currentUnits = Math.min(m.totalUnits, (m.currentUnits || 0) + addMin); m.currentSegment = ep; selectShelfItem('media', m.id); state.media.logs.unshift({ id: Date.now(), date: anchorDateKey, mediaId: m.id, title: m.title, epInfo: ep, minutes: addMin }); e.target.reset(); save(); renderHabit(); }
+    async function addQuranToLibrary(e) { e.preventDefault(); const coverDataUrl = await compressImageFile(document.getElementById('quranCover')?.files?.[0]); const q = { id: Date.now(), title: document.getElementById('quranLibTitle').value.trim(), meta: document.getElementById('quranLibNote').value.trim() || 'Mushaf', totalUnits: Math.max(1, Number(document.getElementById('quranLibPages').value || 604)), totalSegments: Math.max(1, Number(document.getElementById('quranLibJuz').value || 30)), currentUnits: 0, currentSegment: 'Juz 1', coverDataUrl }; state.quran.library.unshift(q); state.quran.selectedId = q.id; e.target.reset(); save(); renderHabit(); }
+    function addQuranSession(e) { e.preventDefault(); const q = getShelfItem('quran', document.getElementById('quranSelect').value); if (!q) return alert('Tambahkan mushaf dulu.'); const addP = Math.max(1, Number(document.getElementById('quranPages').value || 1)), seg = document.getElementById('quranSurah').value.trim() || q.currentSegment; q.currentUnits = Math.min(q.totalUnits, (q.currentUnits || 0) + addP); q.currentSegment = seg; selectShelfItem('quran', q.id); state.quran.logs.unshift({ id: Date.now(), date: anchorDateKey, quranId: q.id, title: q.title, surah: seg, pages: addP, note: document.getElementById('quranNote').value.trim() }); e.target.reset(); save(); renderHabit(); }
 
-    async function addMediaToLibrary(e) {
-      e.preventDefault();
-      const coverDataUrl = await compressImageFile(document.getElementById('mediaCover')?.files?.[0]);
-      const m = { id: Date.now(), title: document.getElementById('mediaLibTitle').value.trim(), meta: `${document.getElementById('mediaLibKind').value} • ${document.getElementById('mediaLibPlatform').value.trim() || 'Streaming'}`, totalUnits: Math.max(1, Number(document.getElementById('mediaLibMin').value || 120)), totalSegments: Math.max(1, Number(document.getElementById('mediaLibEp').value || 8)), currentUnits: 0, currentSegment: 'S1E1', coverDataUrl };
-      state.media.library.unshift(m); state.media.selectedId = m.id; e.target.reset(); save(); renderHabit();
+    function calcSleepMinutes(bed, wake) {
+      if (!bed || !wake) return 0;
+      const [bh, bm] = bed.split(':').map(Number), [wh, wm] = wake.split(':').map(Number);
+      let diff = (wh * 60 + wm) - (bh * 60 + bm);
+      if (diff <= 0) diff += 24 * 60;
+      return diff;
     }
-    function addMediaSession(e) {
+    function saveSleep(e) {
       e.preventDefault();
-      const m = getShelfItem('media', document.getElementById('mediaSelect').value); if (!m) return alert('Tambahkan judul dulu.');
-      const addMin = Math.max(1, Number(document.getElementById('mediaAddMin').value || 1)), ep = document.getElementById('mediaEp').value.trim() || m.currentSegment;
-      m.currentUnits = Math.min(m.totalUnits, (m.currentUnits || 0) + addMin); m.currentSegment = ep; selectShelfItem('media', m.id);
-      state.media.logs.unshift({ id: Date.now(), date: anchorDateKey, mediaId: m.id, title: m.title, epInfo: ep, minutes: addMin }); e.target.reset(); save(); renderHabit();
+      const bed = document.getElementById('sleepBed').value, wake = document.getElementById('sleepWake').value;
+      const mins = calcSleepMinutes(bed, wake);
+      state.sleep.logs[anchorDateKey] = { bedTime: bed, wakeTime: wake, minutes: mins };
+      save(); renderHabit();
     }
+    function setSleepTarget(v) { state.sleep.targetMinutes = Math.max(180, Number(v) || 450); save(); renderHabit(); }
 
-    async function addQuranToLibrary(e) {
-      e.preventDefault();
-      const coverDataUrl = await compressImageFile(document.getElementById('quranCover')?.files?.[0]);
-      const q = { id: Date.now(), title: document.getElementById('quranLibTitle').value.trim(), meta: document.getElementById('quranLibNote').value.trim() || 'Mushaf', totalUnits: Math.max(1, Number(document.getElementById('quranLibPages').value || 604)), totalSegments: Math.max(1, Number(document.getElementById('quranLibJuz').value || 30)), currentUnits: 0, currentSegment: 'Juz 1', coverDataUrl };
-      state.quran.library.unshift(q); state.quran.selectedId = q.id; e.target.reset(); save(); renderHabit();
-    }
-    function addQuranSession(e) {
-      e.preventDefault();
-      const q = getShelfItem('quran', document.getElementById('quranSelect').value); if (!q) return alert('Tambahkan mushaf/target dulu.');
-      const addP = Math.max(1, Number(document.getElementById('quranPages').value || 1)), seg = document.getElementById('quranSurah').value.trim() || q.currentSegment;
-      q.currentUnits = Math.min(q.totalUnits, (q.currentUnits || 0) + addP); q.currentSegment = seg; selectShelfItem('quran', q.id);
-      state.quran.logs.unshift({ id: Date.now(), date: anchorDateKey, quranId: q.id, title: q.title, surah: seg, pages: addP, note: document.getElementById('quranNote').value.trim() }); e.target.reset(); save(); renderHabit();
+    function toggleSkincare(step) {
+      const cur = state.skincare.logs[anchorDateKey] || { am: false, pm: false, clay: false, retinol: false };
+      cur[step] = !cur[step];
+      state.skincare.logs[anchorDateKey] = cur;
+      save(); renderHabit();
     }
 
     function dayStatus(cat, key) { if (dayAchieved(cat, key)) return 'ok'; if (key === todayKey) return 'pending'; if (key > todayKey) return 'unread'; return 'miss'; }
@@ -543,6 +510,8 @@
       if (cat === 'quran') return state.quran.logs.filter(x => x.date === key).reduce((a, b) => a + Number(b.pages || 0), 0) >= (state.quran.targetPages || 4);
       if (cat === 'media') return state.media.logs.some(x => x.date === key);
       if (cat === 'books') return state.books.logs.filter(x => x.date === key).reduce((a, b) => a + Number(b.pagesRead || 0), 0) >= (state.books.targetPages || 20);
+      if (cat === 'sleep') return (state.sleep.logs[key]?.minutes || 0) >= (state.sleep.targetMinutes || 450);
+      if (cat === 'skincare') { const s = state.skincare.logs[key] || {}; return (s.am ? 1 : 0) + (s.pm ? 1 : 0) >= 2; }
       return false;
     }
 
@@ -552,6 +521,8 @@
       if (cat === 'quran') return `${state.quran.logs.filter(x => x.date === key).reduce((a,b)=>a+Number(b.pages||0),0)} hlm`;
       if (cat === 'media') return `${state.media.logs.filter(x => x.date === key).length}x`;
       if (cat === 'books') return `${state.books.logs.filter(x => x.date === key).reduce((a,b)=>a+Number(b.pagesRead||0),0)} hlm`;
+      if (cat === 'sleep') { const m = state.sleep.logs[key]?.minutes || 0; return m ? `${(m/60).toFixed(1)}j` : '0j'; }
+      if (cat === 'skincare') { const s = state.skincare.logs[key] || {}; return `${(s.am?1:0)+(s.pm?1:0)}/2`; }
       return '-';
     }
 
@@ -569,18 +540,26 @@
       } else if (activeCat === 'sport') {
         const logsDay = state.sport.logs.filter(x => x.date === anchorDateKey), mins = logsDay.reduce((a,b)=>a+Number(b.minutes||0),0), target = state.sport.targetMinutes || 60, pct = Math.round((mins/target)*100), st = dayStatus('sport', anchorDateKey), meta = statusMeta(st);
         box.innerHTML = `<div class="sport-stage">${renderSportSplitSvg(logsDay, st, 'form')}<div style="flex:1;min-width:0;"><div class="row-between"><strong>${pct>=100?'Target 100%!':`${pct}% (${mins}/${target} mnt)`}</strong><span class="pill ${meta.cls}">${meta.emote} ${meta.label}</span></div><div class="muted" style="margin-top:4px;">${anchorDateKey} • ${[...new Set(logsDay.map(sportKindKey))].join(' + ') || 'Belum ada sesi'}</div></div></div><div class="progress-wrap"><div class="progress-bar ${meta.cls}" style="width:${Math.min(100,pct)}%"></div></div><div class="grid-2" style="margin-bottom:6px;align-items:center;"><span class="muted">Target durasi harian (menit)</span><input type="number" min="10" step="5" value="${target}" onchange="setSportTarget(this.value)" /></div><form onsubmit="addSportLog(event)"><div class="grid-2"><select id="sportType" onchange="document.getElementById('gymFocus').style.display = this.value==='Gym'?'block':'none'"><option value="Gym">Gym</option><option value="Renang">Renang</option><option value="Yoga">Yoga</option><option value="Pilates">Pilates</option><option value="Running">Running</option><option value="Walking">Walking</option><option value="Tenis">Tenis</option><option value="Padel">Padel</option><option value="Badminton">Badminton</option><option value="Basket">Basket</option></select><select id="gymFocus"><option value="Chest Day">Chest Day (Otot Dada)</option><option value="Leg Day">Leg Day (Otot Kaki)</option><option value="Shoulder Day">Shoulder Day (Otot Pundak)</option><option value="Back Day">Back Day (Otot Punggung)</option></select></div><div class="grid-2"><input id="sportMinutes" type="number" min="1" placeholder="Durasi (menit)" required /><input id="sportNote" type="text" placeholder="Catatan (opsional)" /></div><button class="action" type="submit">+ Simpan ke ${anchorDateKey}</button></form>`;
+      } else if (activeCat === 'sleep') {
+        const cur = state.sleep.logs[anchorDateKey] || { bedTime: '23:00', wakeTime: '06:30', minutes: 0 };
+        const target = state.sleep.targetMinutes || 450, pct = Math.round(((cur.minutes || 0) / target) * 100), st = dayStatus('sleep', anchorDateKey), meta = statusMeta(st);
+        box.innerHTML = `<div class="row-between"><strong>Sleep Tracker (${anchorDateKey})</strong><span class="pill ${meta.cls}">${meta.emote} ${meta.label}</span></div><div class="progress-wrap"><div class="progress-bar ${meta.cls}" style="width:${Math.min(100,pct)}%"></div></div><div class="muted" style="margin-bottom:8px;">Durasi: <strong>${((cur.minutes||0)/60).toFixed(1)} jam</strong> / ${(target/60).toFixed(1)} jam (${pct}%)</div><form onsubmit="saveSleep(event)"><div class="grid-2"><label class="muted">Jam Tidur<input id="sleepBed" type="time" value="${cur.bedTime||'23:00'}" required /></label><label class="muted">Jam Bangun<input id="sleepWake" type="time" value="${cur.wakeTime||'06:30'}" required /></label></div><button class="action" type="submit">+ Simpan Sleep</button></form><div class="grid-2" style="margin-top:10px;align-items:center;"><span class="muted">Target tidur (menit)</span><input type="number" min="180" step="30" value="${target}" onchange="setSleepTarget(this.value)" /></div>`;
+      } else if (activeCat === 'skincare') {
+        const s = state.skincare.logs[anchorDateKey] || { am: false, pm: false, clay: false, retinol: false };
+        const st = dayStatus('skincare', anchorDateKey), meta = statusMeta(st);
+        box.innerHTML = `<div class="row-between"><strong>Skincare Routine (${anchorDateKey})</strong><span class="pill ${meta.cls}">${meta.emote} ${meta.label}</span></div><div class="muted" style="margin-top:4px;">Target tercapai jika AM + PM selesai.</div><div class="skin-grid"><button class="skin-btn ${s.am?'done':''}" onclick="toggleSkincare('am')"><span>☀️ AM (Niacinamide + SPF)</span><span>${s.am?'✓':'○'}</span></button><button class="skin-btn ${s.pm?'done':''}" onclick="toggleSkincare('pm')"><span>🌙 PM Routine</span><span>${s.pm?'✓':'○'}</span></button><button class="skin-btn ${s.clay?'done':''}" onclick="toggleSkincare('clay')"><span>🪨 Clay Mask</span><span>${s.clay?'✓':'○'}</span></button><button class="skin-btn ${s.retinol?'done':''}" onclick="toggleSkincare('retinol')"><span>💧 Retinol</span><span>${s.retinol?'✓':'○'}</span></button></div>`;
       } else if (activeCat === 'quran') {
         const lib = state.quran.library, sel = getShelfItem('quran', state.quran.selectedId);
         const opts = lib.length ? lib.map(b => `<option value="${b.id}" ${sel && String(sel.id)===String(b.id)?'selected':''}>${b.title} (${b.currentUnits||0}/${b.totalUnits} hlm)</option>`).join('') : `<option value="">Belum ada mushaf di rak</option>`;
-        box.innerHTML = `<strong>1. Tambah Mushaf / Target Khatam</strong><form onsubmit="addQuranToLibrary(event)"><div class="grid-2"><input id="quranLibTitle" type="text" placeholder="Judul (misal: Khatam Ramadhan)" required /><input id="quranLibNote" type="text" placeholder="Keterangan / riwayat" /></div><div class="grid-3"><input id="quranLibPages" type="number" min="1" placeholder="Total halaman" value="604" required /><input id="quranLibJuz" type="number" min="1" placeholder="Total Juz" value="30" /><input id="quranCover" type="file" accept="image/*" /></div><button class="secondary" type="submit">+ Tambah ke Rak Quran</button></form><hr style="border:none;border-top:1px solid var(--border);margin:14px 0;" /><strong>2. Input Progres Tilawah (${anchorDateKey})</strong><form onsubmit="addQuranSession(event)"><select id="quranSelect" onchange="selectShelfItem('quran',this.value)">${opts}</select><div class="grid-2"><input id="quranPages" type="number" min="1" placeholder="Tambah berapa halaman" required /><input id="quranSurah" type="text" placeholder="Juz / Surat (misal: Juz 2)" required /></div><input id="quranNote" type="text" placeholder="Ayat / catatan" /><button class="action" type="submit">+ Update Progres Quran</button></form><div style="margin-top:14px;"><strong>Rak Quran (${lib.length})</strong>${renderShelfGrid('quran', lib, sel?.id)}</div>`;
+        box.innerHTML = `<strong>1. Tambah Mushaf / Target Khatam</strong><form onsubmit="addQuranToLibrary(event)"><div class="grid-2"><input id="quranLibTitle" type="text" placeholder="Judul" required /><input id="quranLibNote" type="text" placeholder="Keterangan" /></div><div class="grid-3"><input id="quranLibPages" type="number" min="1" value="604" required /><input id="quranLibJuz" type="number" min="1" value="30" /><input id="quranCover" type="file" accept="image/*" /></div><button class="secondary" type="submit">+ Tambah ke Rak Quran</button></form><hr style="border:none;border-top:1px solid var(--border);margin:14px 0;" /><strong>2. Input Progres Tilawah (${anchorDateKey})</strong><form onsubmit="addQuranSession(event)"><select id="quranSelect" onchange="selectShelfItem('quran',this.value)">${opts}</select><div class="grid-2"><input id="quranPages" type="number" min="1" placeholder="Tambah halaman" required /><input id="quranSurah" type="text" placeholder="Juz / Surat" required /></div><input id="quranNote" type="text" placeholder="Catatan" /><button class="action" type="submit">+ Update Progres Quran</button></form><div style="margin-top:14px;"><strong>Rak Quran (${lib.length})</strong>${renderShelfGrid('quran', lib, sel?.id)}</div>`;
       } else if (activeCat === 'media') {
         const lib = state.media.library, sel = getShelfItem('media', state.media.selectedId);
         const opts = lib.length ? lib.map(b => `<option value="${b.id}" ${sel && String(sel.id)===String(b.id)?'selected':''}>${b.title} (${b.currentUnits||0}/${b.totalUnits} mnt)</option>`).join('') : `<option value="">Belum ada judul di watchlist</option>`;
-        box.innerHTML = `<strong>1. Tambah Series / Movie ke Watchlist</strong><form onsubmit="addMediaToLibrary(event)"><div class="grid-2"><input id="mediaLibTitle" type="text" placeholder="Judul" required /><select id="mediaLibKind"><option value="Series">Series</option><option value="Movie">Movie</option></select></div><div class="grid-3"><input id="mediaLibPlatform" type="text" placeholder="Platform (Netflix/Max)" /><input id="mediaLibMin" type="number" min="1" placeholder="Total durasi (mnt)" value="480" required /><input id="mediaLibEp" type="number" min="1" placeholder="Total episode/part" value="8" /></div><input id="mediaCover" type="file" accept="image/*" /><button class="secondary" type="submit">+ Tambah ke Watchlist</button></form><hr style="border:none;border-top:1px solid var(--border);margin:14px 0;" /><strong>2. Input Progres Tontonan (${anchorDateKey})</strong><form onsubmit="addMediaSession(event)"><select id="mediaSelect" onchange="selectShelfItem('media',this.value)">${opts}</select><div class="grid-2"><input id="mediaAddMin" type="number" min="1" placeholder="Durasi ditonton (mnt)" required /><input id="mediaEp" type="text" placeholder="Season / Episode (misal: S1E3)" required /></div><button class="action" type="submit">+ Update Watchlist</button></form><div style="margin-top:14px;"><strong>Watchlist Rack (${lib.length})</strong>${renderShelfGrid('media', lib, sel?.id)}</div>`;
+        box.innerHTML = `<strong>1. Tambah Series / Movie</strong><form onsubmit="addMediaToLibrary(event)"><div class="grid-2"><input id="mediaLibTitle" type="text" placeholder="Judul" required /><select id="mediaLibKind"><option value="Series">Series</option><option value="Movie">Movie</option></select></div><div class="grid-3"><input id="mediaLibPlatform" type="text" placeholder="Platform" /><input id="mediaLibMin" type="number" min="1" value="480" required /><input id="mediaLibEp" type="number" min="1" value="8" /></div><input id="mediaCover" type="file" accept="image/*" /><button class="secondary" type="submit">+ Tambah ke Watchlist</button></form><hr style="border:none;border-top:1px solid var(--border);margin:14px 0;" /><strong>2. Input Progres Tontonan (${anchorDateKey})</strong><form onsubmit="addMediaSession(event)"><select id="mediaSelect" onchange="selectShelfItem('media',this.value)">${opts}</select><div class="grid-2"><input id="mediaAddMin" type="number" min="1" placeholder="Durasi (mnt)" required /><input id="mediaEp" type="text" placeholder="Season / Episode" required /></div><button class="action" type="submit">+ Update Watchlist</button></form><div style="margin-top:14px;"><strong>Watchlist Rack (${lib.length})</strong>${renderShelfGrid('media', lib, sel?.id)}</div>`;
       } else if (activeCat === 'books') {
         const lib = state.books.library, sel = getShelfItem('books', state.books.selectedId ?? state.books.selectedBookId);
         const opts = lib.length ? lib.map(b => `<option value="${b.id}" ${sel && String(sel.id)===String(b.id)?'selected':''}>${b.title} (${b.currentUnits||0}/${b.totalUnits} hlm)</option>`).join('') : `<option value="">Belum ada buku di daftar</option>`;
-        box.innerHTML = `<strong>1. Tambah ke Daftar Bacaan</strong><form onsubmit="addBookToLibrary(event)"><div class="grid-2"><input id="libTitle" type="text" placeholder="Judul buku" required /><input id="libAuthor" type="text" placeholder="Pengarang" required /></div><div class="grid-3"><input id="libGenre" type="text" placeholder="Genre" required /><input id="libPages" type="number" min="1" placeholder="Total halaman" required /><input id="libChapters" type="number" min="1" placeholder="Total chapter" value="10" /></div><input id="libCover" type="file" accept="image/*" /><button class="secondary" type="submit">+ Tambah ke Rak Buku</button></form><hr style="border:none;border-top:1px solid var(--border);margin:14px 0;" /><strong>2. Input Progres Bacaan (${anchorDateKey})</strong><form onsubmit="addBookSession(event)"><select id="readBookSelect" onchange="selectShelfItem('books',this.value)">${opts}</select><div class="grid-2"><input id="readAddPages" type="number" min="1" placeholder="Tambah berapa halaman" required /><input id="readChapter" type="text" placeholder="Masuk chapter berapa" required /></div><button class="action" type="submit">+ Update Progres Buku</button></form><div style="margin-top:14px;"><strong>Rak Buku (${lib.length})</strong>${renderShelfGrid('books', lib, sel?.id)}</div>`;
+        box.innerHTML = `<strong>1. Tambah ke Daftar Bacaan</strong><form onsubmit="addBookToLibrary(event)"><div class="grid-2"><input id="libTitle" type="text" placeholder="Judul buku" required /><input id="libAuthor" type="text" placeholder="Pengarang" required /></div><div class="grid-3"><input id="libGenre" type="text" placeholder="Genre" required /><input id="libPages" type="number" min="1" placeholder="Total halaman" required /><input id="libChapters" type="number" min="1" value="10" /></div><input id="libCover" type="file" accept="image/*" /><button class="secondary" type="submit">+ Tambah ke Rak Buku</button></form><hr style="border:none;border-top:1px solid var(--border);margin:14px 0;" /><strong>2. Input Progres Bacaan (${anchorDateKey})</strong><form onsubmit="addBookSession(event)"><select id="readBookSelect" onchange="selectShelfItem('books',this.value)">${opts}</select><div class="grid-2"><input id="readAddPages" type="number" min="1" placeholder="Tambah halaman" required /><input id="readChapter" type="text" placeholder="Chapter" required /></div><button class="action" type="submit">+ Update Progres Buku</button></form><div style="margin-top:14px;"><strong>Rak Buku (${lib.length})</strong>${renderShelfGrid('books', lib, sel?.id)}</div>`;
       }
     }
 
@@ -594,10 +573,9 @@
         let detail = `<span class="pill ${meta.cls}">${meta.emote} ${meta.label}</span> • ${daySummaryLabel(activeCat, anchorDateKey)}`;
         if (activeCat === 'water') { const cur = state.water.logs[anchorDateKey]||0, target = state.water.targetMl||2000; detail = `<div class="glass-box" style="margin-top:8px;">${renderGlassSvg(Math.round(cur/target*100), st, 'daily')}<div><strong>${cur>=target?'Penuh':Math.round(cur/target*100)+'% Terisi'}</strong><div class="muted">${cur}/${target} ml (${anchorDateKey})</div></div></div>`; }
         else if (activeCat === 'sport') { const s = state.sport.logs.filter(x=>x.date===anchorDateKey), m = s.reduce((a,b)=>a+Number(b.minutes||0),0), t = state.sport.targetMinutes||60; detail = `<div class="sport-stage" style="margin-top:8px;">${renderSportSplitSvg(s, st, 'daily')}<div><strong>${m>=t?'Full 100%':Math.round(m/t*100)+'% Terisi'}</strong><div class="muted">${m}/${t} mnt (${anchorDateKey})</div></div></div>`; }
-        else if (activeCat === 'books' || activeCat === 'media' || activeCat === 'quran') {
-          const item = getShelfItem(activeCat, state[activeCat].selectedId ?? state[activeCat].selectedBookId);
-          detail = item ? `<div class="book-card">${renderShelfDetailBar(activeCat, item)}</div>` : `<div class="muted">Belum ada item dipilih.</div>`;
-        }
+        else if (activeCat === 'books' || activeCat === 'media' || activeCat === 'quran') { const item = getShelfItem(activeCat, state[activeCat].selectedId ?? state[activeCat].selectedBookId); detail = item ? `<div class="book-card">${renderShelfDetailBar(activeCat, item)}</div>` : `<div class="muted">Belum ada item dipilih.</div>`; }
+        else if (activeCat === 'sleep') { const sl = state.sleep.logs[anchorDateKey]; detail = sl ? `<span class="pill ${meta.cls}">${meta.emote} ${meta.label}</span> • ${sl.bedTime} → ${sl.wakeTime} (${(sl.minutes/60).toFixed(1)} jam)` : `<span class="pill ${meta.cls}">${meta.emote} ${meta.label}</span>`; }
+        else if (activeCat === 'skincare') { const sc = state.skincare.logs[anchorDateKey] || {}; detail = `<span class="pill ${meta.cls}">${meta.emote} ${meta.label}</span> • AM:${sc.am?'✓':'×'} PM:${sc.pm?'✓':'×'} Clay:${sc.clay?'✓':'×'} Retinol:${sc.retinol?'✓':'×'}`; }
         box.innerHTML = `<h3 style="font-size:0.95rem;">Daily View (${anchorDateKey})</h3><div style="margin-top:6px;">${detail}</div>`;
         return;
       }
@@ -639,6 +617,16 @@
         box.innerHTML = `<h3 style="font-size:0.95rem;">Log Air Putih</h3>` + (entries.length ? entries.map(([d,ml]) => { const st = dayStatus('water',d), meta = statusMeta(st); return `<div class="log-item" style="cursor:pointer;" onclick="setAnchorDate('${d}');setPeriod('daily');"><div><strong>${d}</strong><div class="muted">${ml} ml</div></div><span class="pill ${meta.cls}">${meta.emote} ${meta.label}</span></div>`; }).join('') : '<div class="muted">Belum ada log.</div>');
         return;
       }
+      if (activeCat === 'sleep') {
+        const entries = Object.entries(state.sleep.logs).sort((a,b)=>b[0].localeCompare(a[0])).slice(0,10);
+        box.innerHTML = `<h3 style="font-size:0.95rem;">Log Sleep</h3>` + (entries.length ? entries.map(([d,sl]) => { const st = dayStatus('sleep',d), meta = statusMeta(st); return `<div class="log-item" style="cursor:pointer;" onclick="setAnchorDate('${d}');setPeriod('daily');"><div><strong>${d}</strong><div class="muted">${sl.bedTime} → ${sl.wakeTime} (${((sl.minutes||0)/60).toFixed(1)} jam)</div></div><span class="pill ${meta.cls}">${meta.emote} ${meta.label}</span></div>`; }).join('') : '<div class="muted">Belum ada log.</div>');
+        return;
+      }
+      if (activeCat === 'skincare') {
+        const entries = Object.entries(state.skincare.logs).sort((a,b)=>b[0].localeCompare(a[0])).slice(0,10);
+        box.innerHTML = `<h3 style="font-size:0.95rem;">Log Skincare</h3>` + (entries.length ? entries.map(([d,sc]) => { const st = dayStatus('skincare',d), meta = statusMeta(st); return `<div class="log-item" style="cursor:pointer;" onclick="setAnchorDate('${d}');setPeriod('daily');"><div><strong>${d}</strong><div class="muted">AM:${sc.am?'✓':'×'} • PM:${sc.pm?'✓':'×'} • Clay:${sc.clay?'✓':'×'} • Retinol:${sc.retinol?'✓':'×'}</div></div><span class="pill ${meta.cls}">${meta.emote} ${meta.label}</span></div>`; }).join('') : '<div class="muted">Belum ada log.</div>');
+        return;
+      }
       const list = state[activeCat].logs || [];
       box.innerHTML = `<h3 style="font-size:0.95rem;">Riwayat Detail</h3>` + (list.length ? list.slice(0,15).map(item => {
         let text = '';
@@ -651,7 +639,7 @@
     }
 
     function renderHabit() {
-      const titles = { water:['Drink Water','Gelas terisi & status warna'], sport:['Sport','Anatomi otot & split otomatis'], quran:['Quran','Rak mushaf & gradasi juz'], media:['Series / Movies','Watchlist poster & gradasi episode'], books:['Read Books','Rak cover buku & gradasi chapter'] };
+      const titles = { water:['Drink Water','Gelas terisi & status warna'], sport:['Sport','Anatomi otot & split otomatis'], quran:['Quran','Rak mushaf & gradasi juz'], media:['Series / Movies','Watchlist poster & gradasi episode'], books:['Read Books','Rak cover buku & gradasi chapter'], sleep:['Sleep','Jam tidur/bangun & durasi pemulihan'], skincare:['Skincare','Checklist AM/PM, clay mask & retinol'] };
       document.getElementById('catTitle').textContent = titles[activeCat][0];
       document.getElementById('catSubtitle').textContent = titles[activeCat][1];
       renderHabitPicker();
@@ -679,13 +667,17 @@
     function buildReportHtml(mode = 'monthly') {
       const [yStr, mStr] = anchorMonthKey.split('-');
       const year = mode === 'yearly' ? anchorYear : Number(yStr || now.getFullYear()), month = Number(mStr || (now.getMonth() + 1)) - 1;
-      const cats = [['water','Drink Water'],['sport','Sport'],['quran','Quran'],['media','Series / Movies'],['books','Read Books']];
+      const cats = [['water','Drink Water'],['sport','Sport'],['quran','Quran'],['media','Series / Movies'],['books','Read Books'],['sleep','Sleep'],['skincare','Skincare']];
       const prefix = mode === 'monthly' ? `${year}-${pad(month + 1)}-` : `${year}-`;
       const daysInPeriod = mode === 'monthly' ? new Date(year, month + 1, 0).getDate() : Array.from({ length: 12 }, (_, m) => new Date(year, m + 1, 0).getDate()).reduce((a, b) => a + b, 0);
 
       const waterEntries = Object.entries(state.water.logs || {}).filter(([d]) => d.startsWith(prefix));
       const waterTotalMl = waterEntries.reduce((a, [, ml]) => a + Number(ml || 0), 0);
       const waterAvgMl = Math.round(waterTotalMl / Math.max(1, daysInPeriod));
+
+      const sleepEntries = Object.entries(state.sleep.logs || {}).filter(([d]) => d.startsWith(prefix));
+      const sleepTotalMin = sleepEntries.reduce((a, [, v]) => a + Number(v?.minutes || 0), 0);
+      const sleepAvgHrs = (sleepTotalMin / 60 / Math.max(1, sleepEntries.length || 1)).toFixed(1);
 
       const sportLogs = (state.sport.logs || []).filter(x => (x.date || '').startsWith(prefix));
       const sportTotalMin = sportLogs.reduce((a, x) => a + Number(x.minutes || 0), 0);
@@ -703,17 +695,17 @@
         mainTable = `<div class="table-scroll"><table class="summary-table"><thead><tr><th>Habit</th><th>Tercapai</th><th>Status</th></tr></thead><tbody>${rows}</tbody></table></div>`;
       } else {
         const rows = Array.from({ length: 12 }, (_, m) => { const pfx = `${year}-${pad(m+1)}-`, totalDays = new Date(year, m+1, 0).getDate(); const perCat = cats.map(([k]) => { let hit = 0; for (let d = 1; d <= totalDays; d++) if (dayAchieved(k, `${pfx}${pad(d)}`)) hit++; return `${hit}/${totalDays}`; }); const mTx = txFiltered.filter(t => (t.date||'').startsWith(pfx)); const net = mTx.filter(t=>t.type==='income').reduce((a,b)=>a+b.amount,0)-mTx.filter(t=>t.type==='expense').reduce((a,b)=>a+b.amount,0); return `<tr><td>${new Date(year, m, 1).toLocaleDateString('id-ID',{month:'short'})}</td>${perCat.map(v=>`<td>${v}</td>`).join('')}<td>${rp(net)}</td></tr>`; }).join('');
-        mainTable = `<div class="table-scroll"><table class="summary-table"><thead><tr><th>Bulan</th><th>Water</th><th>Sport</th><th>Quran</th><th>Media</th><th>Books</th><th>Net Finance</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+        mainTable = `<div class="table-scroll"><table class="summary-table"><thead><tr><th>Bulan</th><th>Water</th><th>Sport</th><th>Quran</th><th>Media</th><th>Books</th><th>Sleep</th><th>Skin</th><th>Net Finance</th></tr></thead><tbody>${rows}</tbody></table></div>`;
       }
 
       const periodTitle = mode === 'monthly' ? `Monthly — ${new Date(year, month, 1).toLocaleDateString('id-ID',{month:'long',year:'numeric'})}` : `Yearly — ${year}`;
-      return `<h3 style="font-size:1rem;">Rangkuman ${periodTitle}</h3><div class="grid-3" style="margin-top:8px;"><div class="year-card"><div class="muted">Pemasukan</div><strong>${rp(inc)}</strong></div><div class="year-card"><div class="muted">Pengeluaran</div><strong class="danger">${rp(exp)}</strong></div><div class="year-card"><div class="muted">Saldo</div><strong class="emerald">${rp(inc-exp)}</strong></div></div>${mainTable}<div class="grid-2" style="margin-top:12px;"><div class="year-card"><div class="muted">Drink Water</div><div style="font-size:1.05rem;font-weight:700;margin-top:4px;">${waterTotalMl.toLocaleString('id-ID')} ml total</div><div class="muted">Rata-rata ~${waterAvgMl.toLocaleString('id-ID')} ml / hari</div></div><div class="year-card"><div class="muted">Sport</div><div style="font-size:1.05rem;font-weight:700;margin-top:4px;">${sportTotalMin} menit total</div><div style="margin-top:6px;">${sportBreakdownHtml}</div></div></div>${buildShelfReportSection('books','Rak Buku & Cover','📚')}${buildShelfReportSection('media','Watchlist Series / Movies','🎬')}${buildShelfReportSection('quran','Rak Quran & Mushaf','📖')}`;
+      return `<h3 style="font-size:1rem;">Rangkuman ${periodTitle}</h3><div class="grid-3" style="margin-top:8px;"><div class="year-card"><div class="muted">Pemasukan</div><strong>${rp(inc)}</strong></div><div class="year-card"><div class="muted">Pengeluaran</div><strong class="danger">${rp(exp)}</strong></div><div class="year-card"><div class="muted">Saldo</div><strong class="emerald">${rp(inc-exp)}</strong></div></div>${mainTable}<div class="grid-3" style="margin-top:12px;"><div class="year-card"><div class="muted">Drink Water</div><div style="font-size:1.05rem;font-weight:700;margin-top:4px;">${waterTotalMl.toLocaleString('id-ID')} ml total</div><div class="muted">Rata-rata ~${waterAvgMl.toLocaleString('id-ID')} ml / hari</div></div><div class="year-card"><div class="muted">Sleep</div><div style="font-size:1.05rem;font-weight:700;margin-top:4px;">${sleepAvgHrs} jam / malam</div><div class="muted">${sleepEntries.length} malam tercatat</div></div><div class="year-card"><div class="muted">Sport</div><div style="font-size:1.05rem;font-weight:700;margin-top:4px;">${sportTotalMin} menit total</div><div style="margin-top:6px;">${sportBreakdownHtml}</div></div></div>${buildShelfReportSection('books','Rak Buku & Cover','📚')}${buildShelfReportSection('media','Watchlist Series / Movies','🎬')}${buildShelfReportSection('quran','Rak Quran & Mushaf','📖')}`;
     }
 
     function renderReport() { renderReportPicker(); document.getElementById('reportSummaryCard').innerHTML = buildReportHtml(activeReportPeriod); }
     function exportPdfReport(mode = 'monthly') { document.getElementById('printReportContainer').innerHTML = `<div>${buildReportHtml(mode)}</div>`; window.print(); }
-    function exportJson() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:'application/json'})); a.download = `ruangtumbuh-v15-${anchorDateKey}.json`; a.click(); }
-    function importJson(e) { const f=e.target.files[0]; if(!f) return; const r=new FileReader(); r.onload=()=>{ try{ const p=JSON.parse(r.result); state={...defaultState,...p}; state.books={...defaultState.books,...(p.books||{}),selectedId:p.books?.selectedId??p.books?.selectedBookId??null}; state.media={...defaultState.media,...(p.media||{})}; state.quran={...defaultState.quran,...(p.quran||{})}; save(); renderHabit(); renderFinance(); renderReport(); alert('Backup berhasil di-import.'); }catch{ alert('JSON tidak valid.'); } }; r.readAsText(f); }
+    function exportJson() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:'application/json'})); a.download = `ruangtumbuh-v16-${anchorDateKey}.json`; a.click(); }
+    function importJson(e) { const f=e.target.files[0]; if(!f) return; const r=new FileReader(); r.onload=()=>{ try{ const p=JSON.parse(r.result); state={...defaultState,...p}; state.books={...defaultState.books,...(p.books||{}),selectedId:p.books?.selectedId??p.books?.selectedBookId??null}; state.media={...defaultState.media,...(p.media||{})}; state.quran={...defaultState.quran,...(p.quran||{})}; state.sleep={...defaultState.sleep,...(p.sleep||{})}; state.skincare={...defaultState.skincare,...(p.skincare||{})}; save(); renderHabit(); renderFinance(); renderReport(); alert('Backup berhasil di-import.'); }catch{ alert('JSON tidak valid.'); } }; r.readAsText(f); }
 
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
     renderHabit();
