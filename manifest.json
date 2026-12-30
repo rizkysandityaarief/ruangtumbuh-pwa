@@ -1,0 +1,25 @@
+{
+  "name": "RuangTumbuh — Habit & Financial Planner",
+  "short_name": "RuangTumbuh",
+  "description": "Aplikasi Habit Tracker dan Financial Planner harian offline.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b1120",
+  "theme_color": "#0b1120",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%230b1120'/%3E%3Ccircle cx='96' cy='96' r='64' fill='%2310b981' fill-opacity='0.18'/%3E%3Cpath d='M62 102l22 22 46-52' stroke='%2310b981' stroke-width='14' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='108' fill='%230b1120'/%3E%3Ccircle cx='256' cy='256' r='172' fill='%2310b981' fill-opacity='0.18'/%3E%3Cpath d='M164 272l60 60 124-140' stroke='%2310b981' stroke-width='36' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

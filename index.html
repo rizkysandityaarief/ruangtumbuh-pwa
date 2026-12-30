@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b1120" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="./manifest.json" />
+  <title>RuangTumbuh</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --card: #111827;
+      --border: #1f2937;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --emerald: #10b981;
+      --indigo: #6366f1;
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 84px; min-height: 100vh; }
+    header {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(11, 17, 32, 0.92); backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 16px; display: flex; justify-content: space-between; align-items: center;
+    }
+    header h1 { font-size: 1.15rem; font-weight: 700; color: var(--emerald); }
+    header span { font-size: 0.78rem; color: var(--muted); }
+    main { padding: 16px; max-width: 600px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 14px;
+    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .stat-label { font-size: 0.75rem; color: var(--muted); margin-bottom: 4px; }
+    .stat-val { font-size: 1.1rem; font-weight: 700; }
+    .emerald { color: var(--emerald); }
+    .danger { color: var(--danger); }
+    .indigo { color: var(--indigo); }
+    .section { display: none; flex-direction: column; gap: 14px; }
+    .section.active { display: flex; }
+    h2 { font-size: 1rem; margin-bottom: 8px; }
+    form { display: flex; flex-direction: column; gap: 8px; }
+    input, select, button {
+      border-radius: 10px; border: 1px solid var(--border);
+      padding: 10px 12px; font-size: 0.92rem;
+    }
+    input, select { background: #0f172a; color: var(--text); width: 100%; }
+    button {
+      background: var(--emerald); color: #052e16; font-weight: 700; border: none; cursor: pointer;
+    }
+    button.secondary { background: #1e293b; color: var(--text); border: 1px solid var(--border); }
+    button.danger-btn { background: rgba(239,68,68,0.15); color: var(--danger); padding: 6px 10px; font-size: 0.78rem; }
+    .item {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 10px 0; border-bottom: 1px solid var(--border); gap: 8px;
+    }
+    .item:last-child { border-bottom: none; }
+    .check-btn {
+      width: 28px; height: 28px; border-radius: 8px; border: 2px solid var(--border);
+      background: transparent; color: transparent; flex-shrink: 0; padding: 0;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .check-btn.done { background: var(--emerald); border-color: var(--emerald); color: #052e16; }
+    .row-left { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; }
+    .row-title { font-size: 0.92rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .row-sub { font-size: 0.75rem; color: var(--muted); }
+    nav.bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 30;
+      background: #0f172a; border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    nav.bottom-nav button {
+      background: transparent; color: var(--muted); border-radius: 0;
+      padding: 12px 6px; font-size: 0.8rem; font-weight: 600;
+    }
+    nav.bottom-nav button.active { color: var(--emerald); border-top: 2px solid var(--emerald); }
+    .badge-install {
+      display: none; background: var(--indigo); color: white;
+      font-size: 0.75rem; padding: 6px 10px; border-radius: 8px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>RuangTumbuh</h1>
+      <span id="todayLabel"></span>
+    </div>
+    <button id="installBtn" class="badge-install">Install App</button>
+  </header>
+
+  <main>
+    <!-- TAB 1: RINGKASAN -->
+    <section id="tab-home" class="section active">
+      <div class="grid-2">
+        <div class="card">
+          <div class="stat-label">Saldo Bersih</div>
+          <div class="stat-val emerald" id="statSaldo">Rp 0</div>
+        </div>
+        <div class="card">
+          <div class="stat-label">Habit Hari Ini</div>
+          <div class="stat-val indigo" id="statHabit">0 / 0</div>
+        </div>
+        <div class="card">
+          <div class="stat-label">Pemasukan</div>
+          <div class="stat-val" id="statIn">Rp 0</div>
+        </div>
+        <div class="card">
+          <div class="stat-label">Pengeluaran</div>
+          <div class="stat-val danger" id="statOut">Rp 0</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Backup & Restore Data</h2>
+        <p class="row-sub" style="margin-bottom:10px;">
+          Simpan data ke file JSON secara berkala agar aman bila cache HP dibersihkan.
+        </p>
+        <div class="grid-2">
+          <button class="secondary" onclick="exportData()">Export JSON</button>
+          <button class="secondary" onclick="document.getElementById('importFile').click()">Import JSON</button>
+        </div>
+        <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)" />
+      </div>
+    </section>
+
+    <!-- TAB 2: HABIT -->
+    <section id="tab-habits" class="section">
+      <div class="card">
+        <h2>Tambah Habit Baru</h2>
+        <form onsubmit="addHabit(event)">
+          <input id="habitInput" type="text" placeholder="Contoh: Olahraga 30 menit" required />
+          <button type="submit">+ Tambah Habit</button>
+        </form>
+      </div>
+      <div class="card">
+        <h2>Daftar Habit Harian</h2>
+        <div id="habitList"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: KEUANGAN -->
+    <section id="tab-finance" class="section">
+      <div class="card">
+        <h2>Catat Transaksi</h2>
+        <form onsubmit="addTx(event)">
+          <div class="grid-2">
+            <select id="txType">
+              <option value="expense">Pengeluaran</option>
+              <option value="income">Pemasukan</option>
+            </select>
+            <input id="txAmount" type="number" min="1" placeholder="Nominal (Rp)" required />
+          </div>
+          <input id="txTitle" type="text" placeholder="Keterangan (contoh: Makan siang)" required />
+          <select id="txCategory">
+            <option value="Makan">Makan</option>
+            <option value="Transport">Transport</option>
+            <option value="Tagihan">Tagihan</option>
+            <option value="Hiburan">Hiburan</option>
+            <option value="Gaji/Bonus">Gaji/Bonus</option>
+            <option value="Lainnya">Lainnya</option>
+          </select>
+          <button type="submit">+ Simpan Transaksi</button>
+        </form>
+      </div>
+      <div class="card">
+        <h2>Riwayat Transaksi</h2>
+        <div id="txList"></div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <button class="active" onclick="switchTab('home', this)">Ringkasan</button>
+    <button onclick="switchTab('habits', this)">Habit</button>
+    <button onclick="switchTab('finance', this)">Keuangan</button>
+  </nav>
+
+  <script>
+    const KEY = 'ruangtumbuh_pwa_v1';
+    const todayKey = new Date().toISOString().slice(0, 10);
+    document.getElementById('todayLabel').textContent = new Date().toLocaleDateString('id-ID', {
+      weekday: 'long', day: 'numeric', month: 'short', year: 'numeric'
+    });
+
+    const defaultData = {
+      habits: [
+        { id: 1, name: 'Minum air 2L', doneDates: [] },
+        { id: 2, name: 'Baca buku 20 menit', doneDates: [] }
+      ],
+      transactions: []
+    };
+
+    let state = JSON.parse(localStorage.getItem(KEY) || 'null') || defaultData;
+    const save = () => localStorage.setItem(KEY, JSON.stringify(state));
+    const rp = (n) => 'Rp ' + Number(n || 0).toLocaleString('id-ID');
+
+    function switchTab(name, btn) {
+      document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+      document.getElementById('tab-' + name).classList.add('active');
+      document.querySelectorAll('nav.bottom-nav button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+
+    function addHabit(e) {
+      e.preventDefault();
+      const input = document.getElementById('habitInput');
+      state.habits.push({ id: Date.now(), name: input.value.trim(), doneDates: [] });
+      input.value = '';
+      save(); render();
+    }
+
+    function toggleHabit(id) {
+      const h = state.habits.find(x => x.id === id);
+      if (!h) return;
+      const idx = h.doneDates.indexOf(todayKey);
+      if (idx >= 0) h.doneDates.splice(idx, 1);
+      else h.doneDates.push(todayKey);
+      save(); render();
+    }
+
+    function deleteHabit(id) {
+      state.habits = state.habits.filter(x => x.id !== id);
+      save(); render();
+    }
+
+    function addTx(e) {
+      e.preventDefault();
+      state.transactions.unshift({
+        id: Date.now(),
+        type: document.getElementById('txType').value,
+        amount: Number(document.getElementById('txAmount').value),
+        title: document.getElementById('txTitle').value.trim(),
+        category: document.getElementById('txCategory').value,
+        date: todayKey
+      });
+      e.target.reset();
+      save(); render();
+    }
+
+    function deleteTx(id) {
+      state.transactions = state.transactions.filter(x => x.id !== id);
+      save(); render();
+    }
+
+    function render() {
+      const income = state.transactions.filter(t => t.type === 'income').reduce((a, b) => a + b.amount, 0);
+      const expense = state.transactions.filter(t => t.type === 'expense').reduce((a, b) => a + b.amount, 0);
+      const doneToday = state.habits.filter(h => h.doneDates.includes(todayKey)).length;
+
+      document.getElementById('statSaldo').textContent = rp(income - expense);
+      document.getElementById('statIn').textContent = rp(income);
+      document.getElementById('statOut').textContent = rp(expense);
+      document.getElementById('statHabit').textContent = `${doneToday} / ${state.habits.length}`;
+
+      document.getElementById('habitList').innerHTML = state.habits.length
+        ? state.habits.map(h => {
+            const done = h.doneDates.includes(todayKey);
+            return `
+              <div class="item">
+                <div class="row-left">
+                  <button class="check-btn ${done ? 'done' : ''}" onclick="toggleHabit(${h.id})">✓</button>
+                  <div>
+                    <div class="row-title">${h.name}</div>
+                    <div class="row-sub">Total selesai: ${h.doneDates.length} hari</div>
+                  </div>
+                </div>
+                <button class="danger-btn" onclick="deleteHabit(${h.id})">Hapus</button>
+              </div>`;
+          }).join('')
+        : '<div class="row-sub">Belum ada habit.</div>';
+
+      document.getElementById('txList').innerHTML = state.transactions.length
+        ? state.transactions.map(t => `
+            <div class="item">
+              <div>
+                <div class="row-title">${t.title}</div>
+                <div class="row-sub">${t.category} • ${t.date}</div>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;">
+                <strong class="${t.type === 'income' ? 'emerald' : 'danger'}">
+                  ${t.type === 'income' ? '+' : '-'}${rp(t.amount)}
+                </strong>
+                <button class="danger-btn" onclick="deleteTx(${t.id})">×</button>
+              </div>
+            </div>`).join('')
+        : '<div class="row-sub">Belum ada transaksi.</div>';
+    }
+
+    function exportData() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `ruangtumbuh-backup-${todayKey}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function importData(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (Array.isArray(parsed.habits) && Array.isArray(parsed.transactions)) {
+            state = parsed;
+            save(); render();
+            alert('Data berhasil dipulihkan.');
+          } else {
+            alert('Format file JSON tidak valid.');
+          }
+        } catch {
+          alert('Gagal membaca file JSON.');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+
+    let deferredPrompt;
+    const installBtn = document.getElementById('installBtn');
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      installBtn.style.display = 'inline-block';
+    });
+    installBtn.addEventListener('click', async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      installBtn.style.display = 'none';
+    });
+
+    render();
+  </script>
+</body>
+</html>
