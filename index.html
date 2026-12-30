@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#0b1120" />
   <link rel="manifest" href="./manifest.json" />
-  <title>RuangTumbuh v5</title>
+  <title>RuangTumbuh v6</title>
   <style>
     :root {
       --bg: #0b1120;
@@ -17,6 +17,7 @@
       --emerald: #10b981;
       --indigo: #6366f1;
       --sky: #38bdf8;
+      --amber: #f59e0b;
       --danger: #ef4444;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
@@ -64,6 +65,7 @@
     .row-between { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
     .muted { color: var(--muted); font-size: 0.8rem; }
     .emerald { color: var(--emerald); }
+    .amber { color: var(--amber); }
     .danger { color: var(--danger); }
 
     .period-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 10px; }
@@ -88,10 +90,33 @@
     button.sky { background: rgba(56, 189, 248, 0.16); color: var(--sky); border: 1px solid rgba(56, 189, 248, 0.35); border-radius: 10px; padding: 9px 10px; font-weight: 700; cursor: pointer; }
     button.danger-btn { background: rgba(239,68,68,0.16); color: var(--danger); border: none; border-radius: 8px; padding: 6px 10px; font-size: 0.78rem; cursor: pointer; }
 
-    .mood-big { font-size: 2.3rem; line-height: 1; }
+    .mood-big { font-size: 2.2rem; line-height: 1; }
+
+    /* Animated Glass for Drink Water */
+    .glass-box {
+      display: flex; align-items: center; gap: 14px;
+      background: var(--card-2); border: 1px solid var(--border);
+      border-radius: 14px; padding: 12px; margin-bottom: 10px;
+    }
+    .glass-svg { width: 64px; height: 84px; flex-shrink: 0; }
+    .glass-wave { animation: waveSlide 2.6s linear infinite; }
+    @keyframes waveSlide {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-28px); }
+    }
+    .glass-meta strong { font-size: 1rem; display: block; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 3px 9px; border-radius: 999px; font-size: 0.74rem; font-weight: 700;
+    }
+    .pill.ok { background: rgba(16, 185, 129, 0.16); color: var(--emerald); border: 1px solid rgba(16, 185, 129, 0.45); }
+    .pill.pending { background: rgba(245, 158, 11, 0.16); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.45); }
+    .pill.miss { background: rgba(239, 68, 68, 0.16); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.45); }
+
     .progress-wrap { width: 100%; height: 10px; background: var(--card-2); border-radius: 999px; overflow: hidden; margin: 10px 0; }
-    .progress-bar { height: 100%; background: var(--sky); transition: width 0.25s ease; }
+    .progress-bar { height: 100%; background: var(--amber); transition: width 0.25s ease; }
     .progress-bar.ok { background: var(--emerald); }
+    .progress-bar.miss { background: var(--danger); }
 
     .week-grid, .month-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-top: 10px; }
     .bubble-cell {
@@ -104,7 +129,8 @@
       border: 2px solid #334155; color: var(--muted);
     }
     .circle.ok { background: rgba(16, 185, 129, 0.2); border-color: var(--emerald); color: var(--emerald); }
-    .circle.miss { background: rgba(239, 68, 68, 0.12); border-color: rgba(239, 68, 68, 0.55); color: #fca5a5; }
+    .circle.pending { background: rgba(245, 158, 11, 0.18); border-color: var(--amber); color: #fcd34d; }
+    .circle.miss { background: rgba(239, 68, 68, 0.15); border-color: var(--danger); color: #fca5a5; }
     .cell-sub { font-size: 0.66rem; color: var(--muted); line-height: 1.1; }
 
     .year-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(135px, 1fr)); gap: 8px; margin-top: 10px; }
@@ -172,7 +198,7 @@
             <h2 id="catTitle" style="font-size:1.1rem;">Drink Water</h2>
             <div class="muted" id="catSubtitle">Target harian & riwayat</div>
           </div>
-          <div id="catMood" class="mood-big">😢</div>
+          <div id="catMood" class="mood-big">⏳</div>
         </div>
         <div class="period-tabs">
           <button data-p="daily" class="active" onclick="setPeriod('daily')">Daily</button>
@@ -244,7 +270,7 @@
   <div id="printReportContainer"></div>
 
   <script>
-    const KEY = 'ruangtumbuh_pwa_v5';
+    const KEY = 'ruangtumbuh_pwa_v6';
     const now = new Date();
     const pad = (n) => String(n).padStart(2, '0');
     const dateKeyFromDate = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
@@ -264,7 +290,6 @@
     };
 
     let state = { ...defaultState, ...(JSON.parse(localStorage.getItem(KEY) || 'null') || {}) };
-    let activeMode = 'habit';
     let activeCat = 'water';
     let activePeriod = 'daily';
     let activeReportPeriod = 'monthly';
@@ -272,8 +297,47 @@
     const save = () => localStorage.setItem(KEY, JSON.stringify(state));
     const rp = (n) => 'Rp ' + Number(n || 0).toLocaleString('id-ID');
 
+    // Status: 'ok' (hijau), 'pending' (kuning - hari ini belum selesai), 'miss' (merah - lewat & belum)
+    function dayStatus(cat, key) {
+      const ok = dayAchieved(cat, key);
+      if (ok) return 'ok';
+      if (key === todayKey) return 'pending';
+      if (key < todayKey) return 'miss';
+      return 'pending';
+    }
+
+    function statusMeta(st) {
+      if (st === 'ok') return { cls: 'ok', emote: '😄', sym: '✓', label: 'Tercapai' };
+      if (st === 'pending') return { cls: 'pending', emote: '⏳', sym: '•', label: 'Hari ini belum selesai' };
+      return { cls: 'miss', emote: '😢', sym: '×', label: 'Tidak tercapai' };
+    }
+
+    function renderGlassSvg(pct, st, uid = 'g1') {
+      const clamped = Math.max(0, Math.min(100, pct));
+      const fillColor = st === 'ok' ? '#10b981' : st === 'pending' ? '#f59e0b' : '#ef4444';
+      const strokeColor = st === 'ok' ? '#34d399' : st === 'pending' ? '#fbbf24' : '#f87171';
+      // Glass inner height: y=14 to y=74 (h=60)
+      const levelY = 74 - (clamped / 100) * 60;
+      return `
+        <svg class="glass-svg" viewBox="0 0 64 84" aria-hidden="true">
+          <defs>
+            <clipPath id="clip-${uid}">
+              <path d="M12 12 L52 12 L47 76 Q46.5 80 42 80 L22 80 Q17.5 80 17 76 Z" />
+            </clipPath>
+          </defs>
+          <path d="M12 12 L52 12 L47 76 Q46.5 80 42 80 L22 80 Q17.5 80 17 76 Z"
+                fill="rgba(148,163,184,0.08)" stroke="${strokeColor}" stroke-width="2.4" />
+          <g clip-path="url(#clip-${uid})">
+            <rect x="0" y="${levelY}" width="120" height="90" fill="${fillColor}" fill-opacity="0.72" />
+            <g class="glass-wave" transform="translate(0, ${levelY - 4})">
+              <path d="M0 4 Q7 0 14 4 T28 4 T42 4 T56 4 T70 4 T84 4 T98 4 V16 H0 Z"
+                    fill="${fillColor}" fill-opacity="0.95" />
+            </g>
+          </g>
+        </svg>`;
+    }
+
     function setAppMode(mode) {
-      activeMode = mode;
       document.getElementById('viewHabit').style.display = mode === 'habit' ? 'flex' : 'none';
       document.getElementById('viewFinance').style.display = mode === 'finance' ? 'flex' : 'none';
       document.getElementById('viewReport').style.display = mode === 'report' ? 'flex' : 'none';
@@ -403,10 +467,21 @@
       if (activeCat === 'water') {
         const cur = state.water.logs[todayKey] || 0;
         const target = state.water.targetMl || 2000;
-        const pct = Math.min(100, Math.round((cur / target) * 100));
+        const pct = Math.round((cur / target) * 100);
+        const st = dayStatus('water', todayKey);
+        const meta = statusMeta(st);
         box.innerHTML = `
-          <div class="row-between"><strong>Input Air Putih Hari Ini</strong><span class="muted">${cur} / ${target} ml (${pct}%)</span></div>
-          <div class="progress-wrap"><div class="progress-bar ${cur >= target ? 'ok' : ''}" style="width:${pct}%"></div></div>
+          <div class="glass-box">
+            ${renderGlassSvg(pct, st, 'form')}
+            <div class="glass-meta" style="flex:1;">
+              <div class="row-between">
+                <strong>${pct >= 100 ? 'Gelas Penuh!' : `${pct}% Terisi`}</strong>
+                <span class="pill ${meta.cls}">${meta.emote} ${meta.label}</span>
+              </div>
+              <div class="muted" style="margin-top:4px;">${cur.toLocaleString('id-ID')} / ${target.toLocaleString('id-ID')} ml hari ini</div>
+            </div>
+          </div>
+          <div class="progress-wrap"><div class="progress-bar ${meta.cls}" style="width:${Math.min(100, pct)}%"></div></div>
           <div class="grid-3">
             <button class="sky" onclick="addWater(250)">+250 ml</button>
             <button class="sky" onclick="addWater(500)">+500 ml</button>
@@ -486,31 +561,43 @@
       const month = now.getMonth();
 
       if (activePeriod === 'daily') {
-        const ok = dayAchieved(activeCat, todayKey);
-        let detail = `Status hari ini: <strong>${ok ? 'Tercapai 😄' : 'Belum tercapai 😢'}</strong> • ${daySummaryLabel(activeCat, todayKey)}`;
-        if (activeCat === 'sport') {
+        const st = dayStatus(activeCat, todayKey);
+        const meta = statusMeta(st);
+        let detail = `<span class="pill ${meta.cls}">${meta.emote} ${meta.label}</span> • ${daySummaryLabel(activeCat, todayKey)}`;
+        if (activeCat === 'water') {
+          const cur = state.water.logs[todayKey] || 0;
+          const target = state.water.targetMl || 2000;
+          const pct = Math.round((cur / target) * 100);
+          detail = `<div class="glass-box" style="margin-top:8px;">${renderGlassSvg(pct, st, 'daily')}<div><strong>${pct >= 100 ? 'Penuh (100%+)' : `${pct}% Terisi`}</strong><div class="muted">${cur} / ${target} ml • ${meta.label} ${meta.emote}</div></div></div>`;
+        } else if (activeCat === 'sport') {
           const sLogs = state.sport.logs.filter(x => x.date === todayKey);
           const gymCount = sLogs.filter(x => x.type === 'Gym').length;
           const swimCount = sLogs.filter(x => x.type === 'Renang').length;
           const swimMins = sLogs.filter(x => x.type === 'Renang').reduce((a, b) => a + Number(b.minutes || 0), 0);
           detail += `<br><span class="muted">Hari ini: Gym ${gymCount}x • Renang ${swimCount}x (${swimMins} menit)</span>`;
-        }
-        if (activeCat === 'books') {
+        } else if (activeCat === 'books') {
           const last = state.books.logs.find(x => x.date === todayKey) || state.books.logs[0];
           if (last) detail += `<br><span class="muted">Terakhir: <strong>${last.title}</strong> — ${last.chapter}, hal. ${last.page}</span>`;
         }
-        box.innerHTML = `<h3 style="font-size:0.95rem;">Daily View</h3><p style="margin-top:6px;">${detail}</p>`;
+        box.innerHTML = `<h3 style="font-size:0.95rem;">Daily View</h3><div style="margin-top:6px;">${detail}</div>`;
         return;
       }
 
       if (activePeriod === 'weekly') {
+        const targetWater = state.water.targetMl || 2000;
         const cells = Array.from({ length: 7 }, (_, i) => {
           const d = new Date(now);
           d.setDate(now.getDate() - (6 - i));
           const key = dateKeyFromDate(d);
-          const ok = dayAchieved(activeCat, key);
+          const st = dayStatus(activeCat, key);
+          const meta = statusMeta(st);
           const lbl = d.toLocaleDateString('id-ID', { weekday: 'short' });
-          return `<div class="bubble-cell"><span class="cell-sub">${lbl}</span><div class="circle ${ok ? 'ok' : 'miss'}">${ok ? '😄' : '😢'}</div><span class="cell-sub">${daySummaryLabel(activeCat, key)}</span></div>`;
+          if (activeCat === 'water') {
+            const ml = state.water.logs[key] || 0;
+            const pct = Math.round((ml / targetWater) * 100);
+            return `<div class="bubble-cell"><span class="cell-sub">${lbl}</span>${renderGlassSvg(pct, st, 'w-' + key)}<span class="cell-sub">${pct >= 100 ? 'Penuh 😄' : pct + '%'}</span><span class="cell-sub">${ml} ml</span></div>`;
+          }
+          return `<div class="bubble-cell"><span class="cell-sub">${lbl}</span><div class="circle ${meta.cls}">${meta.emote}</div><span class="cell-sub">${daySummaryLabel(activeCat, key)}</span></div>`;
         }).join('');
         box.innerHTML = `<h3 style="font-size:0.95rem;">Weekly View (7 Hari Terakhir)</h3><div class="week-grid">${cells}</div>`;
         return;
@@ -518,11 +605,20 @@
 
       if (activePeriod === 'monthly') {
         const daysInMonth = new Date(year, month + 1, 0).getDate();
+        const targetWater = state.water.targetMl || 2000;
         const cells = Array.from({ length: daysInMonth }, (_, i) => {
           const day = i + 1;
           const key = `${year}-${pad(month + 1)}-${pad(day)}`;
-          const ok = dayAchieved(activeCat, key);
-          return `<div class="bubble-cell"><span class="cell-sub">${day}</span><div class="circle ${ok ? 'ok' : 'miss'}">${ok ? '✓' : '·'}</div><span class="cell-sub">${activeCat === 'water' ? (state.water.logs[key] || 0) : ''}</span></div>`;
+          const st = dayStatus(activeCat, key);
+          const meta = statusMeta(st);
+          const ml = state.water.logs[key] || 0;
+          const pct = Math.round((ml / targetWater) * 100);
+          return `
+            <div class="bubble-cell">
+              <span class="cell-sub">${day}</span>
+              ${activeCat === 'water' ? renderGlassSvg(pct, st, 'm-' + day) : `<div class="circle ${meta.cls}">${meta.sym}</div>`}
+              <span class="cell-sub">${activeCat === 'water' ? (pct >= 100 ? '100%' : pct + '%') : ''}</span>
+            </div>`;
         }).join('');
         const achievedCount = Array.from({ length: daysInMonth }, (_, i) => `${year}-${pad(month + 1)}-${pad(i + 1)}`).filter(k => dayAchieved(activeCat, k)).length;
         box.innerHTML = `<div class="row-between"><h3 style="font-size:0.95rem;">Monthly View (${now.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' })})</h3><span class="chip">${achievedCount}/${daysInMonth} hari</span></div><div class="month-grid">${cells}</div>`;
@@ -542,9 +638,15 @@
     function renderHabitLogs() {
       const box = document.getElementById('habitLogsCard');
       if (activeCat === 'water') {
+        const target = state.water.targetMl || 2000;
         const entries = Object.entries(state.water.logs).sort((a, b) => b[0].localeCompare(a[0])).slice(0, 10);
         box.innerHTML = `<h3 style="font-size:0.95rem;">Log Air Putih</h3>` + (entries.length
-          ? entries.map(([d, ml]) => `<div class="log-item"><div><strong>${d}</strong><div class="muted">${ml} ml</div></div><span>${ml >= (state.water.targetMl || 2000) ? '😄' : '😢'}</span></div>`).join('')
+          ? entries.map(([d, ml]) => {
+              const st = dayStatus('water', d);
+              const meta = statusMeta(st);
+              const pct = Math.round((ml / target) * 100);
+              return `<div class="log-item"><div><strong>${d}</strong><div class="muted">${ml} ml (${pct >= 100 ? 'Penuh' : pct + '%'})</div></div><span class="pill ${meta.cls}">${meta.emote} ${meta.label}</span></div>`;
+            }).join('')
           : '<div class="muted" style="margin-top:6px;">Belum ada log.</div>');
         return;
       }
@@ -563,7 +665,7 @@
 
     function renderHabit() {
       const titles = {
-        water: ['Drink Water', 'Target ml harian & emote tercapai/belum'],
+        water: ['Drink Water', 'Animasi gelas terisi & status hijau/kuning/merah'],
         sport: ['Sport', 'Gym (Leg, Chest, Back, Shoulder) & Renang'],
         quran: ['Quran', 'Tilawah harian per surat/halaman'],
         media: ['Series / Movies', 'Catatan tontonan & durasi'],
@@ -571,7 +673,15 @@
       };
       document.getElementById('catTitle').textContent = titles[activeCat][0];
       document.getElementById('catSubtitle').textContent = titles[activeCat][1];
-      document.getElementById('catMood').textContent = dayAchieved(activeCat, todayKey) ? '😄' : '😢';
+      if (activeCat === 'water') {
+        const cur = state.water.logs[todayKey] || 0;
+        const target = state.water.targetMl || 2000;
+        const pct = Math.round((cur / target) * 100);
+        const st = dayStatus('water', todayKey);
+        document.getElementById('catMood').innerHTML = `${renderGlassSvg(pct, st, 'hdr')}`;
+      } else {
+        document.getElementById('catMood').textContent = statusMeta(dayStatus(activeCat, todayKey)).emote;
+      }
       renderHabitForm(); renderPeriodView(); renderHabitLogs();
     }
 
@@ -620,7 +730,9 @@
         const rows = cats.map(([key, label]) => {
           let hit = 0;
           for (let d = 1; d <= daysInMonth; d++) if (dayAchieved(key, `${prefix}${pad(d)}`)) hit++;
-          return `<tr><td>${label}</td><td>${hit}/${daysInMonth} hari</td><td>${hit >= Math.ceil(daysInMonth * 0.7) ? '😄' : '😢'}</td></tr>`;
+          const st = hit >= daysInMonth ? 'ok' : (year === now.getFullYear() && month === now.getMonth() ? 'pending' : 'miss');
+          const meta = statusMeta(st);
+          return `<tr><td>${label}</td><td>${hit}/${daysInMonth} hari</td><td><span class="pill ${meta.cls}">${meta.emote} ${meta.label}</span></td></tr>`;
         }).join('');
 
         return `
@@ -681,7 +793,7 @@
     function exportJson() {
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }));
-      a.download = `ruangtumbuh-v5-${todayKey}.json`;
+      a.download = `ruangtumbuh-v6-${todayKey}.json`;
       a.click();
     }
 
