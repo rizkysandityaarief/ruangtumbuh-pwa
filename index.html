@@ -18,6 +18,7 @@
       --emerald: #10b981;
       --indigo: #6366f1;
       --danger: #ef4444;
+      --sky: #38bdf8;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
     body { background: var(--bg); color: var(--text); padding-bottom: 84px; min-height: 100vh; }
@@ -35,6 +36,7 @@
       border-radius: 14px; padding: 14px;
     }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
     .stat-label { font-size: 0.75rem; color: var(--muted); margin-bottom: 4px; }
     .stat-val { font-size: 1.1rem; font-weight: 700; }
     .emerald { color: var(--emerald); }
@@ -53,7 +55,19 @@
       background: var(--emerald); color: #052e16; font-weight: 700; border: none; cursor: pointer;
     }
     button.secondary { background: #1e293b; color: var(--text); border: 1px solid var(--border); }
+    button.sky { background: rgba(56, 189, 248, 0.16); color: var(--sky); border: 1px solid rgba(56, 189, 248, 0.35); }
     button.danger-btn { background: rgba(239,68,68,0.15); color: var(--danger); padding: 6px 10px; font-size: 0.78rem; }
+    .water-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; }
+    .mood-emote { font-size: 2.2rem; line-height: 1; }
+    .progress-wrap { width: 100%; height: 10px; background: #0f172a; border-radius: 999px; overflow: hidden; margin-bottom: 10px; }
+    .progress-bar { height: 100%; background: var(--sky); transition: width 0.25s ease; }
+    .progress-bar.done { background: var(--emerald); }
+    .history-7 { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-top: 10px; }
+    .day-box {
+      background: #0f172a; border: 1px solid var(--border); border-radius: 10px;
+      padding: 6px 4px; text-align: center; font-size: 0.72rem;
+    }
+    .day-box .emote { font-size: 1.1rem; display: block; margin: 2px 0; }
     .item {
       display: flex; justify-content: space-between; align-items: center;
       padding: 10px 0; border-bottom: 1px solid var(--border); gap: 8px;
@@ -97,6 +111,8 @@
   <main>
     <!-- TAB 1: RINGKASAN -->
     <section id="tab-home" class="section active">
+      <div class="card" id="waterCardHome"></div>
+
       <div class="grid-2">
         <div class="card">
           <div class="stat-label">Saldo Bersih</div>
@@ -131,6 +147,8 @@
 
     <!-- TAB 2: HABIT -->
     <section id="tab-habits" class="section">
+      <div class="card" id="waterCardHabit"></div>
+
       <div class="card">
         <h2>Tambah Habit Baru</h2>
         <form onsubmit="addHabit(event)">
@@ -182,23 +200,100 @@
   </nav>
 
   <script>
-    const KEY = 'ruangtumbuh_pwa_v1';
-    const todayKey = new Date().toISOString().slice(0, 10);
+    const KEY = 'ruangtumbuh_pwa_v2';
+    const toDateKey = (offsetDays = 0) => {
+      const d = new Date();
+      d.setDate(d.getDate() + offsetDays);
+      return d.toISOString().slice(0, 10);
+    };
+    const todayKey = toDateKey(0);
+
     document.getElementById('todayLabel').textContent = new Date().toLocaleDateString('id-ID', {
       weekday: 'long', day: 'numeric', month: 'short', year: 'numeric'
     });
 
     const defaultData = {
       habits: [
-        { id: 1, name: 'Minum air 2L', doneDates: [] },
-        { id: 2, name: 'Baca buku 20 menit', doneDates: [] }
+        { id: 1, name: 'Baca buku 20 menit', doneDates: [] },
+        { id: 2, name: 'Latihan kekuatan / gym', doneDates: [] }
       ],
+      water: {
+        targetMl: 2000,
+        logs: {} // contoh: { '2026-12-30': 1500 }
+      },
       transactions: []
     };
 
     let state = JSON.parse(localStorage.getItem(KEY) || 'null') || defaultData;
+    if (!state.water) state.water = { targetMl: 2000, logs: {} };
     const save = () => localStorage.setItem(KEY, JSON.stringify(state));
     const rp = (n) => 'Rp ' + Number(n || 0).toLocaleString('id-ID');
+
+    function addWater(ml) {
+      const current = Number(state.water.logs[todayKey] || 0);
+      state.water.logs[todayKey] = Math.max(0, current + ml);
+      save(); render();
+    }
+
+    function resetWaterToday() {
+      state.water.logs[todayKey] = 0;
+      save(); render();
+    }
+
+    function setWaterTarget(val) {
+      const num = Number(val);
+      if (!Number.isFinite(num) || num < 250) return;
+      state.water.targetMl = Math.round(num);
+      save(); render();
+    }
+
+    function renderWaterMarkup() {
+      const target = Number(state.water.targetMl || 2000);
+      const current = Number(state.water.logs[todayKey] || 0);
+      const achieved = current >= target;
+      const pct = Math.min(100, Math.round((current / target) * 100));
+      const emote = achieved ? '😄' : '😢';
+      const statusText = achieved
+        ? 'Target tercapai! Mantap.'
+        : `Kurang ${Math.max(0, target - current).toLocaleString('id-ID')} ml lagi.`;
+
+      const daysHtml = Array.from({ length: 7 }, (_, i) => {
+        const offset = i - 6;
+        const key = toDateKey(offset);
+        const ml = Number(state.water.logs[key] || 0);
+        const ok = ml >= target;
+        const label = new Date(key + 'T00:00:00').toLocaleDateString('id-ID', { weekday: 'short' });
+        return `
+          <div class="day-box">
+            <span class="row-sub">${label}</span>
+            <span class="emote">${ok ? '😄' : '😢'}</span>
+            <span class="row-sub">${(ml / 1000).toFixed(1)}L</span>
+          </div>`;
+      }).join('');
+
+      return `
+        <div class="water-top">
+          <div>
+            <h2 style="margin-bottom:2px;">Target Minum Air Putih</h2>
+            <div class="row-sub">${current.toLocaleString('id-ID')} / ${target.toLocaleString('id-ID')} ml (${pct}%) • ${statusText}</div>
+          </div>
+          <div class="mood-emote" title="${achieved ? 'Tercapai' : 'Belum tercapai'}">${emote}</div>
+        </div>
+        <div class="progress-wrap">
+          <div class="progress-bar ${achieved ? 'done' : ''}" style="width:${pct}%"></div>
+        </div>
+        <div class="grid-3" style="margin-bottom:8px;">
+          <button class="sky" onclick="addWater(250)">+250 ml</button>
+          <button class="sky" onclick="addWater(500)">+500 ml</button>
+          <button class="secondary" onclick="resetWaterToday()">Reset</button>
+        </div>
+        <div class="grid-2" style="align-items:center;">
+          <span class="row-sub">Target harian (ml):</span>
+          <input type="number" min="250" step="100" value="${target}" onchange="setWaterTarget(this.value)" />
+        </div>
+        <div class="history-7">${daysHtml}</div>
+      `;
+    }
 
     function switchTab(name, btn) {
       document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
@@ -249,6 +344,10 @@
     }
 
     function render() {
+      const waterHtml = renderWaterMarkup();
+      document.getElementById('waterCardHome').innerHTML = waterHtml;
+      document.getElementById('waterCardHabit').innerHTML = waterHtml;
+
       const income = state.transactions.filter(t => t.type === 'income').reduce((a, b) => a + b.amount, 0);
       const expense = state.transactions.filter(t => t.type === 'expense').reduce((a, b) => a + b.amount, 0);
       const doneToday = state.habits.filter(h => h.doneDates.includes(todayKey)).length;
@@ -311,6 +410,7 @@
           const parsed = JSON.parse(reader.result);
           if (Array.isArray(parsed.habits) && Array.isArray(parsed.transactions)) {
             state = parsed;
+            if (!state.water) state.water = { targetMl: 2000, logs: {} };
             save(); render();
             alert('Data berhasil dipulihkan.');
           } else {

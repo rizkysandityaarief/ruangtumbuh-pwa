@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ruangtumbuh-v1';
+const CACHE_NAME = 'ruangtumbuh-v2';
 const ASSETS = [
   './',
   './index.html',
