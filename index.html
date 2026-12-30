@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#0b1120" />
   <link rel="manifest" href="./manifest.json" />
-  <title>RuangTumbuh v14</title>
+  <title>RuangTumbuh v15</title>
   <style>
     :root {
       --bg: #0b1120;
@@ -111,12 +111,15 @@
 
     .mood-big { line-height: 1; }
 
-    .bookshelf-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; margin-top: 10px; }
+    /* Shelf Cards (Books, Media, Quran) */
+    .bookshelf-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); gap: 10px; margin-top: 10px; }
     .book-spine-card { background: var(--card-2); border: 1px solid var(--border); border-radius: 12px; padding: 8px; display: flex; flex-direction: column; gap: 6px; cursor: pointer; min-width: 0; }
     .book-spine-card.selected { border-color: var(--sky); }
     .book-cover-wrap { position: relative; aspect-ratio: 2 / 3; border-radius: 8px; overflow: hidden; background: linear-gradient(145deg, #1e293b, #0f172a); box-shadow: inset 6px 0 10px rgba(0, 0, 0, 0.45); }
-    .book-cover-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .book-cover-fallback { height: 100%; padding: 10px; display: flex; flex-direction: column; justify-content: space-between; font-size: 0.78rem; font-weight: 700; }
+    .media-poster-wrap { position: relative; aspect-ratio: 2 / 3; border-radius: 8px; overflow: hidden; background: linear-gradient(160deg, #1e1b4b, #0f172a); border: 1px solid rgba(99,102,241,0.28); }
+    .quran-mushaf-wrap { position: relative; aspect-ratio: 3 / 4; border-radius: 8px; overflow: hidden; background: linear-gradient(155deg, #064e3b, #0f172a); border: 1px solid rgba(16,185,129,0.35); box-shadow: inset 0 0 0 3px rgba(245,158,11,0.22); }
+    .book-cover-wrap img, .media-poster-wrap img, .quran-mushaf-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .cover-fallback { height: 100%; padding: 10px; display: flex; flex-direction: column; justify-content: space-between; font-size: 0.78rem; font-weight: 700; }
     .book-cover-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 7px; background: rgba(15, 23, 42, 0.85); }
     .book-card { background: var(--card-2); border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-top: 8px; }
     .book-grad-track { width: 100%; height: 12px; border-radius: 999px; background: var(--gray-bar); overflow: hidden; margin: 8px 0 6px; display: flex; }
@@ -150,11 +153,7 @@
     .progress-bar.ok { background: var(--emerald); }
     .progress-bar.miss { background: var(--danger); }
 
-    .bubble-cell {
-      min-width: 0;
-      background: var(--card-2); border: 1px solid var(--border); border-radius: 10px;
-      padding: 6px 2px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer;
-    }
+    .bubble-cell { min-width: 0; background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 6px 2px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; }
     .bubble-cell.active-day { border-color: var(--sky); }
     .bubble-cell .glass-svg { width: 100%; max-width: 42px; }
     .bubble-cell .sport-svg { width: 100%; max-width: 66px; }
@@ -164,25 +163,13 @@
     .circle.miss { background: rgba(239, 68, 68, 0.15); border-color: var(--danger); color: #fca5a5; }
     .cell-sub { font-size: 0.62rem; color: var(--muted); line-height: 1.1; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-    .week-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; margin-top: 10px; }
-    .month-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; margin-top: 10px; }
+    .week-grid, .month-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; margin-top: 10px; }
 
     @media (max-width: 540px) {
-      .week-grid {
-        display: grid;
-        grid-template-columns: repeat(7, minmax(0, 1fr));
-        gap: 3px;
-        overflow-x: hidden;
-      }
-      .week-grid .bubble-cell {
-        padding: 5px 1px;
-        border-radius: 8px;
-      }
+      .week-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; overflow-x: hidden; }
+      .week-grid .bubble-cell { padding: 5px 1px; border-radius: 8px; }
       .week-grid .cell-sub.ml-sub { display: none; }
-      .month-grid {
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-        gap: 5px;
-      }
+      .month-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
       .bubble-cell .glass-svg { max-width: 28px; }
       .mood-big .glass-svg { width: 44px; }
       .mood-big .sport-svg { width: 68px; }
@@ -212,9 +199,9 @@
       #printReportContainer table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.88rem; }
       #printReportContainer th, #printReportContainer td { border: 1px solid #cbd5e1; padding: 7px 8px; text-align: left; }
       #printReportContainer th { background: #f1f5f9; }
-      #printReportContainer .rep-book-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 8px; margin-top: 8px; }
-      #printReportContainer .rep-book-item { border: 1px solid #cbd5e1; border-radius: 6px; padding: 6px; display: flex; gap: 8px; align-items: center; break-inside: avoid; }
-      #printReportContainer .rep-book-item img { width: 38px; height: 56px; object-fit: cover; border-radius: 4px; flex-shrink: 0; }
+      .rep-book-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 8px; margin-top: 8px; }
+      .rep-book-item { border: 1px solid #cbd5e1; border-radius: 6px; padding: 6px; display: flex; gap: 8px; align-items: center; break-inside: avoid; }
+      .rep-book-item img { width: 38px; height: 56px; object-fit: cover; border-radius: 4px; flex-shrink: 0; }
     }
   </style>
 </head>
@@ -313,7 +300,7 @@
   <div id="printReportContainer"></div>
 
   <script>
-    const KEY = 'ruangtumbuh_pwa_v14';
+    const KEY = 'ruangtumbuh_pwa_v15';
     const now = new Date();
     const pad = (n) => String(n).padStart(2, '0');
     const dateKeyFromDate = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
@@ -330,14 +317,17 @@
     const defaultState = {
       water: { targetMl: 2000, logs: {} },
       sport: { targetMinutes: 60, logs: [] },
-      quran: { targetPages: 4, logs: [] },
-      media: { targetMinutes: 45, logs: [] },
+      quran: { targetPages: 4, selectedId: null, library: [], logs: [] },
+      media: { targetMinutes: 45, selectedId: null, library: [], logs: [] },
       books: { targetPages: 20, selectedBookId: null, library: [], logs: [] },
       transactions: []
     };
 
     let state = { ...defaultState, ...(JSON.parse(localStorage.getItem(KEY) || 'null') || {}) };
     state.books = { ...defaultState.books, ...(state.books || {}) };
+    state.media = { ...defaultState.media, ...(state.media || {}) };
+    state.quran = { ...defaultState.quran, ...(state.quran || {}) };
+
     let activeCat = 'water';
     let activePeriod = 'daily';
     let activeReportPeriod = 'monthly';
@@ -349,81 +339,7 @@
     const save = () => localStorage.setItem(KEY, JSON.stringify(state));
     const rp = (n) => 'Rp ' + Number(n || 0).toLocaleString('id-ID');
 
-    function shiftAnchorDate(days) {
-      const d = parseDateKey(anchorDateKey);
-      d.setDate(d.getDate() + days);
-      anchorDateKey = dateKeyFromDate(d);
-      anchorMonthKey = `${d.getFullYear()}-${pad(d.getMonth() + 1)}`;
-      anchorYear = d.getFullYear();
-      renderHabit();
-    }
-    function setAnchorDate(val) {
-      if (!val) return;
-      anchorDateKey = val;
-      const d = parseDateKey(val);
-      anchorMonthKey = `${d.getFullYear()}-${pad(d.getMonth() + 1)}`;
-      anchorYear = d.getFullYear();
-      renderHabit();
-    }
-    function setAnchorMonth(val) {
-      if (!val) return;
-      anchorMonthKey = val;
-      const [y, m] = val.split('-').map(Number);
-      anchorYear = y || now.getFullYear();
-      const maxD = new Date(y, m, 0).getDate();
-      const curD = Math.min(maxD, parseDateKey(anchorDateKey).getDate());
-      anchorDateKey = `${y}-${pad(m)}-${pad(curD)}`;
-      renderHabit();
-    }
-    function setAnchorYear(val) {
-      const y = Number(val) || now.getFullYear();
-      anchorYear = y;
-      const m = Number((anchorMonthKey || '').split('-')[1]) || (now.getMonth() + 1);
-      anchorMonthKey = `${y}-${pad(m)}`;
-      const maxD = new Date(y, m, 0).getDate();
-      const curD = Math.min(maxD, parseDateKey(anchorDateKey).getDate());
-      anchorDateKey = `${y}-${pad(m)}-${pad(curD)}`;
-      renderHabit();
-      if (document.getElementById('viewReport').style.display !== 'none') renderReport();
-    }
-    function resetToToday() {
-      anchorDateKey = todayKey;
-      anchorMonthKey = `${now.getFullYear()}-${pad(now.getMonth() + 1)}`;
-      anchorYear = now.getFullYear();
-      renderHabit();
-      if (document.getElementById('viewReport').style.display !== 'none') renderReport();
-    }
-    function yearOptionsHtml(selectedY) {
-      const years = new Set([now.getFullYear(), now.getFullYear() - 1, now.getFullYear() - 2, anchorYear]);
-      Object.keys(state.water.logs || {}).forEach(k => years.add(Number(k.slice(0, 4))));
-      [...(state.sport.logs || []), ...(state.quran.logs || []), ...(state.media.logs || []), ...(state.books.logs || []), ...(state.transactions || [])]
-        .forEach(x => { if (x.date) years.add(Number(x.date.slice(0, 4))); });
-      const sorted = [...years].filter(y => y >= 2020 && y <= 2035).sort((a, b) => b - a);
-      return sorted.map(y => `<option value="${y}" ${Number(y) === Number(selectedY) ? 'selected' : ''}>${y}</option>`).join('');
-    }
-    function renderHabitPicker() {
-      const bar = document.getElementById('habitPickerBar');
-      if (activePeriod === 'daily') {
-        bar.innerHTML = `<button class="nav-step" onclick="shiftAnchorDate(-1)">←</button><input type="date" value="${anchorDateKey}" onchange="setAnchorDate(this.value)" /><button class="nav-step" onclick="shiftAnchorDate(1)">→</button><button class="secondary" onclick="resetToToday()">Hari Ini</button><span class="muted"><strong>${anchorDateKey}</strong></span>`;
-      } else if (activePeriod === 'weekly') {
-        const endD = parseDateKey(anchorDateKey), startD = new Date(endD); startD.setDate(endD.getDate() - 6);
-        bar.innerHTML = `<button class="nav-step" onclick="shiftAnchorDate(-7)">← 7h</button><input type="date" value="${anchorDateKey}" onchange="setAnchorDate(this.value)" /><button class="nav-step" onclick="shiftAnchorDate(7)">7h →</button><button class="secondary" onclick="resetToToday()">Hari Ini</button><span class="muted">${dateKeyFromDate(startD)} – ${anchorDateKey}</span>`;
-      } else if (activePeriod === 'monthly') {
-        bar.innerHTML = `<input type="month" value="${anchorMonthKey}" onchange="setAnchorMonth(this.value)" /><button class="secondary" onclick="resetToToday()">Bulan Ini</button>`;
-      } else {
-        bar.innerHTML = `<select onchange="setAnchorYear(this.value)">${yearOptionsHtml(anchorYear)}</select><button class="secondary" onclick="resetToToday()">Tahun Ini</button>`;
-      }
-    }
-    function renderReportPicker() {
-      const bar = document.getElementById('reportPickerBar');
-      if (activeReportPeriod === 'monthly') {
-        bar.innerHTML = `<input type="month" value="${anchorMonthKey}" onchange="setAnchorMonth(this.value);renderReport();" /><button class="secondary" onclick="resetToToday()">Bulan Ini</button>`;
-      } else {
-        bar.innerHTML = `<select onchange="setAnchorYear(this.value)">${yearOptionsHtml(anchorYear)}</select><button class="secondary" onclick="resetToToday()">Tahun Ini</button>`;
-      }
-    }
-
-    function compressCoverFile(file, maxW = 240, quality = 0.72) {
+    function compressImageFile(file, maxW = 240, quality = 0.72) {
       return new Promise((resolve) => {
         if (!file) return resolve('');
         const reader = new FileReader();
@@ -442,61 +358,120 @@
       });
     }
 
-    function getBookById(id) { return state.books.library.find(b => String(b.id) === String(id)) || state.books.library[0] || null; }
-    function bookChaptersRead(book) {
-      if (!book) return [];
-      const set = new Set();
-      state.books.logs.filter(l => String(l.bookId) === String(book.id)).forEach(l => { if (l.chapter) set.add(String(l.chapter).trim()); });
-      return [...set];
+    function shiftAnchorDate(days) { const d = parseDateKey(anchorDateKey); d.setDate(d.getDate() + days); anchorDateKey = dateKeyFromDate(d); anchorMonthKey = `${d.getFullYear()}-${pad(d.getMonth() + 1)}`; anchorYear = d.getFullYear(); renderHabit(); }
+    function setAnchorDate(val) { if (!val) return; anchorDateKey = val; const d = parseDateKey(val); anchorMonthKey = `${d.getFullYear()}-${pad(d.getMonth() + 1)}`; anchorYear = d.getFullYear(); renderHabit(); }
+    function setAnchorMonth(val) { if (!val) return; anchorMonthKey = val; const [y, m] = val.split('-').map(Number); anchorYear = y || now.getFullYear(); const maxD = new Date(y, m, 0).getDate(); const curD = Math.min(maxD, parseDateKey(anchorDateKey).getDate()); anchorDateKey = `${y}-${pad(m)}-${pad(curD)}`; renderHabit(); }
+    function setAnchorYear(val) { const y = Number(val) || now.getFullYear(); anchorYear = y; const m = Number((anchorMonthKey || '').split('-')[1]) || (now.getMonth() + 1); anchorMonthKey = `${y}-${pad(m)}`; const maxD = new Date(y, m, 0).getDate(); const curD = Math.min(maxD, parseDateKey(anchorDateKey).getDate()); anchorDateKey = `${y}-${pad(m)}-${pad(curD)}`; renderHabit(); if (document.getElementById('viewReport').style.display !== 'none') renderReport(); }
+    function resetToToday() { anchorDateKey = todayKey; anchorMonthKey = `${now.getFullYear()}-${pad(now.getMonth() + 1)}`; anchorYear = now.getFullYear(); renderHabit(); if (document.getElementById('viewReport').style.display !== 'none') renderReport(); }
+    function yearOptionsHtml(selectedY) {
+      const years = new Set([now.getFullYear(), now.getFullYear() - 1, now.getFullYear() - 2, anchorYear]);
+      Object.keys(state.water.logs || {}).forEach(k => years.add(Number(k.slice(0, 4))));
+      [...(state.sport.logs || []), ...(state.quran.logs || []), ...(state.media.logs || []), ...(state.books.logs || []), ...(state.transactions || [])].forEach(x => { if (x.date) years.add(Number(x.date.slice(0, 4))); });
+      return [...years].filter(y => y >= 2020 && y <= 2035).sort((a, b) => b - a).map(y => `<option value="${y}" ${Number(y) === Number(selectedY) ? 'selected' : ''}>${y}</option>`).join('');
     }
-    function bookGradientCss(book) {
-      const total = Math.max(1, Number(book.totalPages || 1)), cur = Math.max(0, Math.min(total, Number(book.currentPage || 0))), pct = Math.round((cur / total) * 100);
+    function renderHabitPicker() {
+      const bar = document.getElementById('habitPickerBar');
+      if (activePeriod === 'daily') bar.innerHTML = `<button class="nav-step" onclick="shiftAnchorDate(-1)">←</button><input type="date" value="${anchorDateKey}" onchange="setAnchorDate(this.value)" /><button class="nav-step" onclick="shiftAnchorDate(1)">→</button><button class="secondary" onclick="resetToToday()">Hari Ini</button><span class="muted"><strong>${anchorDateKey}</strong></span>`;
+      else if (activePeriod === 'weekly') { const endD = parseDateKey(anchorDateKey), startD = new Date(endD); startD.setDate(endD.getDate() - 6); bar.innerHTML = `<button class="nav-step" onclick="shiftAnchorDate(-7)">← 7h</button><input type="date" value="${anchorDateKey}" onchange="setAnchorDate(this.value)" /><button class="nav-step" onclick="shiftAnchorDate(7)">7h →</button><button class="secondary" onclick="resetToToday()">Hari Ini</button><span class="muted">${dateKeyFromDate(startD)} – ${anchorDateKey}</span>`; }
+      else if (activePeriod === 'monthly') bar.innerHTML = `<input type="month" value="${anchorMonthKey}" onchange="setAnchorMonth(this.value)" /><button class="secondary" onclick="resetToToday()">Bulan Ini</button>`;
+      else bar.innerHTML = `<select onchange="setAnchorYear(this.value)">${yearOptionsHtml(anchorYear)}</select><button class="secondary" onclick="resetToToday()">Tahun Ini</button>`;
+    }
+    function renderReportPicker() {
+      const bar = document.getElementById('reportPickerBar');
+      if (activeReportPeriod === 'monthly') bar.innerHTML = `<input type="month" value="${anchorMonthKey}" onchange="setAnchorMonth(this.value);renderReport();" /><button class="secondary" onclick="resetToToday()">Bulan Ini</button>`;
+      else bar.innerHTML = `<select onchange="setAnchorYear(this.value)">${yearOptionsHtml(anchorYear)}</select><button class="secondary" onclick="resetToToday()">Tahun Ini</button>`;
+    }
+
+    // Generic Shelf helpers (Books, Media, Quran)
+    function getShelfItem(cat, id) { const lib = state[cat].library || []; return lib.find(b => String(b.id) === String(id)) || lib[0] || null; }
+    function selectShelfItem(cat, id) { state[cat].selectedId = id; if (cat === 'books') state.books.selectedBookId = id; save(); renderHabit(); }
+    function deleteShelfItem(cat, id) { state[cat].library = state[cat].library.filter(b => b.id !== id); const next = state[cat].library[0]?.id || null; state[cat].selectedId = next; if (cat === 'books') state.books.selectedBookId = next; save(); renderHabit(); }
+
+    function shelfGradientCss(cat, item) {
+      const total = Math.max(1, Number(item.totalUnits || 1));
+      const cur = Math.max(0, Math.min(total, Number(item.currentUnits || 0)));
+      const pct = Math.round((cur / total) * 100);
       if (cur === 0) return { pct, done: false, unread: true, css: 'width:0%;background:transparent;' };
       if (cur >= total) return { pct: 100, done: true, unread: false, css: 'width:100%;background:#10b981;' };
-      const totalCh = Math.max(1, Number(book.totalChapters || 0) || Math.max(1, bookChaptersRead(book).length));
-      const palette = ['#6366f1', '#3b82f6', '#0ea5e9', '#06b6d4', '#14b8a6', '#10b981'];
+      const segs = Math.max(1, Number(item.totalSegments || 10));
+      const palette = cat === 'quran'
+        ? ['#059669', '#10b981', '#14b8a6', '#06b6d4', '#0ea5e9']
+        : cat === 'media'
+          ? ['#6366f1', '#8b5cf6', '#a855f7', '#ec4899', '#38bdf8']
+          : ['#6366f1', '#3b82f6', '#0ea5e9', '#06b6d4', '#14b8a6', '#10b981'];
       const stops = [];
-      for (let i = 0; i < totalCh; i++) stops.push(`${palette[i % palette.length]} ${Math.round((i / totalCh) * 100)}%`, `${palette[i % palette.length]} ${Math.round(((i + 1) / totalCh) * 100)}%`);
+      for (let i = 0; i < segs; i++) stops.push(`${palette[i % palette.length]} ${Math.round((i / segs) * 100)}%`, `${palette[i % palette.length]} ${Math.round(((i + 1) / segs) * 100)}%`);
       return { pct, done: false, unread: false, css: `width:${pct}%;background:linear-gradient(90deg, ${stops.join(', ')});` };
     }
-    function renderBookGradientBar(book) {
-      if (!book) return '';
-      const total = Math.max(1, Number(book.totalPages || 1)), cur = Math.max(0, Math.min(total, Number(book.currentPage || 0))), g = bookGradientCss(book);
-      const totalCh = Math.max(1, Number(book.totalChapters || 0) || Math.max(1, bookChaptersRead(book).length)), chDoneList = bookChaptersRead(book);
-      const statusPill = g.done ? `<span class="pill ok">✓ Completed</span>` : g.unread ? `<span class="pill unread">Belum dibaca</span>` : `<span class="pill pending">${g.pct}% • ${book.currentChapter || 'Ch. 1'}</span>`;
-      const chChips = Array.from({ length: Math.min(totalCh, 12) }, (_, i) => {
-        const chNum = i + 1, matched = chDoneList.some(c => c.toLowerCase().includes(String(chNum))) || g.done, isCurrent = !g.done && String(book.currentChapter || '').includes(String(chNum));
-        return `<span class="ch-chip ${matched ? 'done' : isCurrent ? 'active' : ''}">Ch ${chNum}</span>`;
+
+    function renderShelfDetailBar(cat, item) {
+      if (!item) return '';
+      const total = Math.max(1, Number(item.totalUnits || 1)), cur = Math.max(0, Math.min(total, Number(item.currentUnits || 0))), g = shelfGradientCss(cat, item);
+      const unitLabel = cat === 'quran' ? 'hlm' : cat === 'media' ? 'mnt' : 'hlm';
+      const segLabel = cat === 'quran' ? 'Juz' : cat === 'media' ? 'Ep' : 'Ch';
+      const segs = Math.min(Math.max(1, Number(item.totalSegments || 10)), 12);
+      const chips = Array.from({ length: segs }, (_, i) => {
+        const n = i + 1;
+        const done = g.done || (cur / total) >= (n / segs);
+        return `<span class="ch-chip ${done ? 'done' : ''}">${segLabel} ${n}</span>`;
       }).join('');
-      return `<div class="row-between"><div><strong>${book.title}</strong><div class="muted">${book.author || 'Tanpa pengarang'} • ${book.genre || 'Umum'} • ${cur}/${total} hlm</div></div>${statusPill}</div><div class="book-grad-track"><div style="height:100%;${g.css}transition:width .25s ease;"></div></div><div class="chapter-segments">${chChips}${totalCh > 12 ? `<span class="ch-chip">+${totalCh - 12} ch</span>` : ''}</div>`;
+      const badge = g.done ? `<span class="pill ok">✓ Completed</span>` : g.unread ? `<span class="pill unread">Belum mulai</span>` : `<span class="pill pending">${g.pct}% • ${item.currentSegment || ''}</span>`;
+      return `<div class="row-between"><div><strong>${item.title}</strong><div class="muted">${item.meta || ''} • ${cur}/${total} ${unitLabel}</div></div>${badge}</div><div class="book-grad-track"><div style="height:100%;${g.css}transition:width .25s ease;"></div></div><div class="chapter-segments">${chips}</div>`;
     }
-    function renderBookshelfGrid(lib, selectedId) {
-      if (!lib.length) return `<div class="muted" style="margin-top:8px;">Tambahkan buku dulu di form atas.</div>`;
+
+    function renderShelfGrid(cat, lib, selectedId) {
+      if (!lib.length) return `<div class="muted" style="margin-top:8px;">Belum ada item di rak.</div>`;
+      const wrapCls = cat === 'quran' ? 'quran-mushaf-wrap' : cat === 'media' ? 'media-poster-wrap' : 'book-cover-wrap';
+      const unitLabel = cat === 'media' ? 'mnt' : 'hlm';
       return `<div class="bookshelf-grid">` + lib.map(b => {
-        const total = Math.max(1, Number(b.totalPages || 1)), cur = Math.max(0, Math.min(total, Number(b.currentPage || 0))), g = bookGradientCss(b);
-        const coverEl = b.coverDataUrl ? `<img src="${b.coverDataUrl}" alt="${b.title}" />` : `<div class="book-cover-fallback"><span>${b.title}</span><span class="muted">${b.author || ''}</span></div>`;
-        return `<div class="book-spine-card ${String(b.id) === String(selectedId) ? 'selected' : ''}" onclick="selectBook(${b.id})"><div class="book-cover-wrap">${coverEl}<div class="book-cover-bar"><div style="height:100%;${g.css}"></div></div></div><div style="font-size:0.78rem;font-weight:700;line-height:1.2;">${b.title}</div><div class="cell-sub">${g.done ? '✓ Completed' : g.unread ? 'Belum dibaca' : `${g.pct}% • ${cur}/${total} hlm`}</div><button class="danger-btn" onclick="event.stopPropagation();deleteBook(${b.id})">Hapus</button></div>`;
+        const total = Math.max(1, Number(b.totalUnits || 1)), cur = Math.max(0, Math.min(total, Number(b.currentUnits || 0))), g = shelfGradientCss(cat, b);
+        const coverEl = b.coverDataUrl
+          ? `<img src="${b.coverDataUrl}" alt="${b.title}" />`
+          : `<div class="cover-fallback"><span>${b.title}</span><span class="muted">${b.meta || (cat === 'quran' ? 'Mushaf' : 'Watchlist')}</span></div>`;
+        return `<div class="book-spine-card ${String(b.id) === String(selectedId) ? 'selected' : ''}" onclick="selectShelfItem('${cat}',${b.id})"><div class="${wrapCls}">${coverEl}<div class="book-cover-bar"><div style="height:100%;${g.css}"></div></div></div><div style="font-size:0.78rem;font-weight:700;line-height:1.2;">${b.title}</div><div class="cell-sub">${g.done ? '✓ Completed' : g.unread ? 'Belum mulai' : `${g.pct}% • ${cur}/${total} ${unitLabel}`}</div><button class="danger-btn" onclick="event.stopPropagation();deleteShelfItem('${cat}',${b.id})">Hapus</button></div>`;
       }).join('') + `</div>`;
     }
 
     async function addBookToLibrary(e) {
       e.preventDefault();
-      const coverDataUrl = await compressCoverFile(document.getElementById('libCover')?.files?.[0]);
-      const totalPages = Math.max(1, Number(document.getElementById('libPages').value || 1)), totalChapters = Math.max(1, Number(document.getElementById('libChapters').value || 10));
-      const newBook = { id: Date.now(), title: document.getElementById('libTitle').value.trim(), author: document.getElementById('libAuthor').value.trim(), genre: document.getElementById('libGenre').value.trim(), coverDataUrl, totalPages, totalChapters, currentPage: 0, currentChapter: 'Chapter 1' };
-      state.books.library.unshift(newBook); state.books.selectedBookId = newBook.id; e.target.reset(); save(); renderHabit();
+      const coverDataUrl = await compressImageFile(document.getElementById('libCover')?.files?.[0]);
+      const b = { id: Date.now(), title: document.getElementById('libTitle').value.trim(), meta: `${document.getElementById('libAuthor').value.trim()} • ${document.getElementById('libGenre').value.trim()}`, totalUnits: Math.max(1, Number(document.getElementById('libPages').value || 1)), totalSegments: Math.max(1, Number(document.getElementById('libChapters').value || 10)), currentUnits: 0, currentSegment: 'Ch 1', coverDataUrl };
+      state.books.library.unshift(b); state.books.selectedId = b.id; state.books.selectedBookId = b.id; e.target.reset(); save(); renderHabit();
     }
-    function selectBook(id) { state.books.selectedBookId = id; save(); renderHabit(); }
-    function deleteBook(id) { state.books.library = state.books.library.filter(b => b.id !== id); if (String(state.books.selectedBookId) === String(id)) state.books.selectedBookId = state.books.library[0]?.id || null; save(); renderHabit(); }
     function addBookSession(e) {
       e.preventDefault();
-      const book = getBookById(document.getElementById('readBookSelect').value);
-      if (!book) return alert('Tambahkan buku ke daftar bacaan terlebih dahulu.');
-      const addPages = Math.max(1, Number(document.getElementById('readAddPages').value || 1)), chapter = document.getElementById('readChapter').value.trim() || book.currentChapter || 'Chapter 1';
-      const nextPage = Math.min(Number(book.totalPages || 1), Number(book.currentPage || 0) + addPages);
-      book.currentPage = nextPage; book.currentChapter = chapter; state.books.selectedBookId = book.id;
-      state.books.logs.unshift({ id: Date.now(), date: anchorDateKey, bookId: book.id, title: book.title, chapter, pagesRead: addPages, currentPage: nextPage });
-      e.target.reset(); save(); renderHabit();
+      const b = getShelfItem('books', document.getElementById('readBookSelect').value); if (!b) return alert('Tambahkan buku dulu.');
+      const addU = Math.max(1, Number(document.getElementById('readAddPages').value || 1)), seg = document.getElementById('readChapter').value.trim() || b.currentSegment;
+      b.currentUnits = Math.min(b.totalUnits, (b.currentUnits || 0) + addU); b.currentSegment = seg; selectShelfItem('books', b.id);
+      state.books.logs.unshift({ id: Date.now(), date: anchorDateKey, bookId: b.id, title: b.title, chapter: seg, pagesRead: addU, currentPage: b.currentUnits }); e.target.reset(); save(); renderHabit();
+    }
+
+    async function addMediaToLibrary(e) {
+      e.preventDefault();
+      const coverDataUrl = await compressImageFile(document.getElementById('mediaCover')?.files?.[0]);
+      const m = { id: Date.now(), title: document.getElementById('mediaLibTitle').value.trim(), meta: `${document.getElementById('mediaLibKind').value} • ${document.getElementById('mediaLibPlatform').value.trim() || 'Streaming'}`, totalUnits: Math.max(1, Number(document.getElementById('mediaLibMin').value || 120)), totalSegments: Math.max(1, Number(document.getElementById('mediaLibEp').value || 8)), currentUnits: 0, currentSegment: 'S1E1', coverDataUrl };
+      state.media.library.unshift(m); state.media.selectedId = m.id; e.target.reset(); save(); renderHabit();
+    }
+    function addMediaSession(e) {
+      e.preventDefault();
+      const m = getShelfItem('media', document.getElementById('mediaSelect').value); if (!m) return alert('Tambahkan judul dulu.');
+      const addMin = Math.max(1, Number(document.getElementById('mediaAddMin').value || 1)), ep = document.getElementById('mediaEp').value.trim() || m.currentSegment;
+      m.currentUnits = Math.min(m.totalUnits, (m.currentUnits || 0) + addMin); m.currentSegment = ep; selectShelfItem('media', m.id);
+      state.media.logs.unshift({ id: Date.now(), date: anchorDateKey, mediaId: m.id, title: m.title, epInfo: ep, minutes: addMin }); e.target.reset(); save(); renderHabit();
+    }
+
+    async function addQuranToLibrary(e) {
+      e.preventDefault();
+      const coverDataUrl = await compressImageFile(document.getElementById('quranCover')?.files?.[0]);
+      const q = { id: Date.now(), title: document.getElementById('quranLibTitle').value.trim(), meta: document.getElementById('quranLibNote').value.trim() || 'Mushaf', totalUnits: Math.max(1, Number(document.getElementById('quranLibPages').value || 604)), totalSegments: Math.max(1, Number(document.getElementById('quranLibJuz').value || 30)), currentUnits: 0, currentSegment: 'Juz 1', coverDataUrl };
+      state.quran.library.unshift(q); state.quran.selectedId = q.id; e.target.reset(); save(); renderHabit();
+    }
+    function addQuranSession(e) {
+      e.preventDefault();
+      const q = getShelfItem('quran', document.getElementById('quranSelect').value); if (!q) return alert('Tambahkan mushaf/target dulu.');
+      const addP = Math.max(1, Number(document.getElementById('quranPages').value || 1)), seg = document.getElementById('quranSurah').value.trim() || q.currentSegment;
+      q.currentUnits = Math.min(q.totalUnits, (q.currentUnits || 0) + addP); q.currentSegment = seg; selectShelfItem('quran', q.id);
+      state.quran.logs.unshift({ id: Date.now(), date: anchorDateKey, quranId: q.id, title: q.title, surah: seg, pages: addP, note: document.getElementById('quranNote').value.trim() }); e.target.reset(); save(); renderHabit();
     }
 
     function dayStatus(cat, key) { if (dayAchieved(cat, key)) return 'ok'; if (key === todayKey) return 'pending'; if (key > todayKey) return 'unread'; return 'miss'; }
@@ -575,7 +550,7 @@
       if (cat === 'water') return `${state.water.logs[key] || 0} ml`;
       if (cat === 'sport') { const l = state.sport.logs.filter(x => x.date === key); return l.length ? `${l.length}x • ${l.reduce((a,b)=>a+Number(b.minutes||0),0)}m` : '0m'; }
       if (cat === 'quran') return `${state.quran.logs.filter(x => x.date === key).reduce((a,b)=>a+Number(b.pages||0),0)} hlm`;
-      if (cat === 'media') return `${state.media.logs.filter(x => x.date === key).length} judul`;
+      if (cat === 'media') return `${state.media.logs.filter(x => x.date === key).length}x`;
       if (cat === 'books') return `${state.books.logs.filter(x => x.date === key).reduce((a,b)=>a+Number(b.pagesRead||0),0)} hlm`;
       return '-';
     }
@@ -584,8 +559,6 @@
     function setWaterTarget(v) { state.water.targetMl = Math.max(250, Number(v) || 2000); save(); renderHabit(); }
     function setSportTarget(v) { state.sport.targetMinutes = Math.max(10, Number(v) || 60); save(); renderHabit(); }
     function addSportLog(e) { e.preventDefault(); const type = document.getElementById('sportType').value; state.sport.logs.unshift({ id: Date.now(), date: anchorDateKey, type, gymFocus: type === 'Gym' ? document.getElementById('gymFocus').value : '-', minutes: Number(document.getElementById('sportMinutes').value || 0), note: document.getElementById('sportNote').value.trim() }); e.target.reset(); save(); renderHabit(); }
-    function addQuranLog(e) { e.preventDefault(); state.quran.logs.unshift({ id: Date.now(), date: anchorDateKey, surah: document.getElementById('quranSurah').value.trim(), pages: Number(document.getElementById('quranPages').value || 1), note: document.getElementById('quranNote').value.trim() }); e.target.reset(); save(); renderHabit(); }
-    function addMediaLog(e) { e.preventDefault(); state.media.logs.unshift({ id: Date.now(), date: anchorDateKey, kind: document.getElementById('mediaKind').value, title: document.getElementById('mediaTitle').value.trim(), epInfo: document.getElementById('mediaEp').value.trim(), minutes: Number(document.getElementById('mediaMinutes').value || 0) }); e.target.reset(); save(); renderHabit(); }
     function deleteLog(cat, id) { state[cat].logs = state[cat].logs.filter(x => x.id !== id); save(); renderHabit(); }
 
     function renderHabitForm() {
@@ -597,37 +570,41 @@
         const logsDay = state.sport.logs.filter(x => x.date === anchorDateKey), mins = logsDay.reduce((a,b)=>a+Number(b.minutes||0),0), target = state.sport.targetMinutes || 60, pct = Math.round((mins/target)*100), st = dayStatus('sport', anchorDateKey), meta = statusMeta(st);
         box.innerHTML = `<div class="sport-stage">${renderSportSplitSvg(logsDay, st, 'form')}<div style="flex:1;min-width:0;"><div class="row-between"><strong>${pct>=100?'Target 100%!':`${pct}% (${mins}/${target} mnt)`}</strong><span class="pill ${meta.cls}">${meta.emote} ${meta.label}</span></div><div class="muted" style="margin-top:4px;">${anchorDateKey} • ${[...new Set(logsDay.map(sportKindKey))].join(' + ') || 'Belum ada sesi'}</div></div></div><div class="progress-wrap"><div class="progress-bar ${meta.cls}" style="width:${Math.min(100,pct)}%"></div></div><div class="grid-2" style="margin-bottom:6px;align-items:center;"><span class="muted">Target durasi harian (menit)</span><input type="number" min="10" step="5" value="${target}" onchange="setSportTarget(this.value)" /></div><form onsubmit="addSportLog(event)"><div class="grid-2"><select id="sportType" onchange="document.getElementById('gymFocus').style.display = this.value==='Gym'?'block':'none'"><option value="Gym">Gym</option><option value="Renang">Renang</option><option value="Yoga">Yoga</option><option value="Pilates">Pilates</option><option value="Running">Running</option><option value="Walking">Walking</option><option value="Tenis">Tenis</option><option value="Padel">Padel</option><option value="Badminton">Badminton</option><option value="Basket">Basket</option></select><select id="gymFocus"><option value="Chest Day">Chest Day (Otot Dada)</option><option value="Leg Day">Leg Day (Otot Kaki)</option><option value="Shoulder Day">Shoulder Day (Otot Pundak)</option><option value="Back Day">Back Day (Otot Punggung)</option></select></div><div class="grid-2"><input id="sportMinutes" type="number" min="1" placeholder="Durasi (menit)" required /><input id="sportNote" type="text" placeholder="Catatan (opsional)" /></div><button class="action" type="submit">+ Simpan ke ${anchorDateKey}</button></form>`;
       } else if (activeCat === 'quran') {
-        box.innerHTML = `<strong>Catat Tilawah Quran (${anchorDateKey})</strong><form onsubmit="addQuranLog(event)"><div class="grid-2"><input id="quranSurah" type="text" placeholder="Surat / Juz" required /><input id="quranPages" type="number" min="1" placeholder="Jumlah halaman" required /></div><input id="quranNote" type="text" placeholder="Ayat / catatan" /><button class="action" type="submit">+ Simpan Quran</button></form>`;
+        const lib = state.quran.library, sel = getShelfItem('quran', state.quran.selectedId);
+        const opts = lib.length ? lib.map(b => `<option value="${b.id}" ${sel && String(sel.id)===String(b.id)?'selected':''}>${b.title} (${b.currentUnits||0}/${b.totalUnits} hlm)</option>`).join('') : `<option value="">Belum ada mushaf di rak</option>`;
+        box.innerHTML = `<strong>1. Tambah Mushaf / Target Khatam</strong><form onsubmit="addQuranToLibrary(event)"><div class="grid-2"><input id="quranLibTitle" type="text" placeholder="Judul (misal: Khatam Ramadhan)" required /><input id="quranLibNote" type="text" placeholder="Keterangan / riwayat" /></div><div class="grid-3"><input id="quranLibPages" type="number" min="1" placeholder="Total halaman" value="604" required /><input id="quranLibJuz" type="number" min="1" placeholder="Total Juz" value="30" /><input id="quranCover" type="file" accept="image/*" /></div><button class="secondary" type="submit">+ Tambah ke Rak Quran</button></form><hr style="border:none;border-top:1px solid var(--border);margin:14px 0;" /><strong>2. Input Progres Tilawah (${anchorDateKey})</strong><form onsubmit="addQuranSession(event)"><select id="quranSelect" onchange="selectShelfItem('quran',this.value)">${opts}</select><div class="grid-2"><input id="quranPages" type="number" min="1" placeholder="Tambah berapa halaman" required /><input id="quranSurah" type="text" placeholder="Juz / Surat (misal: Juz 2)" required /></div><input id="quranNote" type="text" placeholder="Ayat / catatan" /><button class="action" type="submit">+ Update Progres Quran</button></form><div style="margin-top:14px;"><strong>Rak Quran (${lib.length})</strong>${renderShelfGrid('quran', lib, sel?.id)}</div>`;
       } else if (activeCat === 'media') {
-        box.innerHTML = `<strong>Catat Series / Movies (${anchorDateKey})</strong><form onsubmit="addMediaLog(event)"><div class="grid-2"><select id="mediaKind"><option value="Series">Series</option><option value="Movie">Movie</option></select><input id="mediaTitle" type="text" placeholder="Judul" required /></div><div class="grid-2"><input id="mediaEp" type="text" placeholder="Season / Episode" /><input id="mediaMinutes" type="number" min="0" placeholder="Durasi (menit)" /></div><button class="action" type="submit">+ Simpan Tontonan</button></form>`;
+        const lib = state.media.library, sel = getShelfItem('media', state.media.selectedId);
+        const opts = lib.length ? lib.map(b => `<option value="${b.id}" ${sel && String(sel.id)===String(b.id)?'selected':''}>${b.title} (${b.currentUnits||0}/${b.totalUnits} mnt)</option>`).join('') : `<option value="">Belum ada judul di watchlist</option>`;
+        box.innerHTML = `<strong>1. Tambah Series / Movie ke Watchlist</strong><form onsubmit="addMediaToLibrary(event)"><div class="grid-2"><input id="mediaLibTitle" type="text" placeholder="Judul" required /><select id="mediaLibKind"><option value="Series">Series</option><option value="Movie">Movie</option></select></div><div class="grid-3"><input id="mediaLibPlatform" type="text" placeholder="Platform (Netflix/Max)" /><input id="mediaLibMin" type="number" min="1" placeholder="Total durasi (mnt)" value="480" required /><input id="mediaLibEp" type="number" min="1" placeholder="Total episode/part" value="8" /></div><input id="mediaCover" type="file" accept="image/*" /><button class="secondary" type="submit">+ Tambah ke Watchlist</button></form><hr style="border:none;border-top:1px solid var(--border);margin:14px 0;" /><strong>2. Input Progres Tontonan (${anchorDateKey})</strong><form onsubmit="addMediaSession(event)"><select id="mediaSelect" onchange="selectShelfItem('media',this.value)">${opts}</select><div class="grid-2"><input id="mediaAddMin" type="number" min="1" placeholder="Durasi ditonton (mnt)" required /><input id="mediaEp" type="text" placeholder="Season / Episode (misal: S1E3)" required /></div><button class="action" type="submit">+ Update Watchlist</button></form><div style="margin-top:14px;"><strong>Watchlist Rack (${lib.length})</strong>${renderShelfGrid('media', lib, sel?.id)}</div>`;
       } else if (activeCat === 'books') {
-        const lib = state.books.library, selected = getBookById(state.books.selectedBookId);
-        const optionsHtml = lib.length ? lib.map(b => `<option value="${b.id}" ${selected && String(selected.id)===String(b.id)?'selected':''}>${b.title} (${b.currentPage||0}/${b.totalPages} hlm)</option>`).join('') : `<option value="">Belum ada buku di daftar</option>`;
-        box.innerHTML = `<strong>1. Tambah ke Daftar Bacaan</strong><form onsubmit="addBookToLibrary(event)"><div class="grid-2"><input id="libTitle" type="text" placeholder="Judul buku" required /><input id="libAuthor" type="text" placeholder="Pengarang" required /></div><div class="grid-3"><input id="libGenre" type="text" placeholder="Genre" required /><input id="libPages" type="number" min="1" placeholder="Total halaman" required /><input id="libChapters" type="number" min="1" placeholder="Total chapter" value="10" /></div><input id="libCover" type="file" accept="image/*" /><button class="secondary" type="submit">+ Tambah ke Rak Buku</button></form><hr style="border:none;border-top:1px solid var(--border);margin:14px 0;" /><strong>2. Input Progres Bacaan (${anchorDateKey})</strong><form onsubmit="addBookSession(event)"><select id="readBookSelect" onchange="selectBook(this.value)">${optionsHtml}</select><div class="grid-2"><input id="readAddPages" type="number" min="1" placeholder="Tambah berapa halaman" required /><input id="readChapter" type="text" placeholder="Masuk chapter berapa" required /></div><button class="action" type="submit">+ Update Progres Buku</button></form><div style="margin-top:14px;"><strong>Rak Buku (${lib.length})</strong>${renderBookshelfGrid(lib, selected?.id)}</div>`;
+        const lib = state.books.library, sel = getShelfItem('books', state.books.selectedId ?? state.books.selectedBookId);
+        const opts = lib.length ? lib.map(b => `<option value="${b.id}" ${sel && String(sel.id)===String(b.id)?'selected':''}>${b.title} (${b.currentUnits||0}/${b.totalUnits} hlm)</option>`).join('') : `<option value="">Belum ada buku di daftar</option>`;
+        box.innerHTML = `<strong>1. Tambah ke Daftar Bacaan</strong><form onsubmit="addBookToLibrary(event)"><div class="grid-2"><input id="libTitle" type="text" placeholder="Judul buku" required /><input id="libAuthor" type="text" placeholder="Pengarang" required /></div><div class="grid-3"><input id="libGenre" type="text" placeholder="Genre" required /><input id="libPages" type="number" min="1" placeholder="Total halaman" required /><input id="libChapters" type="number" min="1" placeholder="Total chapter" value="10" /></div><input id="libCover" type="file" accept="image/*" /><button class="secondary" type="submit">+ Tambah ke Rak Buku</button></form><hr style="border:none;border-top:1px solid var(--border);margin:14px 0;" /><strong>2. Input Progres Bacaan (${anchorDateKey})</strong><form onsubmit="addBookSession(event)"><select id="readBookSelect" onchange="selectShelfItem('books',this.value)">${opts}</select><div class="grid-2"><input id="readAddPages" type="number" min="1" placeholder="Tambah berapa halaman" required /><input id="readChapter" type="text" placeholder="Masuk chapter berapa" required /></div><button class="action" type="submit">+ Update Progres Buku</button></form><div style="margin-top:14px;"><strong>Rak Buku (${lib.length})</strong>${renderShelfGrid('books', lib, sel?.id)}</div>`;
       }
     }
 
     function renderPeriodView() {
       const box = document.getElementById('habitPeriodCard');
-      const baseD = parseDateKey(anchorDateKey);
-      const [yStr, mStr] = anchorMonthKey.split('-');
-      const year = activePeriod === 'yearly' ? anchorYear : Number(yStr || baseD.getFullYear());
-      const month = Number(mStr || (baseD.getMonth() + 1)) - 1;
+      const baseD = parseDateKey(anchorDateKey), [yStr, mStr] = anchorMonthKey.split('-');
+      const year = activePeriod === 'yearly' ? anchorYear : Number(yStr || baseD.getFullYear()), month = Number(mStr || (baseD.getMonth() + 1)) - 1;
 
       if (activePeriod === 'daily') {
         const st = dayStatus(activeCat, anchorDateKey), meta = statusMeta(st);
         let detail = `<span class="pill ${meta.cls}">${meta.emote} ${meta.label}</span> • ${daySummaryLabel(activeCat, anchorDateKey)}`;
         if (activeCat === 'water') { const cur = state.water.logs[anchorDateKey]||0, target = state.water.targetMl||2000; detail = `<div class="glass-box" style="margin-top:8px;">${renderGlassSvg(Math.round(cur/target*100), st, 'daily')}<div><strong>${cur>=target?'Penuh':Math.round(cur/target*100)+'% Terisi'}</strong><div class="muted">${cur}/${target} ml (${anchorDateKey})</div></div></div>`; }
         else if (activeCat === 'sport') { const s = state.sport.logs.filter(x=>x.date===anchorDateKey), m = s.reduce((a,b)=>a+Number(b.minutes||0),0), t = state.sport.targetMinutes||60; detail = `<div class="sport-stage" style="margin-top:8px;">${renderSportSplitSvg(s, st, 'daily')}<div><strong>${m>=t?'Full 100%':Math.round(m/t*100)+'% Terisi'}</strong><div class="muted">${m}/${t} mnt (${anchorDateKey})</div></div></div>`; }
-        else if (activeCat === 'books') { const b = getBookById(state.books.selectedBookId); detail = b ? `<div class="book-card">${renderBookGradientBar(b)}</div>` : `<div class="muted">Belum ada buku dipilih.</div>`; }
+        else if (activeCat === 'books' || activeCat === 'media' || activeCat === 'quran') {
+          const item = getShelfItem(activeCat, state[activeCat].selectedId ?? state[activeCat].selectedBookId);
+          detail = item ? `<div class="book-card">${renderShelfDetailBar(activeCat, item)}</div>` : `<div class="muted">Belum ada item dipilih.</div>`;
+        }
         box.innerHTML = `<h3 style="font-size:0.95rem;">Daily View (${anchorDateKey})</h3><div style="margin-top:6px;">${detail}</div>`;
         return;
       }
       if (activePeriod === 'weekly') {
         const targetWater = state.water.targetMl||2000, targetSport = state.sport.targetMinutes||60;
         const cells = Array.from({ length: 7 }, (_, i) => {
-          const d = new Date(baseD); d.setDate(baseD.getDate()-(6-i)); const key = dateKeyFromDate(d), st = dayStatus(activeCat, key), meta = statusMeta(st), lbl = d.toLocaleDateString('id-ID',{weekday:'short'});
-          const activeCls = key === anchorDateKey ? 'active-day' : '';
+          const d = new Date(baseD); d.setDate(baseD.getDate()-(6-i)); const key = dateKeyFromDate(d), st = dayStatus(activeCat, key), meta = statusMeta(st), lbl = d.toLocaleDateString('id-ID',{weekday:'short'}), activeCls = key === anchorDateKey ? 'active-day' : '';
           if (activeCat === 'water') { const ml = state.water.logs[key]||0, pct = Math.round(ml/targetWater*100); return `<div class="bubble-cell ${activeCls}" onclick="setAnchorDate('${key}')"><span class="cell-sub">${lbl} ${d.getDate()}</span>${renderGlassSvg(pct, st, 'w-'+key)}<span class="cell-sub">${pct>=100?'100%':pct+'%'}</span><span class="cell-sub ml-sub">${ml} ml</span></div>`; }
           if (activeCat === 'sport') { const s = state.sport.logs.filter(x=>x.date===key), m = s.reduce((a,b)=>a+Number(b.minutes||0),0); return `<div class="bubble-cell ${activeCls}" onclick="setAnchorDate('${key}')"><span class="cell-sub">${lbl} ${d.getDate()}</span>${renderSportSplitSvg(s, st, 'w-'+key)}<span class="cell-sub">${m}m</span></div>`; }
           return `<div class="bubble-cell ${activeCls}" onclick="setAnchorDate('${key}')"><span class="cell-sub">${lbl} ${d.getDate()}</span><div class="circle ${meta.cls}">${meta.emote}</div><span class="cell-sub">${daySummaryLabel(activeCat, key)}</span></div>`;
@@ -638,22 +615,19 @@
       if (activePeriod === 'monthly') {
         const daysInMonth = new Date(year, month+1, 0).getDate(), targetWater = state.water.targetMl||2000, targetSport = state.sport.targetMinutes||60;
         const cells = Array.from({ length: daysInMonth }, (_, i) => {
-          const day = i+1, key = `${year}-${pad(month+1)}-${pad(day)}`, st = dayStatus(activeCat, key), meta = statusMeta(st);
-          const activeCls = key === anchorDateKey ? 'active-day' : '';
+          const day = i+1, key = `${year}-${pad(month+1)}-${pad(day)}`, st = dayStatus(activeCat, key), meta = statusMeta(st), activeCls = key === anchorDateKey ? 'active-day' : '';
           if (activeCat === 'water') { const ml = state.water.logs[key]||0; return `<div class="bubble-cell ${activeCls}" onclick="setAnchorDate('${key}');setPeriod('daily');"><span class="cell-sub">${day}</span>${renderGlassSvg(Math.round(ml/targetWater*100), st, 'm-'+day)}<span class="cell-sub">${Math.round(ml/targetWater*100)}%</span></div>`; }
           if (activeCat === 'sport') { const s = state.sport.logs.filter(x=>x.date===key), m = s.reduce((a,b)=>a+Number(b.minutes||0),0); return `<div class="bubble-cell ${activeCls}" onclick="setAnchorDate('${key}');setPeriod('daily');"><span class="cell-sub">${day}</span>${renderSportSplitSvg(s, st, 'm-'+day)}<span class="cell-sub">${Math.round(m/targetSport*100)}%</span></div>`; }
           return `<div class="bubble-cell ${activeCls}" onclick="setAnchorDate('${key}');setPeriod('daily');"><span class="cell-sub">${day}</span><div class="circle ${meta.cls}">${meta.sym}</div></div>`;
         }).join('');
         const hit = Array.from({ length: daysInMonth }, (_, i) => `${year}-${pad(month+1)}-${pad(i+1)}`).filter(k => dayAchieved(activeCat, k)).length;
-        const mLabel = new Date(year, month, 1).toLocaleDateString('id-ID',{month:'long',year:'numeric'});
-        box.innerHTML = `<div class="row-between"><h3 style="font-size:0.95rem;">Monthly View (${mLabel})</h3><span class="chip">${hit}/${daysInMonth} hari</span></div><div class="month-grid">${cells}</div>`;
+        box.innerHTML = `<div class="row-between"><h3 style="font-size:0.95rem;">Monthly View (${new Date(year, month, 1).toLocaleDateString('id-ID',{month:'long',year:'numeric'})})</h3><span class="chip">${hit}/${daysInMonth} hari</span></div><div class="month-grid">${cells}</div>`;
         return;
       }
       const cards = Array.from({ length: 12 }, (_, m) => {
         const totalDays = new Date(year, m+1, 0).getDate(); let hit = 0;
         for (let d = 1; d <= totalDays; d++) if (dayAchieved(activeCat, `${year}-${pad(m+1)}-${pad(d)}`)) hit++;
-        const mKey = `${year}-${pad(m+1)}`;
-        return `<div class="year-card" style="cursor:pointer;" onclick="anchorMonthKey='${mKey}';setPeriod('monthly');"><div class="muted">${new Date(year, m, 1).toLocaleDateString('id-ID',{month:'short'})} ${year}</div><div class="year-ratio">${hit}/${totalDays}</div></div>`;
+        return `<div class="year-card" style="cursor:pointer;" onclick="anchorMonthKey='${year}-${pad(m+1)}';setPeriod('monthly');"><div class="muted">${new Date(year, m, 1).toLocaleDateString('id-ID',{month:'short'})} ${year}</div><div class="year-ratio">${hit}/${totalDays}</div></div>`;
       }).join('');
       box.innerHTML = `<h3 style="font-size:0.95rem;">Yearly View (${year})</h3><div class="year-grid">${cards}</div>`;
     }
@@ -661,7 +635,7 @@
     function renderHabitLogs() {
       const box = document.getElementById('habitLogsCard');
       if (activeCat === 'water') {
-        const target = state.water.targetMl||2000, entries = Object.entries(state.water.logs).sort((a,b)=>b[0].localeCompare(a[0])).slice(0,10);
+        const entries = Object.entries(state.water.logs).sort((a,b)=>b[0].localeCompare(a[0])).slice(0,10);
         box.innerHTML = `<h3 style="font-size:0.95rem;">Log Air Putih</h3>` + (entries.length ? entries.map(([d,ml]) => { const st = dayStatus('water',d), meta = statusMeta(st); return `<div class="log-item" style="cursor:pointer;" onclick="setAnchorDate('${d}');setPeriod('daily');"><div><strong>${d}</strong><div class="muted">${ml} ml</div></div><span class="pill ${meta.cls}">${meta.emote} ${meta.label}</span></div>`; }).join('') : '<div class="muted">Belum ada log.</div>');
         return;
       }
@@ -669,15 +643,15 @@
       box.innerHTML = `<h3 style="font-size:0.95rem;">Riwayat Detail</h3>` + (list.length ? list.slice(0,15).map(item => {
         let text = '';
         if (activeCat === 'sport') text = `<span class="chip">${item.type}</span>${item.type==='Gym'?item.gymFocus:item.type} • ${item.minutes} mnt`;
-        if (activeCat === 'quran') text = `<span class="chip">${item.surah}</span>${item.pages} hlm`;
-        if (activeCat === 'media') text = `<span class="chip">${item.kind}</span><strong>${item.title}</strong> ${item.epInfo||''}`;
+        if (activeCat === 'quran') text = `<span class="chip">${item.surah}</span><strong>${item.title}</strong> • +${item.pages} hlm`;
+        if (activeCat === 'media') text = `<span class="chip">${item.epInfo||''}</span><strong>${item.title}</strong> • +${item.minutes} mnt`;
         if (activeCat === 'books') text = `<strong>${item.title}</strong> • ${item.chapter} • +${item.pagesRead} hlm (pos. ${item.currentPage} hlm)`;
         return `<div class="log-item"><div style="font-size:0.86rem;">${text}<div class="muted">${item.date}</div></div><button class="danger-btn" onclick="deleteLog('${activeCat}',${item.id})">Hapus</button></div>`;
       }).join('') : '<div class="muted">Belum ada catatan.</div>');
     }
 
     function renderHabit() {
-      const titles = { water:['Drink Water','Gelas terisi & status warna'], sport:['Sport','Anatomi otot & split otomatis'], quran:['Quran','Tilawah harian'], media:['Series / Movies','Catatan tontonan'], books:['Read Books','Rak cover buku & gradasi chapter'] };
+      const titles = { water:['Drink Water','Gelas terisi & status warna'], sport:['Sport','Anatomi otot & split otomatis'], quran:['Quran','Rak mushaf & gradasi juz'], media:['Series / Movies','Watchlist poster & gradasi episode'], books:['Read Books','Rak cover buku & gradasi chapter'] };
       document.getElementById('catTitle').textContent = titles[activeCat][0];
       document.getElementById('catSubtitle').textContent = titles[activeCat][1];
       renderHabitPicker();
@@ -691,10 +665,20 @@
     function addTx(e) { e.preventDefault(); state.transactions.unshift({ id:Date.now(), type:document.getElementById('txType').value, amount:Number(document.getElementById('txAmount').value), title:document.getElementById('txTitle').value.trim(), date:anchorDateKey }); e.target.reset(); save(); renderFinance(); }
     function renderFinance() { const inc = state.transactions.filter(t=>t.type==='income').reduce((a,b)=>a+b.amount,0), exp = state.transactions.filter(t=>t.type==='expense').reduce((a,b)=>a+b.amount,0); document.getElementById('fSaldo').textContent = rp(inc-exp); document.getElementById('fIn').textContent = rp(inc); document.getElementById('fOut').textContent = rp(exp); document.getElementById('txList').innerHTML = state.transactions.length ? state.transactions.map(t=>`<div class="log-item"><div><strong>${t.title}</strong><div class="muted">${t.date}</div></div><strong class="${t.type==='income'?'emerald':'danger'}">${t.type==='income'?'+':'-'}${rp(t.amount)}</strong></div>`).join('') : '<div class="muted">Belum ada transaksi.</div>'; }
 
+    function buildShelfReportSection(cat, label, fallbackIco) {
+      const lib = state[cat]?.library || [];
+      if (!lib.length) return '';
+      const unit = cat === 'media' ? 'mnt' : 'hlm';
+      return `<div style="margin-top:12px;"><strong style="font-size:0.9rem;">${label}</strong><div class="rep-book-grid">` + lib.map(b => {
+        const g = shelfGradientCss(cat, b);
+        const img = b.coverDataUrl ? `<img src="${b.coverDataUrl}" alt="${b.title}" />` : `<div style="width:38px;height:56px;border-radius:4px;background:#1e293b;display:flex;align-items:center;justify-content:center;flex-shrink:0;">${fallbackIco}</div>`;
+        return `<div class="rep-book-item">${img}<div style="min-width:0;font-size:0.78rem;"><strong style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${b.title}</strong><div class="muted">${b.currentUnits||0}/${b.totalUnits} ${unit} • ${g.done?'Completed':g.unread?'Belum mulai':g.pct+'%'}</div><div class="muted">${b.currentSegment||''}</div></div></div>`;
+      }).join('') + `</div></div>`;
+    }
+
     function buildReportHtml(mode = 'monthly') {
       const [yStr, mStr] = anchorMonthKey.split('-');
-      const year = mode === 'yearly' ? anchorYear : Number(yStr || now.getFullYear());
-      const month = Number(mStr || (now.getMonth() + 1)) - 1;
+      const year = mode === 'yearly' ? anchorYear : Number(yStr || now.getFullYear()), month = Number(mStr || (now.getMonth() + 1)) - 1;
       const cats = [['water','Drink Water'],['sport','Sport'],['quran','Quran'],['media','Series / Movies'],['books','Read Books']];
       const prefix = mode === 'monthly' ? `${year}-${pad(month + 1)}-` : `${year}-`;
       const daysInPeriod = mode === 'monthly' ? new Date(year, month + 1, 0).getDate() : Array.from({ length: 12 }, (_, m) => new Date(year, m + 1, 0).getDate()).reduce((a, b) => a + b, 0);
@@ -707,48 +691,29 @@
       const sportTotalMin = sportLogs.reduce((a, x) => a + Number(x.minutes || 0), 0);
       const sportBreakdown = {};
       sportLogs.forEach(x => { const k = sportKindKey(x); sportBreakdown[k] = (sportBreakdown[k] || 0) + Number(x.minutes || 0); });
-      const sportBreakdownHtml = Object.keys(sportBreakdown).length ? Object.entries(sportBreakdown).sort((a, b) => b[1] - a[1]).map(([k, m]) => `<span class="chip">${k}: ${m} mnt</span>`).join('') : '<span class="muted">Belum ada sesi sport pada periode ini.</span>';
-
-      const booksShelfHtml = (state.books.library || []).length ? `<div class="rep-book-grid">` + state.books.library.map(b => {
-        const g = bookGradientCss(b);
-        const imgTag = b.coverDataUrl ? `<img src="${b.coverDataUrl}" alt="${b.title}" />` : `<div style="width:38px;height:56px;border-radius:4px;background:#1e293b;display:flex;align-items:center;justify-content:center;font-size:0.7rem;flex-shrink:0;">📚</div>`;
-        return `<div class="rep-book-item">${imgTag}<div style="min-width:0;font-size:0.78rem;"><strong style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${b.title}</strong><div class="muted">${b.currentPage || 0}/${b.totalPages} hlm • ${g.done ? 'Completed' : g.unread ? 'Belum dibaca' : g.pct + '%'}</div><div class="muted">${b.currentChapter || '-'}</div></div></div>`;
-      }).join('') + `</div>` : '<div class="muted" style="margin-top:6px;">Belum ada buku di rak.</div>';
+      const sportBreakdownHtml = Object.keys(sportBreakdown).length ? Object.entries(sportBreakdown).sort((a,b)=>b[1]-a[1]).map(([k,m])=>`<span class="chip">${k}: ${m} mnt</span>`).join('') : '<span class="muted">Belum ada sesi sport.</span>';
 
       const txFiltered = (state.transactions || []).filter(t => (t.date || '').startsWith(prefix));
-      const inc = txFiltered.filter(t => t.type === 'income').reduce((a, b) => a + Number(b.amount || 0), 0);
-      const exp = txFiltered.filter(t => t.type === 'expense').reduce((a, b) => a + Number(b.amount || 0), 0);
+      const inc = txFiltered.filter(t => t.type === 'income').reduce((a,b)=>a+Number(b.amount||0),0), exp = txFiltered.filter(t => t.type === 'expense').reduce((a,b)=>a+Number(b.amount||0),0);
 
       let mainTable = '';
       if (mode === 'monthly') {
         const daysInMonth = new Date(year, month + 1, 0).getDate();
-        const rows = cats.map(([k, lbl]) => {
-          let hit = 0;
-          for (let d = 1; d <= daysInMonth; d++) if (dayAchieved(k, `${prefix}${pad(d)}`)) hit++;
-          const st = hit >= daysInMonth ? 'ok' : (`${year}-${pad(month + 1)}` === todayKey.slice(0, 7) ? 'pending' : 'miss');
-          const meta = statusMeta(st);
-          return `<tr><td>${lbl}</td><td>${hit}/${daysInMonth} hari</td><td><span class="pill ${meta.cls}">${meta.emote} ${meta.label}</span></td></tr>`;
-        }).join('');
+        const rows = cats.map(([k, lbl]) => { let hit = 0; for (let d = 1; d <= daysInMonth; d++) if (dayAchieved(k, `${prefix}${pad(d)}`)) hit++; const st = hit>=daysInMonth?'ok':(`${year}-${pad(month+1)}`===todayKey.slice(0,7)?'pending':'miss'); const meta = statusMeta(st); return `<tr><td>${lbl}</td><td>${hit}/${daysInMonth} hari</td><td><span class="pill ${meta.cls}">${meta.emote} ${meta.label}</span></td></tr>`; }).join('');
         mainTable = `<div class="table-scroll"><table class="summary-table"><thead><tr><th>Habit</th><th>Tercapai</th><th>Status</th></tr></thead><tbody>${rows}</tbody></table></div>`;
       } else {
-        const rows = Array.from({ length: 12 }, (_, m) => {
-          const pfx = `${year}-${pad(m + 1)}-`, totalDays = new Date(year, m + 1, 0).getDate();
-          const perCat = cats.map(([k]) => { let hit = 0; for (let d = 1; d <= totalDays; d++) if (dayAchieved(k, `${pfx}${pad(d)}`)) hit++; return `${hit}/${totalDays}`; });
-          const mTx = txFiltered.filter(t => (t.date || '').startsWith(pfx));
-          const net = mTx.filter(t => t.type === 'income').reduce((a, b) => a + b.amount, 0) - mTx.filter(t => t.type === 'expense').reduce((a, b) => a + b.amount, 0);
-          return `<tr><td>${new Date(year, m, 1).toLocaleDateString('id-ID', { month: 'short' })}</td>${perCat.map(v => `<td>${v}</td>`).join('')}<td>${rp(net)}</td></tr>`;
-        }).join('');
+        const rows = Array.from({ length: 12 }, (_, m) => { const pfx = `${year}-${pad(m+1)}-`, totalDays = new Date(year, m+1, 0).getDate(); const perCat = cats.map(([k]) => { let hit = 0; for (let d = 1; d <= totalDays; d++) if (dayAchieved(k, `${pfx}${pad(d)}`)) hit++; return `${hit}/${totalDays}`; }); const mTx = txFiltered.filter(t => (t.date||'').startsWith(pfx)); const net = mTx.filter(t=>t.type==='income').reduce((a,b)=>a+b.amount,0)-mTx.filter(t=>t.type==='expense').reduce((a,b)=>a+b.amount,0); return `<tr><td>${new Date(year, m, 1).toLocaleDateString('id-ID',{month:'short'})}</td>${perCat.map(v=>`<td>${v}</td>`).join('')}<td>${rp(net)}</td></tr>`; }).join('');
         mainTable = `<div class="table-scroll"><table class="summary-table"><thead><tr><th>Bulan</th><th>Water</th><th>Sport</th><th>Quran</th><th>Media</th><th>Books</th><th>Net Finance</th></tr></thead><tbody>${rows}</tbody></table></div>`;
       }
 
-      const periodTitle = mode === 'monthly' ? `Monthly — ${new Date(year, month, 1).toLocaleDateString('id-ID', { month: 'long', year: 'numeric' })}` : `Yearly — ${year}`;
-      return `<h3 style="font-size:1rem;">Rangkuman ${periodTitle}</h3><div class="grid-3" style="margin-top:8px;"><div class="year-card"><div class="muted">Pemasukan</div><strong>${rp(inc)}</strong></div><div class="year-card"><div class="muted">Pengeluaran</div><strong class="danger">${rp(exp)}</strong></div><div class="year-card"><div class="muted">Saldo</div><strong class="emerald">${rp(inc - exp)}</strong></div></div>${mainTable}<div class="grid-2" style="margin-top:12px;"><div class="year-card"><div class="muted">Drink Water</div><div style="font-size:1.05rem;font-weight:700;margin-top:4px;">${waterTotalMl.toLocaleString('id-ID')} ml total</div><div class="muted">Rata-rata ~${waterAvgMl.toLocaleString('id-ID')} ml / hari</div></div><div class="year-card"><div class="muted">Sport</div><div style="font-size:1.05rem;font-weight:700;margin-top:4px;">${sportTotalMin} menit total</div><div style="margin-top:6px;">${sportBreakdownHtml}</div></div></div><div style="margin-top:12px;"><strong style="font-size:0.9rem;">Rak Buku & Cover</strong>${booksShelfHtml}</div>`;
+      const periodTitle = mode === 'monthly' ? `Monthly — ${new Date(year, month, 1).toLocaleDateString('id-ID',{month:'long',year:'numeric'})}` : `Yearly — ${year}`;
+      return `<h3 style="font-size:1rem;">Rangkuman ${periodTitle}</h3><div class="grid-3" style="margin-top:8px;"><div class="year-card"><div class="muted">Pemasukan</div><strong>${rp(inc)}</strong></div><div class="year-card"><div class="muted">Pengeluaran</div><strong class="danger">${rp(exp)}</strong></div><div class="year-card"><div class="muted">Saldo</div><strong class="emerald">${rp(inc-exp)}</strong></div></div>${mainTable}<div class="grid-2" style="margin-top:12px;"><div class="year-card"><div class="muted">Drink Water</div><div style="font-size:1.05rem;font-weight:700;margin-top:4px;">${waterTotalMl.toLocaleString('id-ID')} ml total</div><div class="muted">Rata-rata ~${waterAvgMl.toLocaleString('id-ID')} ml / hari</div></div><div class="year-card"><div class="muted">Sport</div><div style="font-size:1.05rem;font-weight:700;margin-top:4px;">${sportTotalMin} menit total</div><div style="margin-top:6px;">${sportBreakdownHtml}</div></div></div>${buildShelfReportSection('books','Rak Buku & Cover','📚')}${buildShelfReportSection('media','Watchlist Series / Movies','🎬')}${buildShelfReportSection('quran','Rak Quran & Mushaf','📖')}`;
     }
 
     function renderReport() { renderReportPicker(); document.getElementById('reportSummaryCard').innerHTML = buildReportHtml(activeReportPeriod); }
     function exportPdfReport(mode = 'monthly') { document.getElementById('printReportContainer').innerHTML = `<div>${buildReportHtml(mode)}</div>`; window.print(); }
-    function exportJson() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' })); a.download = `ruangtumbuh-v14-${anchorDateKey}.json`; a.click(); }
-    function importJson(e) { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { try { state = { ...defaultState, ...JSON.parse(r.result) }; state.books = { ...defaultState.books, ...(state.books || {}) }; save(); renderHabit(); renderFinance(); renderReport(); alert('Backup berhasil di-import.'); } catch { alert('JSON tidak valid.'); } }; r.readAsText(f); }
+    function exportJson() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:'application/json'})); a.download = `ruangtumbuh-v15-${anchorDateKey}.json`; a.click(); }
+    function importJson(e) { const f=e.target.files[0]; if(!f) return; const r=new FileReader(); r.onload=()=>{ try{ const p=JSON.parse(r.result); state={...defaultState,...p}; state.books={...defaultState.books,...(p.books||{}),selectedId:p.books?.selectedId??p.books?.selectedBookId??null}; state.media={...defaultState.media,...(p.media||{})}; state.quran={...defaultState.quran,...(p.quran||{})}; save(); renderHabit(); renderFinance(); renderReport(); alert('Backup berhasil di-import.'); }catch{ alert('JSON tidak valid.'); } }; r.readAsText(f); }
 
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
     renderHabit();
