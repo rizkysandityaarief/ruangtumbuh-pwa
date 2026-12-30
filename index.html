@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#0b1120" />
   <link rel="manifest" href="./manifest.json" />
-  <title>RuangTumbuh v16</title>
+  <title>RuangTumbuh v17</title>
   <style>
     :root {
       --bg: #0b1120;
@@ -73,17 +73,12 @@
       margin-top: 10px; padding: 9px; border-radius: 11px;
       background: var(--card-2); border: 1px solid var(--border);
     }
-    .picker-bar input[type="date"],
-    .picker-bar input[type="month"],
-    .picker-bar select { width: auto; max-width: 100%; min-width: 132px; padding: 7px 9px; font-size: 0.82rem; color-scheme: dark; }
+    .picker-bar input[type="date"], .picker-bar input[type="month"], .picker-bar select { width: auto; max-width: 100%; min-width: 132px; padding: 7px 9px; font-size: 0.82rem; color-scheme: dark; }
     .nav-step { padding: 7px 9px; border-radius: 9px; border: 1px solid var(--border); background: #1e293b; color: var(--text); font-weight: 700; font-size: 0.8rem; cursor: pointer; }
 
     .period-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; margin-top: 10px; }
     .report-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
-    .period-tabs button, .report-tabs button {
-      padding: 8px 4px; border-radius: 9px; border: 1px solid var(--border);
-      background: var(--card-2); color: var(--muted); font-size: 0.78rem; font-weight: 600; cursor: pointer; min-width: 0;
-    }
+    .period-tabs button, .report-tabs button { padding: 8px 4px; border-radius: 9px; border: 1px solid var(--border); background: var(--card-2); color: var(--muted); font-size: 0.78rem; font-weight: 600; cursor: pointer; min-width: 0; }
     .period-tabs button.active, .report-tabs button.active { background: rgba(99, 102, 241, 0.22); color: #c7d2fe; border-color: var(--indigo); }
 
     form { display: grid; gap: 8px; margin-top: 10px; }
@@ -98,24 +93,16 @@
     button.danger-btn { background: rgba(239,68,68,0.16); color: var(--danger); border: none; border-radius: 8px; padding: 6px 10px; font-size: 0.78rem; cursor: pointer; }
 
     .mood-big { line-height: 1; font-size: 2rem; }
-
-    /* Skincare checks */
     .skin-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
     @media (max-width: 540px) { .skin-grid { grid-template-columns: minmax(0, 1fr); } }
-    .skin-btn {
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      padding: 10px 12px; border-radius: 11px; border: 1px solid var(--border);
-      background: var(--card-2); color: var(--text); font-size: 0.84rem; font-weight: 600; cursor: pointer; text-align: left;
-    }
+    .skin-btn { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px; border-radius: 11px; border: 1px solid var(--border); background: var(--card-2); color: var(--text); font-size: 0.84rem; font-weight: 600; cursor: pointer; text-align: left; }
     .skin-btn.done { background: rgba(16, 185, 129, 0.15); border-color: var(--emerald); color: #a7f3d0; }
 
-    /* Shelf Cards */
     .bookshelf-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); gap: 10px; margin-top: 10px; }
     .book-spine-card { background: var(--card-2); border: 1px solid var(--border); border-radius: 12px; padding: 8px; display: flex; flex-direction: column; gap: 6px; cursor: pointer; min-width: 0; }
     .book-spine-card.selected { border-color: var(--sky); }
-    .book-cover-wrap { position: relative; aspect-ratio: 2 / 3; border-radius: 8px; overflow: hidden; background: linear-gradient(145deg, #1e293b, #0f172a); box-shadow: inset 6px 0 10px rgba(0, 0, 0, 0.45); }
-    .media-poster-wrap { position: relative; aspect-ratio: 2 / 3; border-radius: 8px; overflow: hidden; background: linear-gradient(160deg, #1e1b4b, #0f172a); border: 1px solid rgba(99,102,241,0.28); }
-    .quran-mushaf-wrap { position: relative; aspect-ratio: 3 / 4; border-radius: 8px; overflow: hidden; background: linear-gradient(155deg, #064e3b, #0f172a); border: 1px solid rgba(16,185,129,0.35); box-shadow: inset 0 0 0 3px rgba(245,158,11,0.22); }
+    .book-cover-wrap, .media-poster-wrap, .quran-mushaf-wrap { position: relative; aspect-ratio: 2 / 3; border-radius: 8px; overflow: hidden; background: var(--card-2); }
+    .quran-mushaf-wrap { aspect-ratio: 3 / 4; border: 1px solid rgba(16,185,129,0.35); }
     .book-cover-wrap img, .media-poster-wrap img, .quran-mushaf-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .cover-fallback { height: 100%; padding: 10px; display: flex; flex-direction: column; justify-content: space-between; font-size: 0.78rem; font-weight: 700; }
     .book-cover-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 7px; background: rgba(15, 23, 42, 0.85); }
@@ -124,7 +111,6 @@
     .chapter-segments { display: flex; gap: 3px; margin-top: 6px; flex-wrap: wrap; }
     .ch-chip { font-size: 0.68rem; padding: 2px 7px; border-radius: 999px; border: 1px solid var(--border); color: var(--muted); background: #111827; }
     .ch-chip.done { border-color: rgba(16,185,129,0.5); color: #6ee7b7; background: rgba(16,185,129,0.14); }
-    .ch-chip.active { border-color: rgba(56,189,248,0.6); color: #7dd3fc; background: rgba(56,189,248,0.14); }
 
     .glass-box, .sport-stage { display: flex; align-items: center; gap: 12px; background: var(--card-2); border: 1px solid var(--border); border-radius: 14px; padding: 11px; margin-bottom: 10px; min-width: 0; }
     .glass-svg { width: 58px; height: auto; aspect-ratio: 64 / 84; flex-shrink: 0; }
@@ -163,13 +149,11 @@
 
     .week-grid, .month-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; margin-top: 10px; }
     @media (max-width: 540px) {
-      .week-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; overflow-x: hidden; }
+      .week-grid { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; }
       .week-grid .bubble-cell { padding: 5px 1px; border-radius: 8px; }
       .week-grid .cell-sub.ml-sub { display: none; }
       .month-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
       .bubble-cell .glass-svg { max-width: 28px; }
-      .mood-big .glass-svg { width: 44px; }
-      .mood-big .sport-svg { width: 68px; }
       .cell-sub { font-size: 0.56rem; }
       .pill { font-size: 0.66rem; padding: 2px 6px; }
     }
@@ -193,9 +177,6 @@
       html, body { overflow: visible; background: #ffffff; color: #111827; padding: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
       header, aside.habit-rail, .app-shell, button, input, select { display: none !important; }
       #printReportContainer { display: block !important; }
-      #printReportContainer table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.88rem; }
-      #printReportContainer th, #printReportContainer td { border: 1px solid #cbd5e1; padding: 7px 8px; text-align: left; }
-      #printReportContainer th { background: #f1f5f9; }
       .rep-book-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 8px; margin-top: 8px; }
       .rep-book-item { border: 1px solid #cbd5e1; border-radius: 6px; padding: 6px; display: flex; gap: 8px; align-items: center; break-inside: avoid; }
       .rep-book-item img { width: 38px; height: 56px; object-fit: cover; border-radius: 4px; flex-shrink: 0; }
@@ -251,29 +232,74 @@
 
     <main id="viewFinance" style="display:none;">
       <div class="grid-3">
-        <div class="card"><div class="muted">Saldo</div><div id="fSaldo" style="font-size:1.05rem;font-weight:700;" class="emerald">Rp 0</div></div>
-        <div class="card"><div class="muted">Masuk</div><div id="fIn" style="font-size:1.05rem;font-weight:700;">Rp 0</div></div>
-        <div class="card"><div class="muted">Keluar</div><div id="fOut" style="font-size:1.05rem;font-weight:700;" class="danger">Rp 0</div></div>
+        <div class="card"><div class="muted">Saldo (Est. IDR)</div><div id="fSaldo" style="font-size:1.05rem;font-weight:700;" class="emerald">Rp 0</div></div>
+        <div class="card"><div class="muted">Total Pemasukan</div><div id="fIn" style="font-size:1.05rem;font-weight:700;" class="emerald">Rp 0</div></div>
+        <div class="card"><div class="muted">Total Pengeluaran</div><div id="fOut" style="font-size:1.05rem;font-weight:700;" class="danger">Rp 0</div></div>
       </div>
+
+      <div class="card">
+        <h2 style="font-size:1rem;">Tambah Kategori</h2>
+        <form onsubmit="addFinanceCategory(event)">
+          <div class="grid-3">
+            <select id="newCatFlow">
+              <option value="expense">Pengeluaran</option>
+              <option value="income">Pemasukan</option>
+            </select>
+            <input id="newCatName" type="text" placeholder="Nama kategori (misal: Transport)" required />
+            <button class="secondary" type="submit">+ Tambah Kategori</button>
+          </div>
+        </form>
+      </div>
+
       <div class="card">
         <h2 style="font-size:1rem;">Catat Transaksi</h2>
         <form onsubmit="addTx(event)">
           <div class="grid-2">
-            <select id="txType"><option value="expense">Pengeluaran</option><option value="income">Pemasukan</option></select>
-            <input id="txAmount" type="number" min="1" placeholder="Nominal (Rp)" required />
+            <select id="txFlow" onchange="syncCategoryOptions()">
+              <option value="expense">Pengeluaran</option>
+              <option value="income">Pemasukan</option>
+            </select>
+            <select id="txCategory"></select>
           </div>
-          <input id="txTitle" type="text" placeholder="Keterangan" required />
-          <button class="action" type="submit">+ Simpan</button>
+          <input id="txDesc" type="text" placeholder="Deskripsi" required />
+          <div class="grid-2">
+            <select id="txCurrency">
+              <option value="IDR">IDR (Rp)</option>
+              <option value="USD">USD ($)</option>
+              <option value="AUD">AUD (A$)</option>
+              <option value="EUR">EUR (€)</option>
+              <option value="SGD">SGD (S$)</option>
+              <option value="CNY">CNY (¥)</option>
+            </select>
+            <input id="txAmount" type="number" min="0.01" step="any" placeholder="Jumlah" required />
+          </div>
+          <button class="action" type="submit">+ Simpan Transaksi</button>
         </form>
       </div>
+
       <div class="card">
-        <h2 style="font-size:1rem;">Riwayat & Backup</h2>
-        <div class="grid-2" style="margin:8px 0 12px;">
+        <div class="row-between">
+          <h2 style="font-size:1rem;">List Pemasukan</h2>
+          <strong class="emerald" id="sumIncomeList">Rp 0</strong>
+        </div>
+        <div id="incomeList" style="margin-top:6px;"></div>
+      </div>
+
+      <div class="card">
+        <div class="row-between">
+          <h2 style="font-size:1rem;">List Pengeluaran</h2>
+          <strong class="danger" id="sumExpenseList">Rp 0</strong>
+        </div>
+        <div id="expenseList" style="margin-top:6px;"></div>
+      </div>
+
+      <div class="card">
+        <h2 style="font-size:1rem;">Backup & Restore</h2>
+        <div class="grid-2" style="margin-top:8px;">
           <button class="secondary" onclick="exportJson()">Export JSON</button>
           <button class="secondary" onclick="document.getElementById('impFile').click()">Import JSON</button>
         </div>
         <input type="file" id="impFile" accept=".json" style="display:none" onchange="importJson(event)" />
-        <div id="txList"></div>
       </div>
     </main>
 
@@ -299,7 +325,7 @@
   <div id="printReportContainer"></div>
 
   <script>
-    const KEY = 'ruangtumbuh_pwa_v16';
+    const KEY = 'ruangtumbuh_pwa_v17';
     const now = new Date();
     const pad = (n) => String(n).padStart(2, '0');
     const dateKeyFromDate = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
@@ -308,14 +334,23 @@
 
     document.getElementById('todayText').textContent = 'Hari ini: ' + now.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'short', year: 'numeric' });
 
+    const FX_TO_IDR = { IDR: 1, USD: 16200, AUD: 10800, EUR: 17500, SGD: 12100, CNY: 2250 };
+
     const defaultState = {
       water: { targetMl: 2000, logs: {} },
       sport: { targetMinutes: 60, logs: [] },
       quran: { targetPages: 4, selectedId: null, library: [], logs: [] },
       media: { targetMinutes: 45, selectedId: null, library: [], logs: [] },
       books: { targetPages: 20, selectedBookId: null, selectedId: null, library: [], logs: [] },
-      sleep: { targetMinutes: 450, logs: {} }, // { [dateKey]: { bedTime, wakeTime, minutes } }
-      skincare: { logs: {} }, // { [dateKey]: { am: bool, pm: bool, clay: bool, retinol: bool } }
+      sleep: { targetMinutes: 450, logs: {} },
+      skincare: { logs: {} },
+      financeCategories: [
+        { id: 'c1', flow: 'expense', name: 'Makan & Minum' },
+        { id: 'c2', flow: 'expense', name: 'Transport / BBM' },
+        { id: 'c3', flow: 'expense', name: 'Tagihan & Rumah' },
+        { id: 'c4', flow: 'income', name: 'Gaji / Tunjangan' },
+        { id: 'c5', flow: 'income', name: 'Side Income' }
+      ],
       transactions: []
     };
 
@@ -325,13 +360,110 @@
     state.quran = { ...defaultState.quran, ...(state.quran || {}) };
     state.sleep = { ...defaultState.sleep, ...(state.sleep || {}) };
     state.skincare = { ...defaultState.skincare, ...(state.skincare || {}) };
+    if (!Array.isArray(state.financeCategories) || !state.financeCategories.length) {
+      state.financeCategories = defaultState.financeCategories;
+    }
 
     let activeCat = 'water', activePeriod = 'daily', activeReportPeriod = 'monthly';
     let anchorDateKey = todayKey, anchorMonthKey = `${now.getFullYear()}-${pad(now.getMonth() + 1)}`, anchorYear = now.getFullYear();
 
     const save = () => localStorage.setItem(KEY, JSON.stringify(state));
-    const rp = (n) => 'Rp ' + Number(n || 0).toLocaleString('id-ID');
+    const rp = (n) => 'Rp ' + Math.round(Number(n || 0)).toLocaleString('id-ID');
+    const fmtMoney = (amt, cur) => cur === 'IDR' ? rp(amt) : `${cur} ${Number(amt || 0).toLocaleString('id-ID')}`;
+    const toIdr = (t) => Number(t.amount || 0) * (FX_TO_IDR[t.currency || 'IDR'] || 1);
 
+    function addFinanceCategory(e) {
+      e.preventDefault();
+      const flow = document.getElementById('newCatFlow').value;
+      const name = document.getElementById('newCatName').value.trim();
+      if (!name) return;
+      const exists = state.financeCategories.some(c => c.flow === flow && c.name.toLowerCase() === name.toLowerCase());
+      if (!exists) {
+        state.financeCategories.push({ id: Date.now(), flow, name });
+        save();
+      }
+      document.getElementById('txFlow').value = flow;
+      syncCategoryOptions(name);
+      document.getElementById('newCatName').value = '';
+    }
+
+    function syncCategoryOptions(selectName = '') {
+      const flow = document.getElementById('txFlow').value;
+      const sel = document.getElementById('txCategory');
+      const list = state.financeCategories.filter(c => c.flow === flow);
+      sel.innerHTML = list.length
+        ? list.map(c => `<option value="${c.name}" ${c.name === selectName ? 'selected' : ''}>${c.name}</option>`).join('')
+        : `<option value="Umum">Umum</option>`;
+    }
+
+    function addTx(e) {
+      e.preventDefault();
+      const flow = document.getElementById('txFlow').value;
+      const category = document.getElementById('txCategory').value || 'Umum';
+      const description = document.getElementById('txDesc').value.trim();
+      const currency = document.getElementById('txCurrency').value;
+      const amount = Number(document.getElementById('txAmount').value || 0);
+      if (!description || amount <= 0) return;
+
+      state.transactions.unshift({
+        id: Date.now(),
+        type: flow,
+        category,
+        description,
+        currency,
+        amount,
+        date: anchorDateKey
+      });
+      e.target.reset();
+      syncCategoryOptions(category);
+      save();
+      renderFinance();
+    }
+
+    function deleteTx(id) {
+      state.transactions = state.transactions.filter(t => t.id !== id);
+      save();
+      renderFinance();
+    }
+
+    function renderTxRow(t) {
+      const isInc = t.type === 'income';
+      const idrNote = (t.currency && t.currency !== 'IDR') ? ` • ≈ ${rp(toIdr(t))}` : '';
+      return `
+        <div class="log-item">
+          <div style="min-width:0;">
+            <strong>${t.description || t.title || '-'}</strong>
+            <div class="muted"><span class="chip">${t.category || 'Umum'}</span>${t.date}${idrNote}</div>
+          </div>
+          <div class="row-between" style="gap:6px;">
+            <strong class="${isInc ? 'emerald' : 'danger'}">${isInc ? '+' : '-'}${fmtMoney(t.amount, t.currency || 'IDR')}</strong>
+            <button class="danger-btn" onclick="deleteTx(${t.id})">Hapus</button>
+          </div>
+        </div>`;
+    }
+
+    function renderFinance() {
+      syncCategoryOptions();
+      const incItems = state.transactions.filter(t => t.type === 'income');
+      const expItems = state.transactions.filter(t => t.type === 'expense');
+      const incTotal = incItems.reduce((a, b) => a + toIdr(b), 0);
+      const expTotal = expItems.reduce((a, b) => a + toIdr(b), 0);
+
+      document.getElementById('fSaldo').textContent = rp(incTotal - expTotal);
+      document.getElementById('fIn').textContent = rp(incTotal);
+      document.getElementById('fOut').textContent = rp(expTotal);
+      document.getElementById('sumIncomeList').textContent = `Total: ${rp(incTotal)}`;
+      document.getElementById('sumExpenseList').textContent = `Total: ${rp(expTotal)}`;
+
+      document.getElementById('incomeList').innerHTML = incItems.length
+        ? incItems.map(renderTxRow).join('')
+        : '<div class="muted">Belum ada pemasukan.</div>';
+      document.getElementById('expenseList').innerHTML = expItems.length
+        ? expItems.map(renderTxRow).join('')
+        : '<div class="muted">Belum ada pengeluaran.</div>';
+    }
+
+    // --- Habit, Calendar, Shelf & Report helpers ---
     function compressImageFile(file, maxW = 240, quality = 0.72) {
       return new Promise((resolve) => {
         if (!file) return resolve('');
@@ -350,7 +482,6 @@
         reader.onerror = () => resolve(''); reader.readAsDataURL(file);
       });
     }
-
     function shiftAnchorDate(days) { const d = parseDateKey(anchorDateKey); d.setDate(d.getDate() + days); anchorDateKey = dateKeyFromDate(d); anchorMonthKey = `${d.getFullYear()}-${pad(d.getMonth() + 1)}`; anchorYear = d.getFullYear(); renderHabit(); }
     function setAnchorDate(val) { if (!val) return; anchorDateKey = val; const d = parseDateKey(val); anchorMonthKey = `${d.getFullYear()}-${pad(d.getMonth() + 1)}`; anchorYear = d.getFullYear(); renderHabit(); }
     function setAnchorMonth(val) { if (!val) return; anchorMonthKey = val; const [y, m] = val.split('-').map(Number); anchorYear = y || now.getFullYear(); const maxD = new Date(y, m, 0).getDate(); const curD = Math.min(maxD, parseDateKey(anchorDateKey).getDate()); anchorDateKey = `${y}-${pad(m)}-${pad(curD)}`; renderHabit(); }
@@ -380,7 +511,6 @@
     function getShelfItem(cat, id) { const lib = state[cat].library || []; return lib.find(b => String(b.id) === String(id)) || lib[0] || null; }
     function selectShelfItem(cat, id) { state[cat].selectedId = id; if (cat === 'books') state.books.selectedBookId = id; save(); renderHabit(); }
     function deleteShelfItem(cat, id) { state[cat].library = state[cat].library.filter(b => b.id !== id); const next = state[cat].library[0]?.id || null; state[cat].selectedId = next; if (cat === 'books') state.books.selectedBookId = next; save(); renderHabit(); }
-
     function shelfGradientCss(cat, item) {
       const total = Math.max(1, Number(item.totalUnits || 1)), cur = Math.max(0, Math.min(total, Number(item.currentUnits || 0))), pct = Math.round((cur / total) * 100);
       if (cur === 0) return { pct, done: false, unread: true, css: 'width:0%;background:transparent;' };
@@ -402,8 +532,7 @@
     }
     function renderShelfGrid(cat, lib, selectedId) {
       if (!lib.length) return `<div class="muted" style="margin-top:8px;">Belum ada item di rak.</div>`;
-      const wrapCls = cat === 'quran' ? 'quran-mushaf-wrap' : cat === 'media' ? 'media-poster-wrap' : 'book-cover-wrap';
-      const unitLabel = cat === 'media' ? 'mnt' : 'hlm';
+      const wrapCls = cat === 'quran' ? 'quran-mushaf-wrap' : cat === 'media' ? 'media-poster-wrap' : 'book-cover-wrap', unitLabel = cat === 'media' ? 'mnt' : 'hlm';
       return `<div class="bookshelf-grid">` + lib.map(b => {
         const total = Math.max(1, Number(b.totalUnits || 1)), cur = Math.max(0, Math.min(total, Number(b.currentUnits || 0))), g = shelfGradientCss(cat, b);
         const coverEl = b.coverDataUrl ? `<img src="${b.coverDataUrl}" alt="${b.title}" />` : `<div class="cover-fallback"><span>${b.title}</span><span class="muted">${b.meta || ''}</span></div>`;
@@ -417,29 +546,10 @@
     function addMediaSession(e) { e.preventDefault(); const m = getShelfItem('media', document.getElementById('mediaSelect').value); if (!m) return alert('Tambahkan judul dulu.'); const addMin = Math.max(1, Number(document.getElementById('mediaAddMin').value || 1)), ep = document.getElementById('mediaEp').value.trim() || m.currentSegment; m.currentUnits = Math.min(m.totalUnits, (m.currentUnits || 0) + addMin); m.currentSegment = ep; selectShelfItem('media', m.id); state.media.logs.unshift({ id: Date.now(), date: anchorDateKey, mediaId: m.id, title: m.title, epInfo: ep, minutes: addMin }); e.target.reset(); save(); renderHabit(); }
     async function addQuranToLibrary(e) { e.preventDefault(); const coverDataUrl = await compressImageFile(document.getElementById('quranCover')?.files?.[0]); const q = { id: Date.now(), title: document.getElementById('quranLibTitle').value.trim(), meta: document.getElementById('quranLibNote').value.trim() || 'Mushaf', totalUnits: Math.max(1, Number(document.getElementById('quranLibPages').value || 604)), totalSegments: Math.max(1, Number(document.getElementById('quranLibJuz').value || 30)), currentUnits: 0, currentSegment: 'Juz 1', coverDataUrl }; state.quran.library.unshift(q); state.quran.selectedId = q.id; e.target.reset(); save(); renderHabit(); }
     function addQuranSession(e) { e.preventDefault(); const q = getShelfItem('quran', document.getElementById('quranSelect').value); if (!q) return alert('Tambahkan mushaf dulu.'); const addP = Math.max(1, Number(document.getElementById('quranPages').value || 1)), seg = document.getElementById('quranSurah').value.trim() || q.currentSegment; q.currentUnits = Math.min(q.totalUnits, (q.currentUnits || 0) + addP); q.currentSegment = seg; selectShelfItem('quran', q.id); state.quran.logs.unshift({ id: Date.now(), date: anchorDateKey, quranId: q.id, title: q.title, surah: seg, pages: addP, note: document.getElementById('quranNote').value.trim() }); e.target.reset(); save(); renderHabit(); }
-
-    function calcSleepMinutes(bed, wake) {
-      if (!bed || !wake) return 0;
-      const [bh, bm] = bed.split(':').map(Number), [wh, wm] = wake.split(':').map(Number);
-      let diff = (wh * 60 + wm) - (bh * 60 + bm);
-      if (diff <= 0) diff += 24 * 60;
-      return diff;
-    }
-    function saveSleep(e) {
-      e.preventDefault();
-      const bed = document.getElementById('sleepBed').value, wake = document.getElementById('sleepWake').value;
-      const mins = calcSleepMinutes(bed, wake);
-      state.sleep.logs[anchorDateKey] = { bedTime: bed, wakeTime: wake, minutes: mins };
-      save(); renderHabit();
-    }
+    function calcSleepMinutes(bed, wake) { if (!bed || !wake) return 0; const [bh, bm] = bed.split(':').map(Number), [wh, wm] = wake.split(':').map(Number); let diff = (wh * 60 + wm) - (bh * 60 + bm); if (diff <= 0) diff += 24 * 60; return diff; }
+    function saveSleep(e) { e.preventDefault(); const bed = document.getElementById('sleepBed').value, wake = document.getElementById('sleepWake').value; state.sleep.logs[anchorDateKey] = { bedTime: bed, wakeTime: wake, minutes: calcSleepMinutes(bed, wake) }; save(); renderHabit(); }
     function setSleepTarget(v) { state.sleep.targetMinutes = Math.max(180, Number(v) || 450); save(); renderHabit(); }
-
-    function toggleSkincare(step) {
-      const cur = state.skincare.logs[anchorDateKey] || { am: false, pm: false, clay: false, retinol: false };
-      cur[step] = !cur[step];
-      state.skincare.logs[anchorDateKey] = cur;
-      save(); renderHabit();
-    }
+    function toggleSkincare(step) { const cur = state.skincare.logs[anchorDateKey] || { am: false, pm: false, clay: false, retinol: false }; cur[step] = !cur[step]; state.skincare.logs[anchorDateKey] = cur; save(); renderHabit(); }
 
     function dayStatus(cat, key) { if (dayAchieved(cat, key)) return 'ok'; if (key === todayKey) return 'pending'; if (key > todayKey) return 'unread'; return 'miss'; }
     function statusMeta(st) {
@@ -448,7 +558,6 @@
       if (st === 'unread') return { cls: 'unread', emote: '·', sym: '·', label: 'Mendatang' };
       return { cls: 'miss', emote: '😢', sym: '×', label: 'Tidak tercapai' };
     }
-
     function renderGlassSvg(pct, st, uid = 'g1') {
       const clamped = Math.max(0, Math.min(100, pct));
       const fillColor = st === 'ok' ? '#10b981' : st === 'pending' ? '#f59e0b' : st === 'unread' ? '#64748b' : '#ef4444';
@@ -456,7 +565,6 @@
       const levelY = 74 - (clamped / 100) * 60;
       return `<svg class="glass-svg" viewBox="0 0 64 84"><defs><clipPath id="clip-${uid}"><path d="M12 12 L52 12 L47 76 Q46.5 80 42 80 L22 80 Q17.5 80 17 76 Z" /></clipPath></defs><path d="M12 12 L52 12 L47 76 Q46.5 80 42 80 L22 80 Q17.5 80 17 76 Z" fill="rgba(148,163,184,0.08)" stroke="${strokeColor}" stroke-width="2.4" /><g clip-path="url(#clip-${uid})"><rect x="0" y="${levelY}" width="120" height="90" fill="${fillColor}" fill-opacity="0.72" /><g class="glass-wave" transform="translate(0, ${levelY - 4})"><path d="M0 4 Q7 0 14 4 T28 4 T42 4 T56 4 T70 4 T84 4 T98 4 V16 H0 Z" fill="${fillColor}" fill-opacity="0.95" /></g></g></svg>`;
     }
-
     function sportKindKey(item) { return item.type === 'Gym' ? (item.gymFocus || 'Chest Day') : item.type; }
     function sportAnimMarkup(kind, color) {
       if (kind === 'Chest Day') return `<g class="muscle-flex"><path d="M46 24 C34 22, 18 28, 18 40 C18 52, 31 58, 44 55 L45 35 Z" fill="${color}" fill-opacity="0.35" stroke="${color}" stroke-width="2.4" /><path d="M46 24 C58 22, 74 28, 74 40 C74 52, 61 58, 48 55 L47 35 Z" fill="${color}" fill-opacity="0.35" stroke="${color}" stroke-width="2.4" /></g>`;
@@ -514,7 +622,6 @@
       if (cat === 'skincare') { const s = state.skincare.logs[key] || {}; return (s.am ? 1 : 0) + (s.pm ? 1 : 0) >= 2; }
       return false;
     }
-
     function daySummaryLabel(cat, key) {
       if (cat === 'water') return `${state.water.logs[key] || 0} ml`;
       if (cat === 'sport') { const l = state.sport.logs.filter(x => x.date === key); return l.length ? `${l.length}x • ${l.reduce((a,b)=>a+Number(b.minutes||0),0)}m` : '0m'; }
@@ -525,7 +632,6 @@
       if (cat === 'skincare') { const s = state.skincare.logs[key] || {}; return `${(s.am?1:0)+(s.pm?1:0)}/2`; }
       return '-';
     }
-
     function addWater(ml) { state.water.logs[anchorDateKey] = Math.max(0, (state.water.logs[anchorDateKey] || 0) + ml); save(); renderHabit(); }
     function setWaterTarget(v) { state.water.targetMl = Math.max(250, Number(v) || 2000); save(); renderHabit(); }
     function setSportTarget(v) { state.sport.targetMinutes = Math.max(10, Number(v) || 60); save(); renderHabit(); }
@@ -541,13 +647,11 @@
         const logsDay = state.sport.logs.filter(x => x.date === anchorDateKey), mins = logsDay.reduce((a,b)=>a+Number(b.minutes||0),0), target = state.sport.targetMinutes || 60, pct = Math.round((mins/target)*100), st = dayStatus('sport', anchorDateKey), meta = statusMeta(st);
         box.innerHTML = `<div class="sport-stage">${renderSportSplitSvg(logsDay, st, 'form')}<div style="flex:1;min-width:0;"><div class="row-between"><strong>${pct>=100?'Target 100%!':`${pct}% (${mins}/${target} mnt)`}</strong><span class="pill ${meta.cls}">${meta.emote} ${meta.label}</span></div><div class="muted" style="margin-top:4px;">${anchorDateKey} • ${[...new Set(logsDay.map(sportKindKey))].join(' + ') || 'Belum ada sesi'}</div></div></div><div class="progress-wrap"><div class="progress-bar ${meta.cls}" style="width:${Math.min(100,pct)}%"></div></div><div class="grid-2" style="margin-bottom:6px;align-items:center;"><span class="muted">Target durasi harian (menit)</span><input type="number" min="10" step="5" value="${target}" onchange="setSportTarget(this.value)" /></div><form onsubmit="addSportLog(event)"><div class="grid-2"><select id="sportType" onchange="document.getElementById('gymFocus').style.display = this.value==='Gym'?'block':'none'"><option value="Gym">Gym</option><option value="Renang">Renang</option><option value="Yoga">Yoga</option><option value="Pilates">Pilates</option><option value="Running">Running</option><option value="Walking">Walking</option><option value="Tenis">Tenis</option><option value="Padel">Padel</option><option value="Badminton">Badminton</option><option value="Basket">Basket</option></select><select id="gymFocus"><option value="Chest Day">Chest Day (Otot Dada)</option><option value="Leg Day">Leg Day (Otot Kaki)</option><option value="Shoulder Day">Shoulder Day (Otot Pundak)</option><option value="Back Day">Back Day (Otot Punggung)</option></select></div><div class="grid-2"><input id="sportMinutes" type="number" min="1" placeholder="Durasi (menit)" required /><input id="sportNote" type="text" placeholder="Catatan (opsional)" /></div><button class="action" type="submit">+ Simpan ke ${anchorDateKey}</button></form>`;
       } else if (activeCat === 'sleep') {
-        const cur = state.sleep.logs[anchorDateKey] || { bedTime: '23:00', wakeTime: '06:30', minutes: 0 };
-        const target = state.sleep.targetMinutes || 450, pct = Math.round(((cur.minutes || 0) / target) * 100), st = dayStatus('sleep', anchorDateKey), meta = statusMeta(st);
+        const cur = state.sleep.logs[anchorDateKey] || { bedTime: '23:00', wakeTime: '06:30', minutes: 0 }, target = state.sleep.targetMinutes || 450, pct = Math.round(((cur.minutes || 0) / target) * 100), st = dayStatus('sleep', anchorDateKey), meta = statusMeta(st);
         box.innerHTML = `<div class="row-between"><strong>Sleep Tracker (${anchorDateKey})</strong><span class="pill ${meta.cls}">${meta.emote} ${meta.label}</span></div><div class="progress-wrap"><div class="progress-bar ${meta.cls}" style="width:${Math.min(100,pct)}%"></div></div><div class="muted" style="margin-bottom:8px;">Durasi: <strong>${((cur.minutes||0)/60).toFixed(1)} jam</strong> / ${(target/60).toFixed(1)} jam (${pct}%)</div><form onsubmit="saveSleep(event)"><div class="grid-2"><label class="muted">Jam Tidur<input id="sleepBed" type="time" value="${cur.bedTime||'23:00'}" required /></label><label class="muted">Jam Bangun<input id="sleepWake" type="time" value="${cur.wakeTime||'06:30'}" required /></label></div><button class="action" type="submit">+ Simpan Sleep</button></form><div class="grid-2" style="margin-top:10px;align-items:center;"><span class="muted">Target tidur (menit)</span><input type="number" min="180" step="30" value="${target}" onchange="setSleepTarget(this.value)" /></div>`;
       } else if (activeCat === 'skincare') {
-        const s = state.skincare.logs[anchorDateKey] || { am: false, pm: false, clay: false, retinol: false };
-        const st = dayStatus('skincare', anchorDateKey), meta = statusMeta(st);
-        box.innerHTML = `<div class="row-between"><strong>Skincare Routine (${anchorDateKey})</strong><span class="pill ${meta.cls}">${meta.emote} ${meta.label}</span></div><div class="muted" style="margin-top:4px;">Target tercapai jika AM + PM selesai.</div><div class="skin-grid"><button class="skin-btn ${s.am?'done':''}" onclick="toggleSkincare('am')"><span>☀️ AM (Niacinamide + SPF)</span><span>${s.am?'✓':'○'}</span></button><button class="skin-btn ${s.pm?'done':''}" onclick="toggleSkincare('pm')"><span>🌙 PM Routine</span><span>${s.pm?'✓':'○'}</span></button><button class="skin-btn ${s.clay?'done':''}" onclick="toggleSkincare('clay')"><span>🪨 Clay Mask</span><span>${s.clay?'✓':'○'}</span></button><button class="skin-btn ${s.retinol?'done':''}" onclick="toggleSkincare('retinol')"><span>💧 Retinol</span><span>${s.retinol?'✓':'○'}</span></button></div>`;
+        const s = state.skincare.logs[anchorDateKey] || { am: false, pm: false, clay: false, retinol: false }, st = dayStatus('skincare', anchorDateKey), meta = statusMeta(st);
+        box.innerHTML = `<div class="row-between"><strong>Skincare Routine (${anchorDateKey})</strong><span class="pill ${meta.cls}">${meta.emote} ${meta.label}</span></div><div class="skin-grid"><button class="skin-btn ${s.am?'done':''}" onclick="toggleSkincare('am')"><span>☀️ AM (Niacinamide + SPF)</span><span>${s.am?'✓':'○'}</span></button><button class="skin-btn ${s.pm?'done':''}" onclick="toggleSkincare('pm')"><span>🌙 PM Routine</span><span>${s.pm?'✓':'○'}</span></button><button class="skin-btn ${s.clay?'done':''}" onclick="toggleSkincare('clay')"><span>🪨 Clay Mask</span><span>${s.clay?'✓':'○'}</span></button><button class="skin-btn ${s.retinol?'done':''}" onclick="toggleSkincare('retinol')"><span>💧 Retinol</span><span>${s.retinol?'✓':'○'}</span></button></div>`;
       } else if (activeCat === 'quran') {
         const lib = state.quran.library, sel = getShelfItem('quran', state.quran.selectedId);
         const opts = lib.length ? lib.map(b => `<option value="${b.id}" ${sel && String(sel.id)===String(b.id)?'selected':''}>${b.title} (${b.currentUnits||0}/${b.totalUnits} hlm)</option>`).join('') : `<option value="">Belum ada mushaf di rak</option>`;
@@ -574,8 +678,6 @@
         if (activeCat === 'water') { const cur = state.water.logs[anchorDateKey]||0, target = state.water.targetMl||2000; detail = `<div class="glass-box" style="margin-top:8px;">${renderGlassSvg(Math.round(cur/target*100), st, 'daily')}<div><strong>${cur>=target?'Penuh':Math.round(cur/target*100)+'% Terisi'}</strong><div class="muted">${cur}/${target} ml (${anchorDateKey})</div></div></div>`; }
         else if (activeCat === 'sport') { const s = state.sport.logs.filter(x=>x.date===anchorDateKey), m = s.reduce((a,b)=>a+Number(b.minutes||0),0), t = state.sport.targetMinutes||60; detail = `<div class="sport-stage" style="margin-top:8px;">${renderSportSplitSvg(s, st, 'daily')}<div><strong>${m>=t?'Full 100%':Math.round(m/t*100)+'% Terisi'}</strong><div class="muted">${m}/${t} mnt (${anchorDateKey})</div></div></div>`; }
         else if (activeCat === 'books' || activeCat === 'media' || activeCat === 'quran') { const item = getShelfItem(activeCat, state[activeCat].selectedId ?? state[activeCat].selectedBookId); detail = item ? `<div class="book-card">${renderShelfDetailBar(activeCat, item)}</div>` : `<div class="muted">Belum ada item dipilih.</div>`; }
-        else if (activeCat === 'sleep') { const sl = state.sleep.logs[anchorDateKey]; detail = sl ? `<span class="pill ${meta.cls}">${meta.emote} ${meta.label}</span> • ${sl.bedTime} → ${sl.wakeTime} (${(sl.minutes/60).toFixed(1)} jam)` : `<span class="pill ${meta.cls}">${meta.emote} ${meta.label}</span>`; }
-        else if (activeCat === 'skincare') { const sc = state.skincare.logs[anchorDateKey] || {}; detail = `<span class="pill ${meta.cls}">${meta.emote} ${meta.label}</span> • AM:${sc.am?'✓':'×'} PM:${sc.pm?'✓':'×'} Clay:${sc.clay?'✓':'×'} Retinol:${sc.retinol?'✓':'×'}`; }
         box.innerHTML = `<h3 style="font-size:0.95rem;">Daily View (${anchorDateKey})</h3><div style="margin-top:6px;">${detail}</div>`;
         return;
       }
@@ -650,12 +752,8 @@
       renderHabitForm(); renderPeriodView(); renderHabitLogs();
     }
 
-    function addTx(e) { e.preventDefault(); state.transactions.unshift({ id:Date.now(), type:document.getElementById('txType').value, amount:Number(document.getElementById('txAmount').value), title:document.getElementById('txTitle').value.trim(), date:anchorDateKey }); e.target.reset(); save(); renderFinance(); }
-    function renderFinance() { const inc = state.transactions.filter(t=>t.type==='income').reduce((a,b)=>a+b.amount,0), exp = state.transactions.filter(t=>t.type==='expense').reduce((a,b)=>a+b.amount,0); document.getElementById('fSaldo').textContent = rp(inc-exp); document.getElementById('fIn').textContent = rp(inc); document.getElementById('fOut').textContent = rp(exp); document.getElementById('txList').innerHTML = state.transactions.length ? state.transactions.map(t=>`<div class="log-item"><div><strong>${t.title}</strong><div class="muted">${t.date}</div></div><strong class="${t.type==='income'?'emerald':'danger'}">${t.type==='income'?'+':'-'}${rp(t.amount)}</strong></div>`).join('') : '<div class="muted">Belum ada transaksi.</div>'; }
-
     function buildShelfReportSection(cat, label, fallbackIco) {
-      const lib = state[cat]?.library || [];
-      if (!lib.length) return '';
+      const lib = state[cat]?.library || []; if (!lib.length) return '';
       const unit = cat === 'media' ? 'mnt' : 'hlm';
       return `<div style="margin-top:12px;"><strong style="font-size:0.9rem;">${label}</strong><div class="rep-book-grid">` + lib.map(b => {
         const g = shelfGradientCss(cat, b);
@@ -686,7 +784,7 @@
       const sportBreakdownHtml = Object.keys(sportBreakdown).length ? Object.entries(sportBreakdown).sort((a,b)=>b[1]-a[1]).map(([k,m])=>`<span class="chip">${k}: ${m} mnt</span>`).join('') : '<span class="muted">Belum ada sesi sport.</span>';
 
       const txFiltered = (state.transactions || []).filter(t => (t.date || '').startsWith(prefix));
-      const inc = txFiltered.filter(t => t.type === 'income').reduce((a,b)=>a+Number(b.amount||0),0), exp = txFiltered.filter(t => t.type === 'expense').reduce((a,b)=>a+Number(b.amount||0),0);
+      const inc = txFiltered.filter(t => t.type === 'income').reduce((a,b)=>a+toIdr(b),0), exp = txFiltered.filter(t => t.type === 'expense').reduce((a,b)=>a+toIdr(b),0);
 
       let mainTable = '';
       if (mode === 'monthly') {
@@ -694,7 +792,7 @@
         const rows = cats.map(([k, lbl]) => { let hit = 0; for (let d = 1; d <= daysInMonth; d++) if (dayAchieved(k, `${prefix}${pad(d)}`)) hit++; const st = hit>=daysInMonth?'ok':(`${year}-${pad(month+1)}`===todayKey.slice(0,7)?'pending':'miss'); const meta = statusMeta(st); return `<tr><td>${lbl}</td><td>${hit}/${daysInMonth} hari</td><td><span class="pill ${meta.cls}">${meta.emote} ${meta.label}</span></td></tr>`; }).join('');
         mainTable = `<div class="table-scroll"><table class="summary-table"><thead><tr><th>Habit</th><th>Tercapai</th><th>Status</th></tr></thead><tbody>${rows}</tbody></table></div>`;
       } else {
-        const rows = Array.from({ length: 12 }, (_, m) => { const pfx = `${year}-${pad(m+1)}-`, totalDays = new Date(year, m+1, 0).getDate(); const perCat = cats.map(([k]) => { let hit = 0; for (let d = 1; d <= totalDays; d++) if (dayAchieved(k, `${pfx}${pad(d)}`)) hit++; return `${hit}/${totalDays}`; }); const mTx = txFiltered.filter(t => (t.date||'').startsWith(pfx)); const net = mTx.filter(t=>t.type==='income').reduce((a,b)=>a+b.amount,0)-mTx.filter(t=>t.type==='expense').reduce((a,b)=>a+b.amount,0); return `<tr><td>${new Date(year, m, 1).toLocaleDateString('id-ID',{month:'short'})}</td>${perCat.map(v=>`<td>${v}</td>`).join('')}<td>${rp(net)}</td></tr>`; }).join('');
+        const rows = Array.from({ length: 12 }, (_, m) => { const pfx = `${year}-${pad(m+1)}-`, totalDays = new Date(year, m+1, 0).getDate(); const perCat = cats.map(([k]) => { let hit = 0; for (let d = 1; d <= totalDays; d++) if (dayAchieved(k, `${pfx}${pad(d)}`)) hit++; return `${hit}/${totalDays}`; }); const mTx = txFiltered.filter(t => (t.date||'').startsWith(pfx)); const net = mTx.filter(t=>t.type==='income').reduce((a,b)=>a+toIdr(b),0)-mTx.filter(t=>t.type==='expense').reduce((a,b)=>a+toIdr(b),0); return `<tr><td>${new Date(year, m, 1).toLocaleDateString('id-ID',{month:'short'})}</td>${perCat.map(v=>`<td>${v}</td>`).join('')}<td>${rp(net)}</td></tr>`; }).join('');
         mainTable = `<div class="table-scroll"><table class="summary-table"><thead><tr><th>Bulan</th><th>Water</th><th>Sport</th><th>Quran</th><th>Media</th><th>Books</th><th>Sleep</th><th>Skin</th><th>Net Finance</th></tr></thead><tbody>${rows}</tbody></table></div>`;
       }
 
@@ -704,10 +802,11 @@
 
     function renderReport() { renderReportPicker(); document.getElementById('reportSummaryCard').innerHTML = buildReportHtml(activeReportPeriod); }
     function exportPdfReport(mode = 'monthly') { document.getElementById('printReportContainer').innerHTML = `<div>${buildReportHtml(mode)}</div>`; window.print(); }
-    function exportJson() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:'application/json'})); a.download = `ruangtumbuh-v16-${anchorDateKey}.json`; a.click(); }
-    function importJson(e) { const f=e.target.files[0]; if(!f) return; const r=new FileReader(); r.onload=()=>{ try{ const p=JSON.parse(r.result); state={...defaultState,...p}; state.books={...defaultState.books,...(p.books||{}),selectedId:p.books?.selectedId??p.books?.selectedBookId??null}; state.media={...defaultState.media,...(p.media||{})}; state.quran={...defaultState.quran,...(p.quran||{})}; state.sleep={...defaultState.sleep,...(p.sleep||{})}; state.skincare={...defaultState.skincare,...(p.skincare||{})}; save(); renderHabit(); renderFinance(); renderReport(); alert('Backup berhasil di-import.'); }catch{ alert('JSON tidak valid.'); } }; r.readAsText(f); }
+    function exportJson() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:'application/json'})); a.download = `ruangtumbuh-v17-${anchorDateKey}.json`; a.click(); }
+    function importJson(e) { const f=e.target.files[0]; if(!f) return; const r=new FileReader(); r.onload=()=>{ try{ const p=JSON.parse(r.result); state={...defaultState,...p}; state.books={...defaultState.books,...(p.books||{}),selectedId:p.books?.selectedId??p.books?.selectedBookId??null}; state.media={...defaultState.media,...(p.media||{})}; state.quran={...defaultState.quran,...(p.quran||{})}; state.sleep={...defaultState.sleep,...(p.sleep||{})}; state.skincare={...defaultState.skincare,...(p.skincare||{})}; if(!Array.isArray(state.financeCategories)||!state.financeCategories.length) state.financeCategories=defaultState.financeCategories; save(); renderHabit(); renderFinance(); renderReport(); alert('Backup berhasil di-import.'); }catch{ alert('JSON tidak valid.'); } }; r.readAsText(f); }
 
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
+    syncCategoryOptions();
     renderHabit();
   </script>
 </body>
