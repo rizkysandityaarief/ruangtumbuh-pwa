@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#0b1120" />
   <link rel="manifest" href="./manifest.json" />
-  <title>RuangTumbuh v13</title>
+  <title>RuangTumbuh v14</title>
   <style>
     :root {
       --bg: #0b1120;
@@ -63,7 +63,7 @@
 
     main { flex: 1; padding: 12px; display: flex; flex-direction: column; gap: 12px; min-width: 0; overflow-x: clip; }
     .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 13px; min-width: 0; }
-    .row-between { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .row-between { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
     .muted { color: var(--muted); font-size: 0.8rem; }
     .emerald { color: var(--emerald); }
     .danger { color: var(--danger); }
@@ -139,7 +139,7 @@
     @keyframes paceBounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
     @keyframes rallySwing { 0%, 100% { transform: rotate(-10deg); } 50% { transform: rotate(10deg); } }
 
-    .pill { display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; }
+    .pill { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; white-space: nowrap; }
     .pill.ok { background: rgba(16, 185, 129, 0.16); color: var(--emerald); border: 1px solid rgba(16, 185, 129, 0.45); }
     .pill.pending { background: rgba(245, 158, 11, 0.16); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.45); }
     .pill.miss { background: rgba(239, 68, 68, 0.16); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.45); }
@@ -153,39 +153,41 @@
     .bubble-cell {
       min-width: 0;
       background: var(--card-2); border: 1px solid var(--border); border-radius: 10px;
-      padding: 6px 3px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer;
+      padding: 6px 2px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer;
     }
     .bubble-cell.active-day { border-color: var(--sky); }
-    .bubble-cell .glass-svg { width: 100%; max-width: 44px; }
-    .bubble-cell .sport-svg { width: 100%; max-width: 68px; }
+    .bubble-cell .glass-svg { width: 100%; max-width: 42px; }
+    .bubble-cell .sport-svg { width: 100%; max-width: 66px; }
     .circle { width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.82rem; font-weight: 700; border: 2px solid #334155; color: var(--muted); }
     .circle.ok { background: rgba(16, 185, 129, 0.2); border-color: var(--emerald); color: var(--emerald); }
     .circle.pending { background: rgba(245, 158, 11, 0.18); border-color: var(--amber); color: #fcd34d; }
     .circle.miss { background: rgba(239, 68, 68, 0.15); border-color: var(--danger); color: #fca5a5; }
-    .cell-sub { font-size: 0.63rem; color: var(--muted); line-height: 1.1; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .cell-sub { font-size: 0.62rem; color: var(--muted); line-height: 1.1; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
     .week-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; margin-top: 10px; }
     .month-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; margin-top: 10px; }
 
     @media (max-width: 540px) {
       .week-grid {
-        display: flex;
-        overflow-x: auto;
-        scroll-snap-type: x proximity;
-        padding-bottom: 6px;
-        gap: 6px;
+        display: grid;
+        grid-template-columns: repeat(7, minmax(0, 1fr));
+        gap: 3px;
+        overflow-x: hidden;
       }
       .week-grid .bubble-cell {
-        flex: 0 0 72px;
-        scroll-snap-align: start;
+        padding: 5px 1px;
+        border-radius: 8px;
       }
+      .week-grid .cell-sub.ml-sub { display: none; }
       .month-grid {
         grid-template-columns: repeat(4, minmax(0, 1fr));
         gap: 5px;
       }
-      .bubble-cell .glass-svg { max-width: 36px; }
-      .mood-big .glass-svg { width: 46px; }
-      .mood-big .sport-svg { width: 72px; }
+      .bubble-cell .glass-svg { max-width: 28px; }
+      .mood-big .glass-svg { width: 44px; }
+      .mood-big .sport-svg { width: 68px; }
+      .cell-sub { font-size: 0.56rem; }
+      .pill { font-size: 0.66rem; padding: 2px 6px; }
     }
 
     .year-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; margin-top: 10px; }
@@ -311,7 +313,7 @@
   <div id="printReportContainer"></div>
 
   <script>
-    const KEY = 'ruangtumbuh_pwa_v13';
+    const KEY = 'ruangtumbuh_pwa_v14';
     const now = new Date();
     const pad = (n) => String(n).padStart(2, '0');
     const dateKeyFromDate = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
@@ -626,7 +628,7 @@
         const cells = Array.from({ length: 7 }, (_, i) => {
           const d = new Date(baseD); d.setDate(baseD.getDate()-(6-i)); const key = dateKeyFromDate(d), st = dayStatus(activeCat, key), meta = statusMeta(st), lbl = d.toLocaleDateString('id-ID',{weekday:'short'});
           const activeCls = key === anchorDateKey ? 'active-day' : '';
-          if (activeCat === 'water') { const ml = state.water.logs[key]||0; return `<div class="bubble-cell ${activeCls}" onclick="setAnchorDate('${key}')"><span class="cell-sub">${lbl} ${d.getDate()}</span>${renderGlassSvg(Math.round(ml/targetWater*100), st, 'w-'+key)}<span class="cell-sub">${ml} ml</span></div>`; }
+          if (activeCat === 'water') { const ml = state.water.logs[key]||0, pct = Math.round(ml/targetWater*100); return `<div class="bubble-cell ${activeCls}" onclick="setAnchorDate('${key}')"><span class="cell-sub">${lbl} ${d.getDate()}</span>${renderGlassSvg(pct, st, 'w-'+key)}<span class="cell-sub">${pct>=100?'100%':pct+'%'}</span><span class="cell-sub ml-sub">${ml} ml</span></div>`; }
           if (activeCat === 'sport') { const s = state.sport.logs.filter(x=>x.date===key), m = s.reduce((a,b)=>a+Number(b.minutes||0),0); return `<div class="bubble-cell ${activeCls}" onclick="setAnchorDate('${key}')"><span class="cell-sub">${lbl} ${d.getDate()}</span>${renderSportSplitSvg(s, st, 'w-'+key)}<span class="cell-sub">${m}m</span></div>`; }
           return `<div class="bubble-cell ${activeCls}" onclick="setAnchorDate('${key}')"><span class="cell-sub">${lbl} ${d.getDate()}</span><div class="circle ${meta.cls}">${meta.emote}</div><span class="cell-sub">${daySummaryLabel(activeCat, key)}</span></div>`;
         }).join('');
@@ -745,7 +747,7 @@
 
     function renderReport() { renderReportPicker(); document.getElementById('reportSummaryCard').innerHTML = buildReportHtml(activeReportPeriod); }
     function exportPdfReport(mode = 'monthly') { document.getElementById('printReportContainer').innerHTML = `<div>${buildReportHtml(mode)}</div>`; window.print(); }
-    function exportJson() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' })); a.download = `ruangtumbuh-v13-${anchorDateKey}.json`; a.click(); }
+    function exportJson() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' })); a.download = `ruangtumbuh-v14-${anchorDateKey}.json`; a.click(); }
     function importJson(e) { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { try { state = { ...defaultState, ...JSON.parse(r.result) }; state.books = { ...defaultState.books, ...(state.books || {}) }; save(); renderHabit(); renderFinance(); renderReport(); alert('Backup berhasil di-import.'); } catch { alert('JSON tidak valid.'); } }; r.readAsText(f); }
 
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
